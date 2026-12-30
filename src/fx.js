@@ -1,5 +1,8 @@
 // The motion engine. Every effect shares one clock and one pointer, and the
 // clock stops completely when nothing on the page is moving.
+import { clamp, ease, mix, smooth } from './math.js';
+
+export { clamp, ease, mix, smooth };
 const LONGEST_FRAME = 0.05; // seconds; stops a jump after the tab was hidden
 const SETTLED = 0.004;
 const tasks = new Set();
@@ -66,11 +69,6 @@ export class Spring {
     return Math.abs(this.goal - this.value) < SETTLED && Math.abs(this.speed) < SETTLED * 10;
   }
 }
-
-export const clamp = (value, low = 0, high = 1) => Math.min(Math.max(value, low), high);
-export const mix = (a, b, share) => a + (b - a) * share;
-export const ease = (t) => 1 - (1 - clamp(t)) ** 3;
-export const smooth = (t) => { const c = clamp(t); return c * c * (3 - 2 * c); };
 
 // Run something over a fixed time. Resolves when it's done.
 export function over(seconds, step) {

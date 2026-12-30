@@ -112,6 +112,10 @@ normally 5), `CLEARPATH_MODEL` (normally `claude-sonnet-5-6`) and `PORT`.
 - `src/projects.js` and `src/store.js` keep your models and reports in your own browser.
 - `tools/pavilion/` sculpts the pavilion on the home page and works out its light ahead of time. It's decoration,
   not a simulation. `src/pavilion-view.js` and `src/pavilion-stage.js` draw it.
+- The home page is one long scroll. `src/home-scroll.js` works out what to show at each scroll position, `src/home-scene.js`
+  draws it, and the other `src/home-*.js` files run one chapter each. `src/fx-dissolve.js` turns one model into the next in small pieces.
+- Browsers without WebGL2 still get a picture. `src/renderer3d-soft.js` draws the school models on a normal 2D canvas, and
+  `src/pavilion-pictures.js` shows pictures of the pavilion taken ahead of time (`models/pavilion/`). The page says so when it does.
 - `src/fx.js` is the motion engine: one loop and one kind of spring for every effect. The `src/fx-*.js` files are
   the effects: glass cursor, magnetic buttons, pictures that break into pieces and heal, tilting, water and moving type.
   `src/motion-setting.js` decides what may move. Reduced motion always wins.

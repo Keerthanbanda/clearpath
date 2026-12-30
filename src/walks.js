@@ -15,3 +15,8 @@ export function walksFrom(school, exits = school.exits) {
     return { room: room.name, nearest, stepFree: withoutSteps, extra: withoutSteps - nearest };
   });
 }
+
+// `distances` maps an exit's id to meters. No exits means no answer.
+export function nearestExit(distances, exits) {
+  return exits.reduce((best, exit) => (!best || distances.get(exit.id) < distances.get(best.id) ? exit : best), null);
+}

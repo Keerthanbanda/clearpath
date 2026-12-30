@@ -3,7 +3,7 @@
 import { Spring, clamp, pointer, start } from './fx.js';
 import { allows, settings } from './motion-setting.js';
 
-const SIZE = 54;
+const SIZE = 24;
 const PRECISE = 'input:not([type=checkbox],[type=radio]), textarea, select, #drawing, [data-precise]';
 const CONTROL = 'a, button, label, summary, [role=button]';
 const MOST_SPARKS = 90;
@@ -28,7 +28,7 @@ function addLens() {
   svg.setAttribute('aria-hidden', 'true');
   svg.innerHTML = `<filter id="lens" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
     <feImage href="${canvas.toDataURL()}" x="0" y="0" width="${SIZE}" height="${SIZE}" preserveAspectRatio="none" result="map"/>
-    <feDisplacementMap in="SourceGraphic" in2="map" scale="26" xChannelSelector="R" yChannelSelector="G"/></filter>`;
+    <feDisplacementMap in="SourceGraphic" in2="map" scale="11" xChannelSelector="R" yChannelSelector="G"/></filter>`;
   document.body.append(svg);
 }
 
@@ -55,14 +55,14 @@ export function startCursor() {
     if (control && usable) {
       const box = control.getBoundingClientRect();
       if (box.width < 420) {
-        at.x.goal += (box.left + box.width / 2 - pointer.x) * 0.22;
-        at.y.goal += (box.top + box.height / 2 - pointer.y) * 0.3;
+        at.x.goal += (box.left + box.width / 2 - pointer.x) * 0.12;
+        at.y.goal += (box.top + box.height / 2 - pointer.y) * 0.16;
       }
     }
-    size.goal = !usable ? 0 : pointer.down ? 0.68 : control ? 1.5 : 1;
+    size.goal = !usable ? 0 : pointer.down ? 0.7 : control ? 1.45 : 1;
     const [x, y, s] = [at.x.step(elapsed), at.y.step(elapsed), Math.max(size.step(elapsed), 0)];
     const speed = Math.hypot(at.x.speed, at.y.speed);
-    const pull = clamp(speed / 2600, 0, 0.5) * settings().intensity;
+    const pull = clamp(speed / 1900, 0, 0.75) * settings().intensity;
     const turn = Math.atan2(at.y.speed, at.x.speed);
     drop.style.transform = `translate(${x}px, ${y}px) rotate(${turn}rad) scale(${s * (1 + pull)}, ${s * (1 - pull * 0.55)})`;
     drop.style.setProperty('--turn', `${-turn}rad`);
