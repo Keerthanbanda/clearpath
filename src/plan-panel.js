@@ -50,7 +50,8 @@ export class PlanPanel {
     this.worker = null;
     this.found = null;
     $('plan-result').hidden = true;
-    this.setStatus('Tests hundreds of evacuations to find which rooms should switch exits.');
+    $('find-plan').hidden = false;
+    this.setStatus('The nearest exit isn’t always the fastest. ClearPath runs hundreds of evacuations to see which rooms should switch.');
     $('find-plan').disabled = this.getSetup().closedExits.length === this.school.exits.length;
   }
 
@@ -80,7 +81,7 @@ export class PlanPanel {
       this.setStatus(`Tested ${found.simulations} evacuations and found nothing faster than using the nearest exit.`);
       return;
     }
-    this.setStatus(`Tested ${found.simulations} evacuations. Times are the average of ${found.testCrowds} new crowds.`);
+    this.setStatus(`Averages from ${found.testCrowds} new crowds, after testing ${found.simulations} evacuations.`);
     this.showResult();
     $('use-clearpath').checked = true;
     this.onPlanFound();
@@ -88,15 +89,19 @@ export class PlanPanel {
 
   showResult() {
     const { before, after } = this.found;
+    $('saved-time').textContent = `${Math.round(before) - Math.round(after)} seconds`;
     $('before-time').textContent = formatTime(before);
     $('after-time').textContent = formatTime(after);
     $('after-bar').style.width = `${(after / before) * 100}%`;
     $('plan-changes').replaceChildren(...this.changes.map(({ room, to, from }) => {
-      const item = element('li', `${room}: ${to}`);
-      item.append(element('small', `Usually ${from}`));
+      const item = element('li', room);
+      const note = element('small', 'goes to the ');
+      note.append(element('em', to), ` instead of the ${from}`);
+      item.append(note);
       return item;
     }));
     $('plan-result').hidden = false;
+    $('find-plan').hidden = true;
   }
 
   setStatus(text) {

@@ -76,6 +76,12 @@ export class EditorPanel {
       if (file) this.openFile(file);
       e.target.value = '';
     });
+    const start = $('editor-start');
+    ['dragover', 'dragleave', 'drop'].forEach((type) => start.addEventListener(type, (e) => {
+      e.preventDefault();
+      start.classList.toggle('dropping', type === 'dragover');
+      if (type === 'drop' && e.dataTransfer.files[0]) this.openFile(e.dataTransfer.files[0]);
+    }));
     $('use-sample').addEventListener('click', () => this.openPicture(SAMPLE));
     $('read-plan').addEventListener('click', () => this.read(readPicture));
     $('read-with-claude').addEventListener('click', () => this.read(readWithClaude));
@@ -114,9 +120,6 @@ export class EditorPanel {
     } catch {
       this.connected = false;
     }
-    if (this.connected) {
-      $('privacy').textContent = 'Your picture is read on this computer, unless you choose Claude, which sends it to Anthropic.';
-    }
     this.show();
   }
 
@@ -129,6 +132,8 @@ export class EditorPanel {
   async openPicture(url) {
     if (this.reading) return;
     this.setStatus('');
+    $('read-plan').classList.add('primary');
+    $('read-plan').textContent = 'Find the rooms';
     try {
       const picture = await preparePicture(url);
       this.editor.open(picture, emptyBlueprint(DEFAULT_BUILDING_METERS / picture.width));
@@ -166,6 +171,8 @@ export class EditorPanel {
     const rooms = reading.spaces.filter((s) => s.kind !== 'hallway').length;
     const size = reading.width_source === 'printed_scale'
       ? 'It used the printed scale.' : 'The building width is a guess, so check it.';
+    $('read-plan').classList.remove('primary'); // the next step is running it
+    $('read-plan').textContent = 'Read it again';
     this.setStatus(`Found ${rooms} rooms, ${reading.doors.length} doors and ${reading.exits.length} exits. ${size}`);
     $('unsure').replaceChildren(...reading.unsure_about.map((note) => element('li', note)));
     $('unsure-box').hidden = reading.unsure_about.length === 0;
@@ -183,8 +190,7 @@ export class EditorPanel {
     $('editor-start').hidden = open;
     $('drawing').toggleAttribute('hidden', !open);
     $('toolbar').hidden = !open;
-    $('map-details').hidden = !open;
-    $('read-plan').hidden = !open;
+    $('editor-panel').hidden = !open;
     $('read-with-claude').hidden = !open || !this.connected;
     ['read-plan', 'read-with-claude'].forEach((id) => { $(id).disabled = this.reading; });
     if (!open) return;

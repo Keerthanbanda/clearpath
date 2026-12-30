@@ -89,3 +89,14 @@ test('a dark shadow does not hide the walls', () => {
   const { rooms } = score(plan, describePlan(tracePlan(evenLight(photo)), []));
   assert.equal(rooms.right, rooms.real);
 });
+
+test('keeps a real word beside a door but drops letters misread from its swing', () => {
+  const trace = tracePlan(drawPixels(makePlan(5)));
+  const door = trace.openings.find((o) => !o.sides.includes(trace.outside));
+  const near = (text) => ({
+    text, confidence: 90, x0: door.x - 8, x1: door.x + 8, y0: door.y - 4 + door.size / 2, y1: door.y + 4 + door.size / 2,
+  });
+  const names = (text) => describePlan(trace, [near(text)]).spaces.map((s) => s.name).join();
+  assert.match(names('Library'), /Library/);
+  assert.doesNotMatch(names('MN'), /MN/);
+});

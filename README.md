@@ -84,6 +84,7 @@ normally 5), `CLEARPATH_MODEL` (normally `claude-sonnet-5-6`) and `PORT`.
 - `src/blueprint.js` cleans up that list, lines up the walls, turns it into the grid, and
   reports problems such as a room with no way out.
 - `src/editor.js` and `src/editor-panel.js` are the map editor.
+- `src/curve.js` draws the chart of people safe over time.
 - `src/renderer.js` draws the map, and `src/main.js` and `src/plan-panel.js`
   run the controls.
 

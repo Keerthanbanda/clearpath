@@ -3,7 +3,8 @@ import { Simulation, TICK_SECONDS } from './simulation.js';
 import { Renderer } from './renderer.js';
 import { PlanPanel } from './plan-panel.js';
 import { EditorPanel } from './editor-panel.js';
-import { element, formatTime } from './format.js';
+import { Curve } from './curve.js';
+import { element, formatTime, symbol } from './format.js';
 
 const MAX_FRAME_SECONDS = 0.1; // stops a jump after the tab was hidden
 const $ = (id) => document.getElementById(id);
@@ -11,6 +12,7 @@ const $ = (id) => document.getElementById(id);
 const sampleSchool = createSampleSchool();
 let school = sampleSchool;
 const renderer = new Renderer($('map'), school);
+const curve = new Curve();
 
 let closedExits = new Set();
 let simulation;
@@ -18,6 +20,7 @@ let playing = false;
 let changedMidRun = false;
 let usedPlan = false;
 let results = [];
+let lastRunFinished = false;
 let leftoverSeconds = 0;
 let lastFrame = performance.now();
 
@@ -49,6 +52,9 @@ function resetRun() {
   changedMidRun = false;
   leftoverSeconds = 0;
   renderer.reset();
+  renderer.setPlanChanges(usedPlan ? planPanel.changes : []);
+  curve.start(simulation.students.length, lastRunFinished);
+  lastRunFinished = false;
   updateReadout();
 }
 
@@ -76,6 +82,7 @@ function togglePlay() {
 
 function finishRun() {
   playing = false;
+  lastRunFinished = true;
   const blocked = school.exits.filter((e) => closedExits.has(e.id)).map((e) => e.name);
   results = [{
     ...simulation.result(),
@@ -92,7 +99,8 @@ function updateReadout() {
   $('inside').textContent = simulation.count('inside') + stranded;
   $('safe').textContent = simulation.count('safe');
   $('stranded').textContent = stranded;
-  $('stranded-box').classList.toggle('alert', stranded > 0);
+  $('stranded-box').hidden = stranded === 0;
+  $('play').classList.toggle('running', playing);
   $('play').textContent = playing ? 'Pause'
     : simulation.done ? 'Run again'
     : simulation.seconds > 0 ? 'Resume' : 'Sound the alarm';
@@ -103,7 +111,9 @@ function showExits() {
     const blocked = closedExits.has(exit.id);
     const button = $(`exit-${exit.id}`);
     button.setAttribute('aria-pressed', String(blocked));
-    button.querySelector('b').textContent = blocked ? 'Blocked' : 'Open';
+    button.querySelector('use').setAttribute('href', blocked ? '#cross' : '#runner');
+    button.querySelector('small').textContent = blocked ? 'Blocked'
+      : exit.stepFree ? 'Step-free' : 'Has steps';
   });
 }
 
@@ -115,22 +125,22 @@ function createExitButtons() {
     button.className = 'exit';
     const name = document.createElement('span');
     name.textContent = exit.name;
-    const note = document.createElement('small');
-    note.textContent = exit.stepFree ? 'Step-free' : 'Has steps';
-    name.append(note);
-    button.append(name, document.createElement('b'));
+    name.append(document.createElement('small'));
+    button.append(symbol('runner'), name, document.createElement('i'));
     button.addEventListener('click', () => toggleExit(exit.id));
     return button;
   }));
 }
 
 function showResults() {
-  $('no-results').hidden = results.length > 0;
+  $('results-box').hidden = results.length === 0;
   $('results').replaceChildren(...results.map((run, i) => {
     const item = document.createElement('li');
     const time = document.createElement('strong');
     time.textContent = run.safe > 0 ? formatTime(run.seconds) : 'Nobody out';
-    item.append(time);
+    time.className = run.safe > 0 ? '' : 'nobody';
+    item.append(time, element('span', (run.usedPlan ? 'ClearPath plan, ' : 'Nearest exit, ')
+      + run.title + (run.changedMidRun ? ' (changed mid-run)' : ''), 'title'));
 
     const previous = results[i + 1];
     const change = previous ? Math.round(run.seconds) - Math.round(previous.seconds) : 0;
@@ -138,8 +148,6 @@ function showResults() {
       item.append(element('span', `${Math.abs(change)}s ${change > 0 ? 'slower' : 'faster'} than the run before`,
         change > 0 ? 'slower' : 'faster'));
     }
-    item.append(element('span', (run.usedPlan ? 'ClearPath plan, ' : 'Nearest exit, ')
-      + run.title + (run.changedMidRun ? ' (changed mid-run)' : '')));
     if (run.jam.personSeconds > 0) {
       item.append(element('span', `Worst jam: ${placeName(school, run.jam.x, run.jam.y)}`));
     }
@@ -154,16 +162,17 @@ function frame(now) {
   lastFrame = now;
   let simulated = 0;
   if (playing) {
-    simulated = elapsed * Number($('speed').value);
+    simulated = elapsed * Number(document.querySelector('input[name="speed"]:checked').value);
     leftoverSeconds += simulated;
     while (leftoverSeconds >= TICK_SECONDS && !simulation.done) {
       simulation.step();
       leftoverSeconds -= TICK_SECONDS;
     }
+    curve.add(simulation.seconds, simulation.count('safe'));
     if (simulation.done) finishRun();
     updateReadout();
   }
-  renderer.draw(simulation, closedExits, usedPlan ? planPanel.changes : [], simulated);
+  renderer.draw(simulation, closedExits, simulated, now);
   requestAnimationFrame(frame);
 }
 
@@ -186,10 +195,12 @@ function loadSchool(newSchool) {
   school = newSchool;
   closedExits = new Set();
   results = [];
+  lastRunFinished = false;
+  curve.clearAll();
   renderer.setSchool(school);
   planPanel.setSchool(school);
   const students = school.rooms.reduce((sum, room) => sum + room.students, 0);
-  $('tagline').textContent = `Block an exit and see what happens to ${students} students.`;
+  $('tagline').textContent = `${school === sampleSchool ? 'Sample school' : 'Your school'}, ${students} students`;
   $('back-to-sample').hidden = school === sampleSchool;
   createExitButtons();
   resetRun();

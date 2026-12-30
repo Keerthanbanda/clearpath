@@ -7,7 +7,7 @@ import Anthropic from '@anthropic-ai/sdk';
 import { ReadingError, isConnected, notConnected, readPlan } from './read-plan.js';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
-const PUBLIC = /^(index\.html|styles\.css|(src|samples)\/[\w-]+\.(js|svg)|vendor\/tesseract\/[\w.-]+\.(js|gz))$/;
+const PUBLIC = /^(index\.html|(styles|editor)\.css|(src|samples)\/[\w-]+\.(js|svg)|vendor\/tesseract\/[\w.-]+\.(js|gz))$/;
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml',

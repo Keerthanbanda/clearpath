@@ -7,6 +7,7 @@ const DOUBLE_DOOR_METERS = 1.5;
 const SURE = 50; // the text reader's confidence, out of 100
 const LONGEST_SCALE_BAR = 0.6; // of the picture's width: anything longer is a page frame
 const DOOR_SWING = 1.2; // times the door's width
+const LONGEST_FAKE_WORD = 3; // letters a door swing can be mistaken for
 const NEAR = 0.07; // of the picture's longer side
 const KINDS = [
   ['hallway', /\b(hall|hallway|corridor|lobby|foyer|passage)\b/i],
@@ -26,8 +27,9 @@ function regionAt(trace, x, y) {
   return inside ? trace.labels[py * trace.width + px] : trace.outside;
 }
 
-// The curved line of a door swing can look like letters.
+// The curved line of a door swing can look like a few letters.
 function isDoorSwing(trace, word) {
+  if (word.text.length > LONGEST_FAKE_WORD) return false;
   const at = { x: centerX(word), y: centerY(word) };
   return trace.openings.some((o) => !o.sides.includes(trace.outside)
     && distance(o, at) < o.size * DOOR_SWING);

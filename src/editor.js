@@ -247,7 +247,7 @@ export class Editor {
       shape('image', { href: this.picture.url, width: this.picture.width, height: this.picture.height, opacity: 0.45 }),
       ...hallwaysFirst.map((s) => this.drawSpace(s)),
       ...doors.map((d) => this.drawPoint(d, 'door', 'Door')),
-      ...exits.map((e) => this.drawPoint(e, 'exit', e.name)),
+      ...exits.map((e) => this.drawPoint(e, 'exit-mark', e.name)),
       ...this.drawHandles(),
       ...this.drawDraft(),
     );
@@ -282,12 +282,18 @@ export class Editor {
 
   drawPoint(item, className, label) {
     const group = shape('g', this.itemAttributes(item, className, label));
-    const size = (className === 'exit' ? 9 : 6) * this.unit;
-    group.append(className === 'exit'
-      ? shape('rect', { x: item.x - size, y: item.y - size, width: size * 2, height: size * 2 })
+    const isExit = className === 'exit-mark';
+    const size = (isExit ? 12 : 6) * this.unit;
+    group.append(isExit
+      ? shape('rect', { x: item.x - size, y: item.y - size, width: size * 2, height: size * 2, rx: size / 5 })
       : shape('circle', { cx: item.x, cy: item.y, r: size }));
-    if (className === 'exit') {
-      const text = shape('text', { x: item.x, y: item.y - size * 2, 'font-size': 12 * this.unit });
+    if (isExit) {
+      const runner = shape('svg', {
+        x: item.x - size, y: item.y - size, width: size * 2, height: size * 2, viewBox: '-3 -3 30 30',
+      });
+      runner.append(shape('use', { href: '#runner' }));
+      group.append(runner);
+      const text = shape('text', { x: item.x, y: item.y - size * 1.7, 'font-size': 12 * this.unit });
       text.textContent = item.name;
       group.append(text);
     }
