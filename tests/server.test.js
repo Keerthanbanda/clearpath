@@ -126,7 +126,7 @@ test('a malformed address does not stop the server', async () => {
 
 test('only serves the page, never private files', async () => {
   await withApp({ client: {} }, async ({ base }) => {
-    for (const path of ['/', '/styles.css', '/src/main.js', '/samples/floor-plan.svg']) {
+    for (const path of ['/', '/styles.css', '/src/main.js', '/samples/floor-plan.svg', '/vendor/tesseract/worker.min.js']) {
       assert.equal((await fetch(base + path)).status, 200, path);
     }
     for (const path of ['/.env', '/package.json', '/server/server.js', '/src/%2e%2e/.env', '/src/..%2f.env', '/.git/config']) {

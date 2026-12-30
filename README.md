@@ -19,11 +19,24 @@ Built for Cosmo Hacks 2026 (theme: Tech for Student & Community Life).
 With all exits open and 4 wheelchair users, the planner cuts the average evacuation of
 the sample school from 101 to 83 seconds by sending just two classrooms to a different exit.
 
-- Your own school: choose a picture of a floor plan, let Claude find the rooms, doors and
-  exits, fix mistakes in the editor, and run the simulation on it
-- A map editor that also works without AI, by drawing on top of the picture
+- Your own school: choose a picture of a floor plan, and ClearPath finds the rooms, doors,
+  exits, names and scale. It is free, and the picture never leaves your computer.
+- A map editor for fixing mistakes, or for drawing a map by hand
 
-The AI reading has been tested with a stand-in reply, not yet with real pictures.
+## How well it reads floor plans
+
+Measured on random made-up plans whose correct answer is known (`tests/fixtures/plans.js`):
+
+| Pictures | Rooms | Doors | Exits | Room names |
+|---|---|---|---|---|
+| 12 clean plans | 168 of 168 | 168 of 168 | 31 of 31 | 166 of 168 |
+| 8 plans tilted 3 degrees | 112 of 112 | 112 of 112 | 21 of 21 | 112 of 112 |
+| 8 blurry plans with a shadow | 112 of 112 | 112 of 112 | 21 of 21 | 97 of 112 |
+
+It also adds a few things that aren't there, about 1 for every 25 rooms, which you delete in
+the editor. In blurry pictures it usually can't tell which exits have stairs. These plans were
+drawn by our own program with straight walls, so expect more mistakes on real ones. Curved or
+diagonal walls and hand-drawn plans don't work yet.
 
 ## Planned
 
@@ -39,13 +52,16 @@ npm start   # then open http://localhost:4173
 npm test    # free: uses a stand-in for the AI
 ```
 
-Reading pictures needs a Claude Console account, and each picture costs a little:
+That's all you need. The page is also plain files, so any static web host can serve it.
+
+Optional: if the server is connected to a Claude Console account with paid credits, a second
+button lets Claude read the picture instead. This has not been tested with a real reading yet.
 
 ```bash
 ant auth login   # or set ANTHROPIC_API_KEY, ant CLI: https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart
 ```
 
-Optional settings, which can also go in a `.env` file: `DAILY_LIMIT` (pictures per day,
+Optional settings, which can also go in a `.env` file: `DAILY_LIMIT` (Claude readings per day,
 normally 5), `CLEARPATH_MODEL` (normally `claude-sonnet-5-6`) and `PORT`.
 
 ## How it works
@@ -57,8 +73,13 @@ normally 5), `CLEARPATH_MODEL` (normally `claude-sonnet-5-6`) and `PORT`.
   repeats. Every try is a full simulated evacuation. The winner is scored on 20 crowds it
   never practiced on, and if it isn't faster there, the app says so.
 - `src/planner-worker.js` runs the planner in the background so the page stays smooth.
+- `src/clean-picture.js` straightens the picture and removes shadows.
+- `src/trace.js` finds the walls, closes the gaps in them, and sees which spaces are closed in.
+  Those are the rooms, and the gaps are the doors and exits.
+- `src/read-picture.js` reads the names with Tesseract, and `src/describe.js` puts names, room
+  types, scale and stairs together with the traced walls.
 - `server/server.js` serves the page and keeps the AI key where visitors can't see it.
-- `server/read-plan.js` sends the picture to Claude and gets back a list of rooms, doors and
+- `server/read-plan.js` is the optional Claude reader. It sends the picture to Claude and gets back a list of rooms, doors and
   exits with their positions.
 - `src/blueprint.js` cleans up that list, lines up the walls, turns it into the grid, and
   reports problems such as a room with no way out.
@@ -78,6 +99,12 @@ always the best possible one. ClearPath is a planning aid, not certified safety 
 This project is being built with Claude Code, an AI coding assistant, which wrote
 the code so far.
 
-The app uses Claude, through the Anthropic API, for one job: reading a floor plan picture.
-A person checks the result before running it. The simulation and the planner are regular
-algorithms, not AI. Pictures are sent to Anthropic only when you press "Read it with AI".
+Inside the app, [Tesseract](https://github.com/tesseract-ocr/tesseract), a free neural network
+for reading text, reads the names on a floor plan. It runs in the browser. Finding the walls,
+rooms and doors, the simulation, and the planner are regular algorithms, not AI. A person
+checks the map before running it.
+
+## Credits
+
+`vendor/tesseract` contains [Tesseract.js](https://github.com/naptha/tesseract.js) and its
+English language data (Apache License 2.0).

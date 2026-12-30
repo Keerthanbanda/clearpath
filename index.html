@@ -104,7 +104,7 @@
       </div>
       <div id="editor-start" class="empty">
         <h2>Turn a floor plan into a simulation</h2>
-        <p>Choose a clear picture of one floor. You can fix anything that comes out wrong.</p>
+        <p>Choose a clear picture of one floor. Straight, printed plans work best, and you can fix anything that comes out wrong.</p>
       </div>
       <svg id="drawing" data-tool="select" hidden></svg>
     </section>
@@ -116,15 +116,15 @@
           <label class="file-button" for="picture-file">Choose a picture</label>
           <input id="picture-file" class="visually-hidden" type="file" accept="image/png,image/jpeg,image/webp">
           <button id="use-sample" type="button">Try the sample picture</button>
-          <button id="read-plan" class="primary" type="button" hidden>Read it with AI</button>
+          <button id="read-plan" class="primary" type="button" hidden>Read the picture</button>
+          <button id="read-with-claude" type="button" hidden>Read it with Claude (uses paid credits)</button>
         </div>
-        <p id="ai-offline" class="notice" hidden>The AI isn’t connected, so draw the rooms on top of the picture yourself.</p>
         <p id="read-status" role="status"></p>
         <div id="unsure-box" hidden>
           <h3>Please check</h3>
           <ul id="unsure"></ul>
         </div>
-        <p class="hint">Reading a picture sends it to Anthropic, the company behind Claude. Only use plans you have permission to share.</p>
+        <p id="privacy" class="hint">Your picture is read on this computer and isn’t sent anywhere.</p>
       </section>
 
       <div id="map-details" hidden>

@@ -2,19 +2,22 @@
 import {
   LARGEST_BUILDING_METERS, SMALLEST_BUILDING_METERS, blueprintFromReading, buildSchool, emptyBlueprint,
 } from './blueprint.js';
+import { findTilt } from './clean-picture.js';
 import { Editor } from './editor.js';
 import { element } from './format.js';
 import { sizeForClaude } from './image-size.js';
+import { readPicture } from './read-picture.js';
 
 const SMALLEST_PICTURE = 200;
 const DEFAULT_BUILDING_METERS = 60;
 const JPEG_QUALITY = 0.9;
+const SMALLEST_TILT = 0.1; // degrees
 const MOST_STUDENTS_IN_ROOM = 500;
 const SAMPLE = 'samples/floor-plan.svg';
 const $ = (id) => document.getElementById(id);
 
-// Load a picture and shrink it to a size the AI can read exactly.
-async function preparePicture(url) {
+// Load a picture, shrink it to a size every reader can use, and straighten it.
+export async function preparePicture(url) {
   const image = new Image();
   image.src = url;
   try {
@@ -27,11 +30,38 @@ async function preparePicture(url) {
   }
   const { width, height } = sizeForClaude(image.naturalWidth, image.naturalHeight);
   const canvas = Object.assign(document.createElement('canvas'), { width, height });
-  const context = canvas.getContext('2d');
-  context.fillStyle = '#fff'; // see-through pictures would turn black
-  context.fillRect(0, 0, width, height);
-  context.drawImage(image, 0, 0, width, height);
+  const context = canvas.getContext('2d', { willReadFrequently: true });
+  const draw = (degrees) => {
+    context.setTransform(1, 0, 0, 1, 0, 0);
+    context.fillStyle = '#fff'; // see-through pictures would turn black
+    context.fillRect(0, 0, width, height);
+    context.translate(width / 2, height / 2);
+    context.rotate((-degrees * Math.PI) / 180);
+    context.drawImage(image, -width / 2, -height / 2, width, height);
+  };
+  draw(0);
+  const tilt = findTilt(context.getImageData(0, 0, width, height));
+  if (Math.abs(tilt) >= SMALLEST_TILT) draw(tilt);
   return { width, height, url: canvas.toDataURL('image/jpeg', JPEG_QUALITY) };
+}
+
+// Optional: only offered when this server is connected to a Claude account.
+async function readWithClaude({ url, width, height }) {
+  try {
+    const response = await fetch('api/read-plan', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ data: url.split(',')[1], width, height }),
+    });
+    const body = await response.json();
+    if (response.ok) return body.reading;
+    throw new Error(body.error);
+  } catch (error) {
+    if (error instanceof SyntaxError || error instanceof TypeError) {
+      throw new Error('Couldn’t reach the server. Check that it’s running and try again.');
+    }
+    throw error;
+  }
 }
 
 export class EditorPanel {
@@ -47,7 +77,8 @@ export class EditorPanel {
       e.target.value = '';
     });
     $('use-sample').addEventListener('click', () => this.openPicture(SAMPLE));
-    $('read-plan').addEventListener('click', () => this.readWithAi());
+    $('read-plan').addEventListener('click', () => this.read(readPicture));
+    $('read-with-claude').addEventListener('click', () => this.read(readWithClaude));
     $('undo').addEventListener('click', () => this.editor.undo());
     $('run-school').addEventListener('click', () => this.onRun(this.school));
     $('delete-item').addEventListener('click', () => this.editor.deleteSelected());
@@ -83,7 +114,9 @@ export class EditorPanel {
     } catch {
       this.connected = false;
     }
-    $('ai-offline').hidden = this.connected;
+    if (this.connected) {
+      $('privacy').textContent = 'Your picture is read on this computer, unless you choose Claude, which sends it to Anthropic.';
+    }
     this.show();
   }
 
@@ -104,30 +137,24 @@ export class EditorPanel {
     }
   }
 
-  async readWithAi() {
+  async read(reader) {
     const { picture } = this.editor;
     const started = Date.now();
     const tick = () => this.setStatus(
-      `Reading the plan… ${Math.round((Date.now() - started) / 1000)}s. This can take a minute or two.`);
+      `Reading the plan… ${Math.round((Date.now() - started) / 1000)}s`);
     this.reading = true;
     this.show();
     tick();
     const timer = setInterval(tick, 1000);
     try {
-      const response = await fetch('api/read-plan', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({
-          data: picture.url.split(',')[1], width: picture.width, height: picture.height,
-        }),
-      });
-      const body = await response.json();
-      if (!response.ok) throw new Error(body.error);
-      this.editor.commit(blueprintFromReading(body.reading, picture));
-      this.showReading(body.reading);
+      const reading = await reader(picture);
+      if (!reading.is_floor_plan) {
+        throw new Error('I couldn’t find rooms in that picture. Try a clearer one, or draw the map yourself.');
+      }
+      this.editor.commit(blueprintFromReading(reading, picture));
+      this.showReading(reading);
     } catch (error) {
-      this.setStatus(error instanceof SyntaxError || error instanceof TypeError
-        ? 'Couldn’t reach the server. Check that it’s running and try again.' : error.message, true);
+      this.setStatus(error.message, true);
     } finally {
       clearInterval(timer);
       this.reading = false;
@@ -157,8 +184,9 @@ export class EditorPanel {
     $('drawing').toggleAttribute('hidden', !open);
     $('toolbar').hidden = !open;
     $('map-details').hidden = !open;
-    $('read-plan').hidden = !open || !this.connected;
-    $('read-plan').disabled = this.reading;
+    $('read-plan').hidden = !open;
+    $('read-with-claude').hidden = !open || !this.connected;
+    ['read-plan', 'read-with-claude'].forEach((id) => { $(id).disabled = this.reading; });
     if (!open) return;
 
     document.querySelectorAll('[data-pick-tool]').forEach((button) =>

@@ -13,5 +13,9 @@
   },
   "engines": {
     "node": ">=22.9"
+  },
+  "devDependencies": {
+    "@tesseract.js-data/eng": "^1.0.0",
+    "tesseract.js": "^7.0.0"
   }
 }
