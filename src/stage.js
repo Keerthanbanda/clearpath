@@ -1,85 +1,123 @@
-// Shows the school in 3D or as a flat map, and lets the page treat both the same.
+// The big model in the simulator. One camera moves between the 3D view and the
+// flat plan, so switching never rebuilds anything or interrupts a drill.
+import { isStill } from './motion-setting.js';
 import { Renderer } from './renderer.js';
 import { Renderer3D } from './renderer3d.js';
 
 const DRAG_PIXELS = 5; // less movement than this is a click
+const SWITCH_SECONDS = 0.9;
+const BUILD_SECONDS = 3.4;
+const ZOOM_STEP = 1.25;
+const EYES = { walking: 3, seated: 2.4 }; // cells, so 1.5 m and 1.2 m
 const $ = (id) => document.getElementById(id);
 
 export class Stage {
   constructor(school, onExitClick) {
     this.onExitClick = onExitClick;
-    this.flat = new Renderer($('map'), school);
-    this.solid = this.create3D(school);
-    this.view = this.flat;
-    $('view-switch').hidden = !this.solid;
-    $('view-switch').addEventListener('change', (e) => this.show(e.target.value));
-    this.listenToFlat();
-    if (this.solid) {
-      this.listenTo3D($('labels3d'));
-      document.querySelector('input[name="view"][value="3d"]').checked = true;
-      this.show('3d');
-    }
-  }
-
-  // Older browsers without WebGL2 still get the flat map.
-  create3D(school) {
+    this.wantsFlat = false;
+    this.last = null;
     try {
-      return new Renderer3D($('map3d'), $('labels3d'), school);
+      this.view = new Renderer3D($('map3d'), $('labels3d'), school);
+      this.solid = this.view;
     } catch (error) {
+      // Older browsers without WebGL2 still get the flat plan.
       console.warn(error.message);
-      return null;
+      this.view = new Renderer($('map'), school);
+      this.solid = null;
     }
+    $('map-space').classList.toggle('flat-only', !this.solid);
+    if (this.solid) this.listen($('labels3d'));
+    else $('map').addEventListener('click', (e) => this.click(e));
   }
 
-  get both() {
-    return [this.flat, this.solid].filter(Boolean);
+  click(e) {
+    const exit = this.view.exitAt(e.clientX, e.clientY);
+    if (exit) this.onExitClick(exit.id);
   }
 
-  show(name) {
-    this.view = name === '3d' ? this.solid : this.flat;
-    $('map-space').classList.toggle('flat', name !== '3d');
-    this.view.resize();
-  }
-
-  setSchool(school) { this.both.forEach((view) => view.setSchool(school)); }
-
-  setPlanChanges(changes, routeSchool) {
-    this.both.forEach((view) => view.setPlanChanges(changes, routeSchool));
-  }
-
-  setFire(cells) { this.both.forEach((view) => { view.fire = cells; }); }
-
-  reset() { this.both.forEach((view) => view.reset()); }
-
-  resize() { this.view.resize(); }
-
-  draw(...details) { this.view.draw(...details); }
-
-  listenToFlat() {
-    const map = $('map');
-    map.addEventListener('click', (e) => {
-      const exit = this.flat.exitAt(e.clientX, e.clientY);
-      if (exit) this.onExitClick(exit.id);
-    });
-    map.addEventListener('pointermove', (e) => {
-      map.style.cursor = this.flat.exitAt(e.clientX, e.clientY) ? 'pointer' : 'default';
-    });
-  }
-
-  listenTo3D(surface) {
-    turnByDragging(surface, this.solid, (e) => {
-      const exit = this.solid.exitAt(e.clientX, e.clientY);
-      if (exit) this.onExitClick(exit.id);
-    });
+  listen(surface) {
+    turnByDragging(surface, this.solid, (e) => this.click(e));
     surface.addEventListener('wheel', (e) => {
       if (!e.ctrlKey && !e.metaKey) return; // leave normal scrolling alone
       e.preventDefault();
-      this.solid.zoom = Math.min(Math.max(this.solid.zoom * Math.exp(-e.deltaY * 0.01), 0.7), 3);
+      this.solid.zoomBy(Math.exp(-e.deltaY * 0.01));
     }, { passive: false });
+    surface.addEventListener('keydown', (e) => {
+      const turn = { ArrowLeft: [30, 0], ArrowRight: [-30, 0], ArrowUp: [0, 20], ArrowDown: [0, -20] }[e.key];
+      if (!turn) return;
+      e.preventDefault();
+      this.solid.orbit(...turn);
+    });
+  }
+
+  show(name) {
+    this.wantsFlat = name === 'flat';
+    this.stopWalking();
+  }
+
+  zoom(direction) {
+    this.solid?.zoomBy(direction > 0 ? ZOOM_STEP : 1 / ZOOM_STEP);
+  }
+
+  faceForward() {
+    if (this.solid) Object.assign(this.solid, this.solid.startView);
+  }
+
+  // Draw the plan, then raise the building out of it.
+  assemble() {
+    if (this.solid && !isStill()) this.solid.build = 0;
+  }
+
+  get assembling() {
+    return Boolean(this.solid) && this.solid.build < 1;
+  }
+
+  skipAssembly() {
+    if (this.solid) this.solid.build = 1;
+  }
+
+  get walking() {
+    return Boolean(this.solid?.walker);
+  }
+
+  walkWith(student) {
+    this.solid?.walkWith(student, student.wheelchair ? EYES.seated : EYES.walking);
+  }
+
+  stopWalking() {
+    this.solid?.walkWith(null);
+  }
+
+  setSchool(school) { this.view.setSchool(school); }
+
+  setPlanChanges(changes, routeSchool) { this.view.setPlanChanges(changes, routeSchool); }
+
+  setFire(cells) { this.view.fire = cells; }
+
+  setNames(shown) { this.view.showNames = shown; }
+
+  reset() {
+    this.stopWalking();
+    this.view.reset();
+  }
+
+  resize() { this.view.resize(); }
+
+  draw(simulation, closedExits, simulatedSeconds, now) {
+    const elapsed = Math.min((now - (this.last ?? now)) / 1000, 0.1);
+    this.last = now;
+    if (this.solid) {
+      const { solid } = this;
+      const goal = this.wantsFlat ? 1 : 0;
+      const step = isStill() ? 1 : elapsed / SWITCH_SECONDS;
+      solid.flat = Math.min(Math.max(goal, solid.flat - step), solid.flat + step);
+      solid.build = Math.min(solid.build + elapsed / BUILD_SECONDS, 1);
+    }
+    this.view.draw(simulation, closedExits, simulatedSeconds, now);
   }
 }
 
-export function turnByDragging(surface, view, onClick) {
+export function turnByDragging(surface, view, onClick = () => {}) {
   let last = null;
   let moved = 0;
   surface.addEventListener('pointerdown', (e) => {

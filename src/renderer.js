@@ -1,6 +1,7 @@
 // Draws the school like the evacuation maps on school walls: black walls,
 // green escape routes, and running-man signs at the exits.
 import { FLOOR, WALL } from './school.js';
+import { isStill } from './motion-setting.js';
 import { CrowdView } from './crowd-view.js';
 import { walkingPath } from './routes.js';
 import { SIGN_GREEN, SIGN_RED, drawSign } from './signs.js';
@@ -10,15 +11,18 @@ const SIDE_MARGIN = 5; // space around the school for exit signs, in label heigh
 const END_MARGIN = 3.6;
 const SIGN = 2.5; // sign size, in label heights
 const COLORS = {
-  room: '#ffffff', hallway: '#c9ecd7', wall: '#14201b', label: '#4d5a53',
-  open: SIGN_GREEN, blocked: SIGN_RED, walk: '#14201b', chair: '#0b57b7',
+  room: '#ffffff', hallway: '#cfeadb', wall: '#14221b', label: '#4d5a53',
+  open: SIGN_GREEN, blocked: SIGN_RED, walk: '#14221b', chair: '#1f63d6',
 };
 export class Renderer {
   constructor(canvas, school) {
     this.canvas = canvas;
     this.context = canvas.getContext('2d');
-    this.stillPictures = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     this.setSchool(school);
+  }
+
+  get stillPictures() {
+    return this.forPrint || isStill();
   }
 
   setSchool(school) {

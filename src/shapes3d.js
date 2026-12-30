@@ -16,27 +16,36 @@ export function boxShape() {
   ]);
 }
 
-// Spin an outline around the middle, like clay on a wheel.
-function spin(outline, sides) {
-  const ring = (radius, y, i) => {
-    const turn = (i / sides) * Math.PI * 2;
-    return [Math.cos(turn) * radius, y, Math.sin(turn) * radius];
-  };
-  return outline.slice(1).flatMap(([radius, y], step) => {
-    const [oldRadius, oldY] = outline[step];
-    const slope = Math.hypot(y - oldY, radius - oldRadius) || 1;
-    return Array.from({ length: sides }, (_, i) => {
-      const turn = ((i + 0.5) / sides) * Math.PI * 2;
-      const out = (y - oldY) / slope;
-      const normal = [Math.cos(turn) * out, (oldRadius - radius) / slope, Math.sin(turn) * out];
-      return face([ring(oldRadius, oldY, i), ring(radius, y, i),
-        ring(radius, y, i + 1), ring(oldRadius, oldY, i + 1)], normal);
-    }).flat();
+// Which way each point of an outline faces: halfway between the lines it joins.
+function outlineNormals(outline) {
+  const lines = outline.slice(1).map(([radius, y], i) => {
+    const [fromRadius, fromY] = outline[i];
+    const length = Math.hypot(y - fromY, radius - fromRadius) || 1;
+    return [(y - fromY) / length, (fromRadius - radius) / length];
+  });
+  return outline.map((_, i) => {
+    const near = [lines[i - 1], lines[i]].filter(Boolean);
+    return [0, 1].map((k) => near.reduce((sum, line) => sum + line[k], 0) / near.length);
   });
 }
 
+// Spin an outline around the middle, like clay on a wheel.
+function spin(outline, sides) {
+  const normals = outlineNormals(outline);
+  const corner = (point, side) => {
+    const turn = (side / sides) * Math.PI * 2;
+    const [radius, y] = outline[point];
+    const [out, up] = normals[point];
+    return [Math.cos(turn) * radius, y, Math.sin(turn) * radius, Math.cos(turn) * out, up, Math.sin(turn) * out];
+  };
+  return outline.slice(1).flatMap((_, i) => Array.from({ length: sides }, (__, side) => {
+    const [a, b, c, d] = [corner(i, side), corner(i + 1, side), corner(i + 1, side + 1), corner(i, side + 1)];
+    return [...a, ...b, ...c, ...a, ...c, ...d];
+  }).flat());
+}
+
 // A simple person: a rounded body with a round head, one unit tall.
-export function personShape(sides = 10) {
+export function personShape(sides = 14) {
   const head = Array.from({ length: 7 }, (_, i) => {
     const turn = (i / 6) * Math.PI;
     return [Math.sin(turn) * 0.145, 0.855 - Math.cos(turn) * 0.145];

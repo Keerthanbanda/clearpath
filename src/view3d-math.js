@@ -32,3 +32,12 @@ export function project(matrix, [x, y, z]) {
   const w = row(3);
   return { x: row(0) / w, y: row(1) / w, depth: w };
 }
+
+// A camera without perspective, used for the sun.
+export function orthographic(radius, near, far) {
+  return [1 / radius, 0, 0, 0, 0, 1 / radius, 0, 0,
+    0, 0, 2 / (near - far), 0, 0, 0, (far + near) / (near - far), 1];
+}
+
+// Slide the finished picture sideways or up, without changing the view.
+export const slide = (camera, x, y) => multiply([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, x, y, 0, 1], camera);

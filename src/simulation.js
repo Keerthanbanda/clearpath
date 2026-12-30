@@ -5,13 +5,15 @@ import { getRoutes, nearestRoute } from './routes.js';
 // was assigned in the plan, or the nearest usable exit if there is no plan.
 // This is a "floor field" crowd model. The numbers below are assumptions.
 export const TICK_SECONDS = 0.2;
-const WALK_SPEED = 1.2; // meters per second
 const WALK_SPEED_SPREAD = 0.2;
 const WHEELCHAIR_SPEED = 0.8;
 const REACTION_MIN_SECONDS = 4;
-const REACTION_SPREAD_SECONDS = 10;
-const DOOR_FLOW = 1.3; // people per second, per meter of door width
-const DOOR_GAP_SECONDS = 1 / (DOOR_FLOW * CELL_METERS);
+// These three can be changed in the simulator, to see how much they matter.
+export const USUAL_ASSUMPTIONS = {
+  walkSpeed: 1.2, // meters per second
+  reactionSpread: 10, // seconds between the first and last room to react
+  doorFlow: 1.3, // people per second, per meter of door width
+};
 const SIDESTEP_CHANCE = 0.1;
 const SQUEEZE_PAST_CHANCE = 0.3;
 export const MAX_SECONDS = 1200;
@@ -38,9 +40,9 @@ function shuffled(items, random) {
   return copy;
 }
 
-function createStudents(school, wheelchairCount, random) {
+function createStudents(school, wheelchairCount, random, { walkSpeed, reactionSpread }) {
   const spots = school.rooms.flatMap((room) => {
-    const reaction = REACTION_MIN_SECONDS + random() * REACTION_SPREAD_SECONDS;
+    const reaction = REACTION_MIN_SECONDS + random() * reactionSpread;
     return shuffled(cellsOf(room, school.width), random)
       .slice(0, room.students)
       .map((cell) => ({ cell, reaction, room: room.name }));
@@ -54,7 +56,7 @@ function createStudents(school, wheelchairCount, random) {
       id, cell, room, wheelchair,
       speed: wheelchair
         ? WHEELCHAIR_SPEED
-        : WALK_SPEED + (random() * 2 - 1) * WALK_SPEED_SPREAD,
+        : walkSpeed + (random() * 2 - 1) * WALK_SPEED_SPREAD,
       startsAt: reaction + random() * 2,
       progress: 0, // meters saved up toward the next step
       status: 'inside', // inside | safe | stranded
@@ -63,12 +65,14 @@ function createStudents(school, wheelchairCount, random) {
 }
 
 export class Simulation {
-  constructor({ school, closedExits = [], wheelchairCount = 0, seed = 1, plan = {} }) {
+  constructor({ school, closedExits = [], wheelchairCount = 0, seed = 1, plan = {}, assumptions = {} }) {
+    const numbers = { ...USUAL_ASSUMPTIONS, ...assumptions };
     this.school = school;
+    this.doorGap = 1 / (numbers.doorFlow * CELL_METERS); // seconds between people
     this.plan = plan; // room name -> exit id
     this.random = createRandom(seed);
     this.neighbors = getRoutes(school).neighbors;
-    this.students = createStudents(school, wheelchairCount, this.random);
+    this.students = createStudents(school, wheelchairCount, this.random, numbers);
     this.standing = new Array(school.cells.length).fill(null); // who is on each cell
     this.students.forEach((s) => { this.standing[s.cell] = s; });
     this.doorReadyAt = new Float64Array(school.cells.length);
@@ -180,7 +184,7 @@ export class Simulation {
     const type = this.school.cells[cell];
     this.standing[student.cell] = null;
     student.cell = cell;
-    if (type === DOOR || type === EXIT) this.doorReadyAt[cell] = this.seconds + DOOR_GAP_SECONDS;
+    if (type === DOOR || type === EXIT) this.doorReadyAt[cell] = this.seconds + this.doorGap;
     if (type === EXIT) {
       student.status = 'safe';
       this.lastEscapeAt = this.seconds;
