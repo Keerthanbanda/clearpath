@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ClearPath: test your school's evacuation plan</title>
+  <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header>
+    <h1>ClearPath</h1>
+    <p>Block an exit and see what happens to 620 students.</p>
+  </header>
+
+  <main>
+    <section class="stage" aria-label="School map">
+      <div class="readout">
+        <div class="clock"><span id="clock">0:00</span><small>since the alarm</small></div>
+        <dl>
+          <div><dt>Inside</dt><dd id="inside">620</dd></div>
+          <div><dt>Safe</dt><dd id="safe">0</dd></div>
+          <div id="stranded-box"><dt>No way out</dt><dd id="stranded">0</dd></div>
+        </dl>
+      </div>
+      <canvas id="map" role="img" aria-label="Floor plan with students moving to the exits. Use the exit switches to block an exit."></canvas>
+      <ul class="legend">
+        <li><i class="dot walk"></i>Student</li>
+        <li><i class="dot chair"></i>Wheelchair user</li>
+        <li><i class="dot stuck"></i>No way out</li>
+        <li><i class="swatch heat"></i>Crowd standing still</li>
+      </ul>
+    </section>
+
+    <aside>
+      <div class="actions">
+        <button id="play" class="primary" type="button">Sound the alarm</button>
+        <button id="reset" type="button">Reset</button>
+      </div>
+
+      <fieldset>
+        <legend>Exits</legend>
+        <p class="hint">Click one here or on the map, even mid-evacuation.</p>
+        <div id="exits"></div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Setup</legend>
+        <label class="row" for="wheelchairs">Wheelchair users <output id="wheelchairs-value">4</output></label>
+        <input id="wheelchairs" type="range" min="0" max="12" value="4">
+        <label class="row" for="speed">Playback speed</label>
+        <select id="speed">
+          <option value="1">Real time</option>
+          <option value="4" selected>4× faster</option>
+          <option value="12">12× faster</option>
+        </select>
+      </fieldset>
+
+      <section class="results" aria-live="polite">
+        <h2>Results</h2>
+        <p id="no-results" class="hint">Finished runs show up here so you can compare them.</p>
+        <ol id="results"></ol>
+      </section>
+    </aside>
+  </main>
+
+  <footer>A planning aid with a made-up school. It is not certified safety software.</footer>
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

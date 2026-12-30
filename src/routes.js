@@ -1,0 +1,44 @@
+import { WALL, EXIT, cellsOf } from './school.js';
+
+const DIAGONAL = Math.SQRT2;
+const DIRECTIONS = [
+  [1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1],
+  [1, 1, DIAGONAL], [1, -1, DIAGONAL], [-1, 1, DIAGONAL], [-1, -1, DIAGONAL],
+];
+
+// For every cell, list the cells you can step to. Nobody can cut a wall corner.
+export function buildNeighbors(school) {
+  const { width, height, cells } = school;
+  const open = (x, y) =>
+    x >= 0 && y >= 0 && x < width && y < height && cells[y * width + x] !== WALL;
+
+  return Array.from(cells, (type, cell) => {
+    if (type === WALL) return [];
+    const x = cell % width;
+    const y = Math.floor(cell / width);
+    return DIRECTIONS
+      .filter(([dx, dy]) => open(x + dx, y + dy) && open(x + dx, y) && open(x, y + dy))
+      .map(([dx, dy, cost]) => ({ cell: (y + dy) * width + x + dx, cost }));
+  });
+}
+
+// Walking distance (in cells) from everywhere to the nearest usable exit.
+// We search outward from the exits, so one search serves every student.
+export function distanceToExits(school, neighbors, usableExits) {
+  const distance = new Float64Array(school.cells.length).fill(Infinity);
+  const queue = usableExits.flatMap((exit) => cellsOf(exit, school.width));
+  queue.forEach((cell) => { distance[cell] = 0; });
+
+  for (let i = 0; i < queue.length; i++) {
+    const cell = queue[i];
+    for (const next of neighbors[cell]) {
+      if (school.cells[next.cell] === EXIT) continue;
+      const candidate = distance[cell] + next.cost;
+      if (candidate < distance[next.cell] - 1e-9) {
+        distance[next.cell] = candidate;
+        queue.push(next.cell);
+      }
+    }
+  }
+  return distance;
+}

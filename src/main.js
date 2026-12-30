@@ -1,0 +1,174 @@
+import { createSampleSchool, placeName } from './school.js';
+import { Simulation, TICK_SECONDS } from './simulation.js';
+import { Renderer } from './renderer.js';
+
+const MAX_FRAME_SECONDS = 0.1; // stops a jump after the tab was hidden
+const $ = (id) => document.getElementById(id);
+
+const school = createSampleSchool();
+const renderer = new Renderer($('map'), school);
+
+let closedExits = new Set();
+let simulation;
+let playing = false;
+let changedMidRun = false;
+let results = [];
+let leftoverSeconds = 0;
+let lastFrame = performance.now();
+
+function resetRun() {
+  simulation = new Simulation({
+    school,
+    closedExits: [...closedExits],
+    wheelchairCount: Number($('wheelchairs').value),
+  });
+  playing = false;
+  changedMidRun = false;
+  leftoverSeconds = 0;
+  renderer.reset();
+  updateReadout();
+}
+
+function toggleExit(id) {
+  closedExits = new Set(closedExits.has(id)
+    ? [...closedExits].filter((other) => other !== id)
+    : [...closedExits, id]);
+  if (simulation.done || simulation.seconds === 0) {
+    resetRun();
+  } else {
+    changedMidRun = true;
+    simulation.setClosedExits([...closedExits]);
+    if (simulation.done) finishRun();
+  }
+  showExits();
+  updateReadout();
+}
+
+function togglePlay() {
+  if (simulation.done) resetRun();
+  playing = !simulation.done && !playing;
+  updateReadout();
+}
+
+function finishRun() {
+  playing = false;
+  const blocked = school.exits.filter((e) => closedExits.has(e.id)).map((e) => e.name);
+  results = [{
+    ...simulation.result(),
+    title: blocked.length ? `${blocked.join(' + ')} blocked` : 'All exits open',
+    changedMidRun,
+  }, ...results];
+  showResults();
+}
+
+const formatTime = (seconds) => {
+  const whole = Math.round(seconds);
+  return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, '0')}`;
+};
+
+function updateReadout() {
+  const stranded = simulation.count('stranded');
+  $('clock').textContent = formatTime(simulation.done ? simulation.lastEscapeAt : simulation.seconds);
+  $('inside').textContent = simulation.count('inside') + stranded;
+  $('safe').textContent = simulation.count('safe');
+  $('stranded').textContent = stranded;
+  $('stranded-box').classList.toggle('alert', stranded > 0);
+  $('play').textContent = playing ? 'Pause'
+    : simulation.done ? 'Run again'
+    : simulation.seconds > 0 ? 'Resume' : 'Sound the alarm';
+}
+
+function showExits() {
+  school.exits.forEach((exit) => {
+    const blocked = closedExits.has(exit.id);
+    const button = $(`exit-${exit.id}`);
+    button.setAttribute('aria-pressed', String(blocked));
+    button.querySelector('b').textContent = blocked ? 'Blocked' : 'Open';
+  });
+}
+
+function createExitButtons() {
+  $('exits').append(...school.exits.map((exit) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.id = `exit-${exit.id}`;
+    button.className = 'exit';
+    const name = document.createElement('span');
+    name.textContent = exit.name;
+    const note = document.createElement('small');
+    note.textContent = exit.stepFree ? 'Step-free' : 'Has steps';
+    name.append(note);
+    button.append(name, document.createElement('b'));
+    button.addEventListener('click', () => toggleExit(exit.id));
+    return button;
+  }));
+}
+
+function line(text, className = '') {
+  const span = document.createElement('span');
+  span.textContent = text;
+  span.className = className;
+  return span;
+}
+
+function showResults() {
+  $('no-results').hidden = results.length > 0;
+  $('results').replaceChildren(...results.map((run, i) => {
+    const item = document.createElement('li');
+    const time = document.createElement('strong');
+    time.textContent = run.safe > 0 ? formatTime(run.seconds) : 'Nobody out';
+    item.append(time);
+
+    const previous = results[i + 1];
+    const change = previous ? Math.round(run.seconds) - Math.round(previous.seconds) : 0;
+    if (change !== 0 && run.safe > 0 && previous.safe > 0) {
+      item.append(line(`${Math.abs(change)}s ${change > 0 ? 'slower' : 'faster'} than the run before`,
+        change > 0 ? 'slower' : 'faster'));
+    }
+    item.append(line(run.title + (run.changedMidRun ? ' (changed mid-run)' : '')));
+    if (run.jam.personSeconds > 0) {
+      item.append(line(`Worst jam: ${placeName(school, run.jam.x, run.jam.y)}`));
+    }
+    if (run.stranded > 0) item.append(line(`${run.stranded} students had no way out`, 'left-behind'));
+    if (run.timedOut) item.append(line('Stopped after 20 minutes with students still inside', 'left-behind'));
+    return item;
+  }));
+}
+
+function frame(now) {
+  const elapsed = Math.min((now - lastFrame) / 1000, MAX_FRAME_SECONDS);
+  lastFrame = now;
+  let simulated = 0;
+  if (playing) {
+    simulated = elapsed * Number($('speed').value);
+    leftoverSeconds += simulated;
+    while (leftoverSeconds >= TICK_SECONDS && !simulation.done) {
+      simulation.step();
+      leftoverSeconds -= TICK_SECONDS;
+    }
+    if (simulation.done) finishRun();
+    updateReadout();
+  }
+  renderer.draw(simulation, closedExits, simulated);
+  requestAnimationFrame(frame);
+}
+
+$('play').addEventListener('click', togglePlay);
+$('reset').addEventListener('click', resetRun);
+$('wheelchairs').addEventListener('input', () => {
+  $('wheelchairs-value').textContent = $('wheelchairs').value;
+  resetRun();
+});
+$('map').addEventListener('click', (event) => {
+  const exit = renderer.exitAt(event.clientX, event.clientY);
+  if (exit) toggleExit(exit.id);
+});
+$('map').addEventListener('pointermove', (event) => {
+  $('map').style.cursor = renderer.exitAt(event.clientX, event.clientY) ? 'pointer' : 'default';
+});
+window.addEventListener('resize', () => renderer.resize());
+
+createExitButtons();
+resetRun();
+showExits();
+requestAnimationFrame(frame);
