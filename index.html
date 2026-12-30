@@ -48,6 +48,27 @@
       </fieldset>
 
       <fieldset>
+        <legend>Evacuation plan</legend>
+        <p class="hint" id="plan-status" role="status"></p>
+        <button id="find-plan" type="button">Find a better plan</button>
+        <div id="plan-result" hidden>
+          <label class="plan-option">
+            <input type="radio" name="plan" id="use-nearest">
+            <span>Nearest exit</span><b id="before-time"></b>
+            <i class="bar"></i>
+          </label>
+          <label class="plan-option better">
+            <input type="radio" name="plan" id="use-clearpath" checked>
+            <span>ClearPath plan</span><b id="after-time"></b>
+            <i class="bar" id="after-bar"></i>
+          </label>
+          <h3>What changes</h3>
+          <ul id="plan-changes"></ul>
+          <p class="hint">Other rooms use their nearest exit. Wheelchair users always go to a step-free one.</p>
+        </div>
+      </fieldset>
+
+      <fieldset>
         <legend>Setup</legend>
         <label class="row" for="wheelchairs">Wheelchair users <output id="wheelchairs-value">4</output></label>
         <input id="wheelchairs" type="range" min="0" max="12" value="4">

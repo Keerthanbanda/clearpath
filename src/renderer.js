@@ -42,7 +42,7 @@ export class Renderer {
       x >= e.x - reach && x <= e.x + e.w + reach && y >= e.y - reach && y <= e.y + e.h + reach);
   }
 
-  draw(simulation, closedExits, simulatedSeconds) {
+  draw(simulation, closedExits, planChanges, simulatedSeconds) {
     const c = this.context;
     c.setTransform(1, 0, 0, 1, 0, 0);
     c.clearRect(0, 0, this.canvas.width, this.canvas.height);
@@ -51,7 +51,7 @@ export class Renderer {
     this.drawBuilding();
     this.updateHeat(simulation.waiting, simulatedSeconds);
     this.drawHeat();
-    this.drawRoomNames();
+    this.drawRoomNames(planChanges);
     this.drawStudents(simulation.students, simulatedSeconds);
     this.drawExits(closedExits);
   }
@@ -90,13 +90,22 @@ export class Renderer {
     });
   }
 
-  drawRoomNames() {
+  drawRoomNames(planChanges) {
     const c = this.context;
-    c.fillStyle = COLORS.label;
-    c.font = '600 2.3px Overpass, sans-serif';
     c.textAlign = 'center';
     c.textBaseline = 'middle';
-    this.school.rooms.forEach((r) => c.fillText(r.name, r.x + r.w / 2, r.y + r.h / 2));
+    for (const room of this.school.rooms) {
+      const x = room.x + room.w / 2;
+      const y = room.y + room.h / 2;
+      c.fillStyle = COLORS.label;
+      c.font = '600 2.3px Overpass, sans-serif';
+      c.fillText(room.name, x, y);
+      const change = planChanges.find((entry) => entry.room === room.name);
+      if (!change) continue;
+      c.fillStyle = COLORS.open;
+      c.font = '800 1.8px Overpass, sans-serif';
+      c.fillText(`to ${change.to}`, x, y + 2.8);
+    }
   }
 
   drawStudents(students, simulatedSeconds) {

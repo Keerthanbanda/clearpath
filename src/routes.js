@@ -42,3 +42,24 @@ export function distanceToExits(school, neighbors, usableExits) {
   }
   return distance;
 }
+
+const routesBySchool = new WeakMap();
+
+// Routes only depend on the building, so work them out once per school.
+export function getRoutes(school) {
+  if (!routesBySchool.has(school)) {
+    const neighbors = buildNeighbors(school);
+    const toExit = new Map(school.exits.map((exit) =>
+      [exit.id, distanceToExits(school, neighbors, [exit])]));
+    routesBySchool.set(school, { neighbors, toExit });
+  }
+  return routesBySchool.get(school);
+}
+
+// Distance to whichever of these exits is closest, for every cell.
+export function nearestRoute(school, exits) {
+  const { toExit } = getRoutes(school);
+  const routes = exits.map((exit) => toExit.get(exit.id));
+  return Float64Array.from(school.cells, (_, cell) =>
+    Math.min(Infinity, ...routes.map((route) => route[cell])));
+}

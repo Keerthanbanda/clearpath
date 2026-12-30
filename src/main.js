@@ -1,6 +1,8 @@
 import { createSampleSchool, placeName } from './school.js';
 import { Simulation, TICK_SECONDS } from './simulation.js';
 import { Renderer } from './renderer.js';
+import { PlanPanel } from './plan-panel.js';
+import { element, formatTime } from './format.js';
 
 const MAX_FRAME_SECONDS = 0.1; // stops a jump after the tab was hidden
 const $ = (id) => document.getElementById(id);
@@ -12,15 +14,34 @@ let closedExits = new Set();
 let simulation;
 let playing = false;
 let changedMidRun = false;
+let usedPlan = false;
 let results = [];
 let leftoverSeconds = 0;
 let lastFrame = performance.now();
 
+const runInProgress = () => simulation.seconds > 0 && !simulation.done;
+const getSetup = () => ({
+  closedExits: [...closedExits],
+  wheelchairCount: Number($('wheelchairs').value),
+});
+const planPanel = new PlanPanel(school, {
+  getSetup,
+  onPlanChange: resetRun,
+  onPlanFound: () => { if (!runInProgress()) resetRun(); }, // don't interrupt a run
+});
+let planSetup = '';
+
 function resetRun() {
+  const setup = JSON.stringify(getSetup());
+  if (setup !== planSetup) {
+    planPanel.clear();
+    planSetup = setup;
+  }
+  usedPlan = planPanel.usingPlan;
   simulation = new Simulation({
     school,
-    closedExits: [...closedExits],
-    wheelchairCount: Number($('wheelchairs').value),
+    ...getSetup(),
+    plan: planPanel.activePlan,
   });
   playing = false;
   changedMidRun = false;
@@ -33,10 +54,11 @@ function toggleExit(id) {
   closedExits = new Set(closedExits.has(id)
     ? [...closedExits].filter((other) => other !== id)
     : [...closedExits, id]);
-  if (simulation.done || simulation.seconds === 0) {
+  if (!runInProgress()) {
     resetRun();
   } else {
     changedMidRun = true;
+    if (planPanel.searching) planPanel.clear(); // that search is now out of date
     simulation.setClosedExits([...closedExits]);
     if (simulation.done) finishRun();
   }
@@ -55,16 +77,12 @@ function finishRun() {
   const blocked = school.exits.filter((e) => closedExits.has(e.id)).map((e) => e.name);
   results = [{
     ...simulation.result(),
-    title: blocked.length ? `${blocked.join(' + ')} blocked` : 'All exits open',
+    usedPlan,
+    title: blocked.length ? `${blocked.join(' + ')} blocked` : 'all exits open',
     changedMidRun,
   }, ...results];
   showResults();
 }
-
-const formatTime = (seconds) => {
-  const whole = Math.round(seconds);
-  return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, '0')}`;
-};
 
 function updateReadout() {
   const stranded = simulation.count('stranded');
@@ -104,13 +122,6 @@ function createExitButtons() {
   }));
 }
 
-function line(text, className = '') {
-  const span = document.createElement('span');
-  span.textContent = text;
-  span.className = className;
-  return span;
-}
-
 function showResults() {
   $('no-results').hidden = results.length > 0;
   $('results').replaceChildren(...results.map((run, i) => {
@@ -122,15 +133,16 @@ function showResults() {
     const previous = results[i + 1];
     const change = previous ? Math.round(run.seconds) - Math.round(previous.seconds) : 0;
     if (change !== 0 && run.safe > 0 && previous.safe > 0) {
-      item.append(line(`${Math.abs(change)}s ${change > 0 ? 'slower' : 'faster'} than the run before`,
+      item.append(element('span', `${Math.abs(change)}s ${change > 0 ? 'slower' : 'faster'} than the run before`,
         change > 0 ? 'slower' : 'faster'));
     }
-    item.append(line(run.title + (run.changedMidRun ? ' (changed mid-run)' : '')));
+    item.append(element('span', (run.usedPlan ? 'ClearPath plan, ' : 'Nearest exit, ')
+      + run.title + (run.changedMidRun ? ' (changed mid-run)' : '')));
     if (run.jam.personSeconds > 0) {
-      item.append(line(`Worst jam: ${placeName(school, run.jam.x, run.jam.y)}`));
+      item.append(element('span', `Worst jam: ${placeName(school, run.jam.x, run.jam.y)}`));
     }
-    if (run.stranded > 0) item.append(line(`${run.stranded} students had no way out`, 'left-behind'));
-    if (run.timedOut) item.append(line('Stopped after 20 minutes with students still inside', 'left-behind'));
+    if (run.stranded > 0) item.append(element('span', `${run.stranded} students had no way out`, 'left-behind'));
+    if (run.timedOut) item.append(element('span', 'Stopped after 20 minutes with students still inside', 'left-behind'));
     return item;
   }));
 }
@@ -149,7 +161,7 @@ function frame(now) {
     if (simulation.done) finishRun();
     updateReadout();
   }
-  renderer.draw(simulation, closedExits, simulated);
+  renderer.draw(simulation, closedExits, usedPlan ? planPanel.changes : [], simulated);
   requestAnimationFrame(frame);
 }
 
