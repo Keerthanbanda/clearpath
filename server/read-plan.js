@@ -93,10 +93,10 @@ export async function readPlan(client, image) {
     checkImage(image);
     const response = await client.beta.messages.parse({
       model: MODEL,
-      max_tokens: 20_000,
+      max_tokens: 10_000,
       betas: ['server-side-fallback-2026-07-01'],
       fallbacks: 'default',
-      output_config: { effort: 'high', format: betaZodOutputFormat(Reading) },
+      output_config: { effort: 'medium', format: betaZodOutputFormat(Reading) },
       messages: [{
         role: 'user',
         content: [

@@ -46,7 +46,7 @@ ant auth login   # or set ANTHROPIC_API_KEY, ant CLI: https://platform.claude.co
 ```
 
 Optional settings, which can also go in a `.env` file: `DAILY_LIMIT` (pictures per day,
-normally 20), `CLEARPATH_MODEL` (normally `claude-sonnet-5-6`) and `PORT`.
+normally 5), `CLEARPATH_MODEL` (normally `claude-sonnet-5-6`) and `PORT`.
 
 ## How it works
 

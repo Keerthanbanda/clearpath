@@ -13,7 +13,7 @@ const TYPES = {
   '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml',
 };
 const MOST_BODY_BYTES = 10_000_000;
-const DEFAULT_DAILY_LIMIT = 20;
+const DEFAULT_DAILY_LIMIT = 5;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 function sendJson(response, status, body) {
