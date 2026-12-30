@@ -14,11 +14,17 @@ Built for Cosmo Hacks 2026 (theme: Tech for Student & Community Life).
 - Wheelchair users who can only leave by step-free exits, and a warning when they have no way out
 - A heat map of crowds standing still, plus the worst jam in each run
 - A results list for comparing runs
+- A 3D view you can turn, written directly in WebGL2 with no 3D library, and a flat map
+- A fire that blocks part of a hallway, so people have to go around it
 - A planner that finds which rooms should switch exits, and shows the time before and after
 
 With all exits open and 4 wheelchair users, the planner cuts the average evacuation of
 the sample school from 101 to 83 seconds by sending just two classrooms to a different exit.
 
+- A safety report (`report.html`) that blocks every exit in turn, ranks which one matters
+  most, and suggests what to do
+- Printable posters (`posters.html`) with each room's exit, its backup, and a step-free way out
+- A page about the model, its sources and its limits (`how-it-works.html`)
 - Your own school: choose a picture of a floor plan, and ClearPath finds the rooms, doors,
   exits, names and scale. It is free, and the picture never leaves your computer.
 - A map editor for fixing mistakes, or for drawing a map by hand
@@ -40,7 +46,8 @@ diagonal walls and hand-drawn plans don't work yet.
 
 ## Planned
 
-- Emergencies described in plain words, such as "fire near the cafeteria"
+- Schools with more than one floor
+- Fire and smoke that spread
 
 ## Run it
 
@@ -85,13 +92,19 @@ normally 5), `CLEARPATH_MODEL` (normally `claude-sonnet-5-6`) and `PORT`.
   reports problems such as a room with no way out.
 - `src/editor.js` and `src/editor-panel.js` are the map editor.
 - `src/curve.js` draws the chart of people safe over time.
-- `src/renderer.js` draws the map, and `src/main.js` and `src/plan-panel.js`
-  run the controls.
+- `src/renderer.js` draws the flat map and `src/renderer3d.js` the 3D one. They take the same
+  calls, so `src/stage.js` can swap them. `src/crowd-view.js` holds what both need.
+- `src/main.js` and `src/plan-panel.js` run the simulator's controls.
+- `src/fire.js` turns burning cells into walls before a run.
+- `src/exit-test.js` blocks each exit for the report, inside `src/report-worker.js`.
+- `src/directions.js` works out what each poster says.
+- `src/saved-school.js` keeps your school in your own browser, so every page can use it.
 
 ## Limits
 
-Walking speeds, reaction times and door flow are estimates that still need to be
-checked against published research. Everyone follows their plan or heads for the
+Walking speed and door flow are close to common engineering values. People in the simulation
+start walking after 4 to 16 seconds, and real drills can be much slower. Wheelchair speed is our
+own estimate. `how-it-works.html` lists the sources. Fire doesn't spread. Everyone follows their plan or heads for the
 nearest open exit, which real crowds may not do. The planner finds good plans, not
 always the best possible one. ClearPath is a planning aid, not certified safety software.
 
