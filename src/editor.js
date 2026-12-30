@@ -27,6 +27,7 @@ export class Editor {
     this.onChange = onChange;
     this.tool = 'select';
     this.nextId = 0;
+    this.pictureOpacity = 0.45;
     svg.addEventListener('pointerdown', (e) => this.pointerDown(e));
     svg.addEventListener('pointermove', (e) => this.pointerMove(e));
     svg.addEventListener('pointerup', () => this.pointerUp());
@@ -244,7 +245,7 @@ export class Editor {
     const { spaces, doors, exits } = this.blueprint;
     const hallwaysFirst = [...spaces].sort((a, b) => isHallway(b) - isHallway(a));
     this.svg.replaceChildren(
-      shape('image', { href: this.picture.url, width: this.picture.width, height: this.picture.height, opacity: 0.45 }),
+      shape('image', { href: this.picture.url, width: this.picture.width, height: this.picture.height, opacity: this.pictureOpacity }),
       ...hallwaysFirst.map((s) => this.drawSpace(s)),
       ...doors.map((d) => this.drawPoint(d, 'door', 'Door')),
       ...exits.map((e) => this.drawPoint(e, 'exit-mark', e.name)),

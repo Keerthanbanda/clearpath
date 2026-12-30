@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Floor plan studio | ClearPath</title>
+  <meta name="description" content="Turn a picture of a made-up floor plan into a 3D practice model, inside your browser.">
+  <meta name="theme-color" content="#103d2e">
+  <link rel="icon" href="samples/icon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700;800;900&family=Overpass+Mono:wght@500;600&display=swap">
+  <link rel="stylesheet" href="site.css">
+  <link rel="stylesheet" href="editor.css">
+  <script src="src/shell.js"></script>
+</head>
+<body>
+  <site-header page="workspace"></site-header>
+
+  <main id="content" class="studio">
+    <ol class="steps" id="steps" aria-label="Steps">
+      <li data-step="add">Add a plan</li><li data-step="read">Read it</li><li data-step="review">Review</li><li data-step="build">Build in 3D</li>
+    </ol>
+
+    <section id="studio-start" class="start grid-paper">
+      <div class="start-words">
+        <h1>Turn a drawing into a building</h1>
+        <p class="lead">Add a picture of a made-up floor plan. ClearPath follows the walls, finds the doors and exits, and reads the room names. You fix what it gets wrong.</p>
+        <label class="check privacy" for="made-up"><input type="checkbox" id="made-up"><span>This is a made-up practice plan, not a real building’s layout.</span></label>
+        <div id="start-choices" inert>
+          <label class="drop" for="picture-file"><strong>Choose a picture</strong><span>or drop one here</span></label>
+          <p class="start-links"><button type="button" id="start-blank">Draw one from scratch</button></p>
+        </div>
+        <p class="hint">The picture is read on this computer and never uploaded. Straight, printed plans work best.</p>
+        <p id="start-problem" class="left-behind" role="alert"></p>
+      </div>
+      <button id="use-sample" type="button" class="thumbnail" data-tilt>
+        <img src="samples/floor-plan.svg" alt="A simple floor plan with 14 rooms along two hallways" width="1400" height="1000">
+        <span>No drawing? Use our made-up plan</span>
+      </button>
+    </section>
+
+    <section id="studio-work" class="work" hidden>
+      <div class="stage" data-precise>
+        <div id="toolbar" class="toolbar" role="toolbar" aria-label="Drawing tools">
+          <button type="button" data-pick-tool="select"><svg viewBox="0 0 20 20"><path d="M5 3l10 7-4.5 1L8 15.5z"/></svg>Select</button>
+          <button type="button" data-pick-tool="room"><svg viewBox="0 0 20 20"><path d="M3 4h14v12H3z"/></svg>Room</button>
+          <button type="button" data-pick-tool="hallway"><svg viewBox="0 0 20 20"><path d="M2 7h16M2 13h16"/></svg>Hallway</button>
+          <button type="button" data-pick-tool="door"><svg viewBox="0 0 20 20"><path d="M2 15h4M14 15h4M6 15V6a9 9 0 0 1 8 9"/></svg>Door</button>
+          <button type="button" data-pick-tool="exit"><svg viewBox="0 0 24 24" class="solid"><use href="#runner"/></svg>Exit</button>
+          <button type="button" id="undo"><svg viewBox="0 0 20 20"><path d="M7 4L3 8l4 4M3 8h9a4 4 0 0 1 0 8H8"/></svg>Undo</button>
+        </div>
+        <div class="drawing-space" id="drawing-space">
+          <svg id="drawing" data-tool="select" aria-label="Your floor plan"></svg>
+          <canvas id="overlay" aria-hidden="true"></canvas>
+          <i class="scan-line" aria-hidden="true"></i>
+        </div>
+        <label class="fade-picture" id="fade-row">Original picture <input id="fade" type="range" min="0" max="1" step="0.05" value="0.45"></label>
+      </div>
+
+      <aside aria-label="Review">
+        <section>
+          <h1 id="studio-title"></h1>
+          <label class="field">Model name <input id="project-name" type="text" maxlength="60" autocomplete="off"></label>
+          <div id="reading-box">
+            <ol id="stages" aria-live="polite"></ol>
+            <p id="read-status" role="status"></p>
+            <div id="unsure-box" hidden><h3>Please check</h3><ul id="unsure"></ul></div>
+            <button id="read-plan" class="primary" type="button">Read this plan</button>
+            <p class="links"><label for="picture-file">Use another picture</label><button id="read-with-claude" type="button" hidden>Send to Claude instead (paid)</button></p>
+          </div>
+        </section>
+
+        <form id="item-form" onsubmit="return false" hidden>
+          <h2 id="item-title"></h2>
+          <label id="name-row" class="field">Name <input id="item-name" type="text" maxlength="40"></label>
+          <label id="kind-row" class="field">Type
+            <select id="item-kind">
+              <option value="classroom">Classroom</option>
+              <option value="shared">Large shared room</option>
+              <option value="small">Small room</option>
+              <option value="hallway">Hallway</option>
+            </select>
+          </label>
+          <label id="students-row" class="field">Students <input id="item-students" type="number" min="0" max="500"></label>
+          <label id="double-row" class="check"><input id="item-double" type="checkbox"> Double door</label>
+          <label id="step-free-row" class="check"><input id="item-step-free" type="checkbox"> Step-free (no stairs)</label>
+          <button id="delete-item" type="button">Delete</button>
+        </form>
+
+        <section id="build-box">
+          <h2>Ready to build?</h2>
+          <dl id="tally"></dl>
+          <label class="field">Building width in meters <input id="building-width" type="number" min="10" max="250"></label>
+          <ul id="problems"></ul>
+          <p id="no-problems" class="ready">Everyone has a way out.</p>
+          <button id="run-school" class="button go" type="button"><span>Build it in 3D</span><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+        </section>
+      </aside>
+    </section>
+    <input id="picture-file" class="visually-hidden" type="file" accept="image/png,image/jpeg,image/webp" tabindex="-1">
+  </main>
+
+  <site-footer></site-footer>
+  <script type="module" src="src/motion.js"></script>
+  <script type="module" src="src/studio-page.js"></script>
+</body>
+</html>

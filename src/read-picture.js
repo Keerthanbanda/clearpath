@@ -39,13 +39,14 @@ function eraseWalls({ context, pixels }, walls) {
   context.putImageData(clean, 0, 0);
 }
 
-async function readWords(canvas) {
+async function readWords(canvas, onProgress) {
   const { default: Tesseract } = await import(`${READER}tesseract.esm.min.js`);
   const worker = await Tesseract.createWorker('eng', NEURAL_NETWORK_ONLY, {
     workerPath: `${READER}worker.min.js`,
     corePath: `${READER}tesseract-core-simd-lstm.wasm.js`,
     langPath: READER.slice(0, -1),
     workerBlobURL: false,
+    logger: ({ status, progress }) => { if (status === 'recognizing text') onProgress(progress); },
   });
   try {
     const scale = Math.min(ENLARGE, Math.max(1, MOST_PIXELS_WIDE / canvas.width));
@@ -65,13 +66,25 @@ async function readWords(canvas) {
   }
 }
 
-export async function readPicture(picture) {
+// Let the page draw before the next piece of heavy work.
+const pause = () => new Promise((resolve) => { setTimeout(resolve, 40); });
+
+// `onStage` hears about each step as it really happens, with what was found.
+export async function readPicture(picture, onStage = () => {}) {
+  onStage({ stage: 'prepare' });
+  await pause();
   const loaded = await loadPixels(picture);
+  onStage({ stage: 'walls' });
+  await pause();
   const trace = tracePlan(loaded.pixels);
   if (!trace) return describePlan(null, []);
+  onStage({ stage: 'names', walls: trace.walls, found: describePlan(trace, []) });
+  await pause();
   eraseWalls(loaded, trace.walls);
   try {
-    return describePlan(trace, await readWords(loaded.canvas));
+    const words = await readWords(loaded.canvas, (progress) => onStage({ stage: 'names', progress }));
+    onStage({ stage: 'names', words: words.length });
+    return describePlan(trace, words);
   } catch {
     // The map is still useful without names.
     const reading = describePlan(trace, []);
