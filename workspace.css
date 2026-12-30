@@ -50,6 +50,7 @@
 .tool-links li { border-top: 1px solid var(--line); }
 .tool-links li:first-child { margin-top: 12px; }
 .tool-links a { display: block; padding: 9px 0; }
+.text-button { min-height: 44px; padding: 0; border: 0; background: none; color: inherit; text-decoration: underline; text-underline-offset: 3px; }
 .first-visit .glance { order: 2; }
 .first-visit #projects-section { display: none; }
 @media (max-width: 860px) {

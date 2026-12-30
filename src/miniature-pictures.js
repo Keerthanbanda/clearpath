@@ -16,7 +16,7 @@ const arc = range(9, (i) => CENTER + (i - 4) * 0.13);
 // Which turns each set was photographed from. More where the page moves the most.
 export const SETS = {
   studio: [...range(17, (i) => CENTER + (i - 8) * 0.0875), ...range(22, (i) => CENTER + 0.7 + 0.2217 * (i + 1))],
-  evening: arc, paper: arc, clay: arc, clear: arc, explode: arc,
+  evening: arc, paper: arc, clay: arc, clear: arc, cut: arc, explode: arc,
 };
 export const nameOf = (set, i) => `${set}-${String(i).padStart(2, '0')}`;
 const wholeTurn = Math.PI * 2;
@@ -25,7 +25,7 @@ const between = (a, b) => Math.abs(((((a - b + Math.PI) % wholeTurn) + wholeTurn
 // How much of each set belongs in the picture. The shares always add up to 1.
 export function sharesOf(look, light) {
   const evening = Math.min(Math.max((1 - light.sky) / 0.7, 0), 1);
-  const styled = ['paper', 'clay', 'clear', 'explode'].map((name) => [name, look[name]]).filter(([, share]) => share > 0.01);
+  const styled = ['paper', 'clay', 'clear', 'cut', 'explode'].map((name) => [name, look[name]]).filter(([, share]) => share > 0.01);
   const total = Math.max(styled.reduce((sum, [, share]) => sum + share, 0), 1);
   const plain = 1 - styled.reduce((sum, [, share]) => sum + share / total, 0);
   return [['studio', plain * (1 - evening)], ['evening', plain * evening], ...styled.map(([name, share]) => [name, share / total])].filter(([, share]) => share > 0.01);
@@ -52,7 +52,7 @@ export class MiniaturePictures {
     if (!page) throw new Error('The miniature pictures need a canvas');
     Object.assign(this, {
       canvas, page, turn: CENTER, tilt: 0.22, zoom: 1, pan: [0, 0], frame: [0, 0], fit: [0.94, 0.86], build: 1, pictures: new Map(),
-      look: { paper: 0, clay: 0, clear: 0, explode: 0, lines: 0 }, light: { sky: 1 }, spot: { x: 0.5, y: 0.5, power: 0 }, room: true,
+      look: { paper: 0, clay: 0, clear: 0, explode: 0, cut: 0, lines: 0 }, light: { sky: 1 }, spot: { x: 0.5, y: 0.5, power: 0 }, room: true,
       isPictures: true, mixer: document.createElement('canvas'),
     });
   }

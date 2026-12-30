@@ -7,10 +7,10 @@ import Anthropic from '@anthropic-ai/sdk';
 import { ReadingError, isConnected, notConnected, readPlan } from './read-plan.js';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
-const PUBLIC = /^((index|workspace|studio|simulator|learn|compare|access|report|worksheet|posters|how-it-works|about|explore|classroom|help|settings)\.html|(site|home|pages|styles|editor|learn|workspace|motion|explore|twin)\.css|models\/miniature\.bin\.gz|models\/miniature\/[\w-]+\.webp|(src|samples)\/[\w-]+\.(js|svg)|vendor\/tesseract\/[\w.-]+\.(js|gz))$/;
+const PUBLIC = /^((index|workspace|studio|simulator|learn|compare|access|report|worksheet|posters|how-it-works|about|explore|classroom|help|settings)\.html|(site|home|pages|styles|editor|learn|workspace|motion|explore|twin|guide|lessons)\.css|sw\.js|offline-files\.json|models\/miniature\.bin\.gz|models\/miniature\/[\w-]+\.webp|(src|samples)\/[\w-]+\.(js|svg)|vendor\/tesseract\/[\w.-]+\.(js|gz))$/;
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8',
-  '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml',
+  '.js': 'text/javascript; charset=utf-8', '.json': 'application/json', '.svg': 'image/svg+xml',
   '.gz': 'application/gzip', '.webp': 'image/webp',
 };
 const MOST_BODY_BYTES = 10_000_000;

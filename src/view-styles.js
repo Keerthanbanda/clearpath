@@ -1,12 +1,13 @@
-// The six ways to look at a building. The home page, Model Explorer, simulator
+// The seven ways to look at a building. The home page, Model Explorer, simulator
 // and TwinView all use this list. A style only changes how a model is drawn: the
 // camera, the crowd and the drill all carry on.
-const plain = { paper: 0, clay: 0, clear: 0, explode: 0, lines: 0 };
+const plain = { paper: 0, clay: 0, clear: 0, explode: 0, cut: 0, lines: 0 };
 export const STYLES = {
   studio: { name: 'Studio', about: 'Finished materials in warm light', look: plain },
   blueprint: { name: 'Blueprint', about: 'Lines on paper, like an architect’s drawing', look: { ...plain, paper: 1, lines: 1 } },
   clay: { name: 'Clay', about: 'One material, so you only see shape and light', look: { ...plain, clay: 1 } },
   clear: { name: 'Transparent', about: 'See through the walls', look: { ...plain, clear: 1, lines: 0.55 } },
+  cutaway: { name: 'Cutaway', about: 'Cut open, so you can see the rooms inside', look: { ...plain, cut: 1 }, tilt: 0.62 },
   exploded: { name: 'Exploded', about: 'The layers pulled apart', look: { ...plain, explode: 1 } },
   top: { name: 'Top-down', about: 'Straight down, like a map', look: plain, tilt: 1.32 },
 };

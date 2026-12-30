@@ -1,4 +1,6 @@
-// The drill lab: predict, run, see.
+// The Learning Lab: basics, drill lessons (predict, run, see) and the quiz.
+import { ACTIVITIES } from './activities.js';
+import { showActivity } from './activity-view.js';
 import { Duel } from './duel.js';
 import { element, formatTime } from './format.js';
 import { LESSONS } from './lessons.js';
@@ -6,6 +8,8 @@ import { lineChart } from './line-chart.js';
 import { measure } from './measure.js';
 import { countTo } from './motion.js';
 import { finishLesson, finishedLessons } from './progress.js';
+import { showQuiz } from './quiz-view.js';
+import { readScores } from './quiz.js';
 import { DONE, play as playSound } from './sound.js';
 
 const $ = (id) => document.getElementById(id);
@@ -16,20 +20,44 @@ let choice = null;
 let results = null;
 let finished = finishedLessons();
 
+const ALL = [...ACTIVITIES, ...LESSONS];
+const CHECK = { id: 'check', title: 'Before and after' };
+
+function listItem(one, mark, note) {
+  const item = element('li');
+  const link = element('a');
+  link.href = `#${one.id}`;
+  if (one === lesson) link.setAttribute('aria-current', 'true');
+  link.append(element('b', mark), element('span', one.title), element('small', note));
+  item.append(link);
+  return item;
+}
+
 function showList() {
-  $('progress').textContent = `${LESSONS.filter(({ id }) => finished.has(id)).length} of ${LESSONS.length} done`;
-  $('lessons').replaceChildren(...LESSONS.map((one, i) => {
-    const item = element('li');
-    const link = element('a');
-    link.href = `#${one.id}`;
-    if (one === lesson) link.setAttribute('aria-current', 'true');
-    link.append(element('b', i + 1), element('span', one.title), element('small', finished.has(one.id) ? 'Done' : ''));
-    item.append(link);
-    return item;
-  }));
+  $('progress').textContent = `${ALL.filter(({ id }) => finished.has(id)).length} of ${ALL.length} done`;
+  const items = ALL.map((one, i) => listItem(one, i + 1, finished.has(one.id) ? 'Done' : ''));
+  $('basics').replaceChildren(...items.slice(0, ACTIVITIES.length));
+  $('lessons').replaceChildren(...items.slice(ACTIVITIES.length));
+  const { before, after } = readScores();
+  $('check-list').replaceChildren(listItem(CHECK, '?', after !== null ? 'Done' : before !== null ? 'Again?' : 'Optional'));
 }
 
 function open(id) {
+  const activity = ACTIVITIES.find((one) => one.id === id);
+  const isDrill = !activity && id !== CHECK.id;
+  if (!isDrill) duel.player.playing = false;
+  $('activity').hidden = isDrill;
+  $('drill-lesson').hidden = !isDrill;
+  if (isDrill) { openDrill(id); return; }
+  lesson = activity ?? CHECK;
+  if (activity) {
+    const next = ALL[ALL.indexOf(activity) + 1];
+    showActivity($('activity'), activity, { next, onFinish: () => { finished = finishLesson(activity.id); showList(); playSound(DONE); } });
+  } else showQuiz($('activity'));
+  showList();
+}
+
+function openDrill(id) {
   lesson = LESSONS.find((one) => one.id === id) ?? LESSONS[0];
   setups = lesson.setups();
   choice = null;
@@ -106,7 +134,7 @@ function showResults() {
 $('run').addEventListener('click', run);
 $('finish').addEventListener('click', () => duel.finish());
 $('again').addEventListener('click', () => open(lesson.id));
-const openFromAddress = () => open(location.hash.slice(1));
+const openFromAddress = () => open(location.hash.slice(1) || ACTIVITIES[0].id);
 window.addEventListener('hashchange', () => {
   openFromAddress();
   window.scrollTo(0, 0);

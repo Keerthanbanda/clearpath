@@ -195,7 +195,7 @@ export class SoftRenderer3D extends Renderer3D {
   drawShade(boxes) {
     const { page, look, toSun } = this;
     if (look.paper > 0.9 || this.walker) return;
-    const key = [this.build, this.furniture, this.flat, look.explode, look.clear > 0.5, toSun[0]].join();
+    const key = [this.build, this.furniture, this.flat, look.explode, look.cut, look.clear > 0.5, toSun[0]].join();
     if (key !== this.shadowKey) {
       this.shadowKey = key;
       const [sx, sz] = [-toSun[0] / toSun[1], -toSun[2] / toSun[1]];

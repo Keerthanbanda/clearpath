@@ -41,10 +41,13 @@ uniform mat4 sun;
 void main() { gl_Position = sun * vec4(settle(), 1.0); }`;
 
 const HIDE = `${KINDS}
-uniform float build;
+uniform float build; uniform float cut;
+// The cutaway view lowers a blade through everything except the trees.
+bool sliced(int material, float height) { return cut > 0.0 && material != 11 && height > mix(13.0, 2.2, cut); }
 // The walls rise out of the drawing: anything above this height isn't there yet.
 float rising() { return mix(-0.2, 7.6, smoothstep(0.24, 0.62, build)); }
 bool missing(int material, int layer, float height, float x) {
+  if (sliced(material, height)) return true;
   if (isGround(material, height)) return build <= 0.0;
   if (isStructure(material, layer)) return height > rising();
   return build < 0.5 + 0.012 * (x + 11.0);
@@ -167,6 +170,9 @@ void main() {
   // The cut edge glows softly while the walls are rising.
   if (isStructure(material, layer) && build < 0.62) color = mix(color, vec3(0.76, 0.59, 0.27), smoothstep(0.16, 0.0, rising() - height) * 0.85);
   color = mix(color, paperColor * (0.985 + 0.015 * n.y), max(paper, material == 4 ? 0.0 : 1.0 - smoothstep(0.55, 0.85, build)));
+  // Looking into a cut wall shows its far side. Painting that solid fills the wall in,
+  // the way architects shade a section drawing.
+  if (cut > 0.0 && material != 4 && dot(normalize(facing), toEye) < 0.0 && !isGround(material, height)) color = mix(vec3(0.07, 0.184, 0.13), color, 0.12);
   bool shell = material == 0 || material == 18 || (layer == 3 && material != 4);
   if (shell) {
     solid *= mix(1.0, 0.10 + 0.6 * edge, clear);

@@ -1,0 +1,60 @@
+/* The basics lessons and the before and after quiz */
+.lesson-list h2 { margin: 26px 0 8px; font-size: 21px; }
+.lesson[hidden] { display: none; }
+#activity > h2 { font-size: clamp(38px, 4.4vw, 66px); line-height: .98; letter-spacing: -.012em; }
+#activity > .lead { margin-top: 16px; }
+.activity-tools, .activity-check { max-width: 900px; margin-top: 22px; padding: 26px 28px; border: 1px solid var(--line); border-radius: 18px; background: var(--porcelain); }
+.activity-check h3 { margin-bottom: 4px; font: 400 26px var(--serif); }
+.activity-check .question { margin-top: 0; font-size: 20px; }
+#activity .choices { grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+#activity .choices legend { grid-column: 1 / -1; margin-bottom: 14px; }
+.activity-check .choices span { font-size: 16.5px; }
+.activity-why { min-height: 1.5em; max-width: 44em; }
+.activity-note { min-height: 1.5em; margin-top: 14px; font-weight: 700; color: var(--green); }
+.activity-ask { font: 400 28px/1.1 var(--serif); }
+.activity-check .go { margin-top: 14px; }
+.activity-more { max-width: 900px; margin-top: 18px; padding: 0 4px; }
+.activity-more summary { padding: 12px 0; font-weight: 700; cursor: pointer; }
+.activity-more p { max-width: 44em; }
+.find-plan { display: block; width: 100%; max-width: 760px; height: auto; margin-top: 12px; color: var(--forest); }
+.find-plan text { fill: #4f574c; font: 600 14px var(--sans, inherit); text-anchor: middle; }
+.find-plan svg text { fill: currentColor; }
+.find-plan [data-id] { cursor: pointer; outline: 0; }
+.find-plan [data-id] > rect { fill: transparent; stroke: transparent; stroke-width: 3; }
+.find-plan [data-id]:hover > rect { fill: #c3974526; }
+.find-plan [data-id]:focus-visible > rect { stroke: var(--second); }
+.find-plan .found > rect { fill: #8fa78a4d; stroke: var(--green); }
+.sort-list { margin-top: 6px; }
+.sort-list li { padding: 14px 0; border-top: 1px solid var(--line); }
+.sort-list li:first-child { border: 0; }
+.sort-list fieldset { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px; align-items: center; }
+.sort-list legend { float: left; font-size: 18px; font-weight: 700; }
+.sort-list label { position: relative; cursor: pointer; }
+.sort-list input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
+.sort-list span { display: grid; place-items: center; min-width: 118px; min-height: 44px; padding: 6px 14px; border: 1.5px solid var(--ink); border-radius: 10px; font-weight: 600; text-align: center; }
+.sort-list label:hover span { background: var(--hall); }
+.sort-list input:focus-visible + span { outline: 3px solid var(--second); outline-offset: 3px; }
+.sort-list input:checked + span { background: var(--forest); color: var(--porcelain); }
+.sort-list .wrong input:checked + span { border-style: dashed; background: var(--porcelain); color: var(--ink); }
+.sort-list small { display: block; font-size: 16px; color: var(--muted); }
+.drawing-model { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 14px; }
+.drawing-model figcaption { font-weight: 700; text-align: center; }
+.drawing-model img { display: block; width: 100%; height: 250px; object-fit: contain; }
+.flat-space { display: grid; place-items: center; height: 250px; }
+.slider { display: grid; grid-template-columns: 1fr auto; gap: 2px 16px; margin-bottom: 14px; font-weight: 700; }
+.slider input { grid-column: 1 / -1; }
+.try-list { display: grid; gap: 12px; margin-top: 18px; }
+.try-list li { display: grid; grid-template-columns: 1fr auto; gap: 4px 16px; }
+.try-list b { font: 400 24px/1 var(--serif); font-variant-numeric: tabular-nums; }
+.try-list .bar { grid-column: 1 / -1; height: 10px; border-radius: 5px; background: var(--green); transform: scaleX(var(--share)); transform-origin: left; }
+.activity-exits { display: flex; flex-wrap: wrap; gap: 4px 26px; margin-bottom: 18px; }
+.activity-exits legend { margin-bottom: 4px; }
+.quiz-form fieldset { max-width: 1000px; margin-top: 30px; }
+.quiz-answers { display: grid; gap: 10px; max-width: 46em; margin: 22px 0; padding-left: 1.3em; list-style: decimal; }
+.quiz-answers:empty { display: none; }
+@media (max-width: 860px) {
+  .activity-tools, .activity-check { padding: 20px 18px; }
+  .sort-list fieldset { grid-template-columns: 1fr 1fr; }
+  .sort-list legend { float: none; grid-column: 1 / -1; padding-bottom: 8px; }
+  .drawing-model { grid-template-columns: minmax(0, 1fr); }
+}

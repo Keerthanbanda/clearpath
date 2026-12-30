@@ -1,4 +1,4 @@
-// The three made-up buildings everyone can start from. None of them is real.
+// The made-up buildings everyone can start from. None of them is real.
 import { CELL_METERS, createSampleSchool } from './school.js';
 
 const PIXELS_PER_CELL = 10; // blueprints are measured in picture pixels
@@ -72,10 +72,25 @@ const communityCenter = () => fromCells({
   exits: [['West door', 0, 34, 2, true], ['East door', 88, 34, 2, true], ['Café door', 44, 66, 2, false]],
 });
 
+// Rooms around a garden hall, with a step-free door on every side.
+const pavilion = () => fromCells({
+  width: 80, height: 60,
+  spaces: [
+    ['Garden hall', 'hallway', 22, 18, 58, 42],
+    ['North passage', 'hallway', 36, 0, 44, 18], ['South passage', 'hallway', 36, 42, 44, 60],
+    ['West passage', 'hallway', 0, 26, 22, 34], ['East passage', 'hallway', 58, 26, 80, 34],
+    ['Story room', 'classroom', 14, 0, 36, 18, 20], ['Music room', 'classroom', 44, 0, 66, 18, 24],
+    ['Maker space', 'shared', 14, 42, 36, 60, 32], ['Study hall', 'shared', 44, 42, 66, 60, 36],
+  ],
+  doors: [[29, 18, 2], [51, 18, 2], [29, 42, 2], [51, 42, 2]],
+  exits: [['North door', 40, 0, 2, true], ['South door', 40, 60, 2, true], ['West door', 0, 30, 2, true], ['East door', 80, 30, 2, true]],
+});
+
 export const TEMPLATES = [
   { id: 'school', name: 'Single-floor school', about: 'Four exits around a ring of hallways', create: () => blueprintFromSchool(createSampleSchool()) },
   { id: 'learning-center', name: 'Small learning center', about: 'One hallway with a door at each end', create: learningCenter },
   { id: 'community-center', name: 'Community center', about: 'Everything opens onto a central atrium', create: communityCenter },
+  { id: 'pavilion', name: 'Community learning pavilion', about: 'A garden hall with a step-free door on every side', create: pavilion },
 ];
 
 export const templateById = (id) => TEMPLATES.find((template) => template.id === id);

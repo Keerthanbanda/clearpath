@@ -10,7 +10,9 @@
 #spots { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
 #spots button { position: absolute; left: 0; top: 0; width: 32px; min-height: 32px; padding: 0; border: 2px solid var(--porcelain); border-radius: 50%; background: #122f21d9; color: var(--porcelain); font-size: 14px; pointer-events: auto; transition: background .2s; }
 #spots button::before { content: ""; position: absolute; inset: -8px; border-radius: 50%; }
-#spots :is(button:hover, [aria-pressed=true]) { background: var(--gold); color: var(--ink); }
+#spots b { display: grid; place-items: center; height: 100%; font-size: 14px; }
+#spots span { position: absolute; left: 50%; top: calc(100% + 5px); padding: 3px 10px; border-radius: 8px; background: #fff9f0f2; color: var(--ink); font-size: 14px; font-weight: 600; line-height: 1.25; white-space: nowrap; transform: translateX(-50%); }
+#spots :is(button:hover, [aria-pressed=true]) { z-index: 1; background: var(--gold); color: var(--ink); }
 .explorer > :is(.gallery-panel, .details) { position: absolute; z-index: 2; top: 20px; width: 286px; max-height: calc(100% - 40px); padding: 20px; border: 1px solid #ffffffb3; border-radius: 22px; background: #fff9f0d1; backdrop-filter: blur(18px) saturate(1.15); box-shadow: var(--shadow); overflow-y: auto; }
 .gallery-panel { left: 20px; bottom: 20px; }
 .gallery-panel h1 { font-size: 32px; }
@@ -46,6 +48,7 @@
   .explorer .tool-rail { top: 8px; right: 8px; transform: none; }
   .explorer .tool-rail button { width: 40px; min-height: 40px; }
   #spots button { width: 26px; min-height: 26px; font-size: 13px; }
+  #spots span { display: none; }
   #inspector-toggle, .explorer #zoom-in, .explorer #zoom-out { display: none; }
   .explorer .styles { position: static; transform: none; flex-wrap: nowrap; overflow-x: auto; margin: 10px; }
   .explorer > :is(.gallery-panel, .details) { position: static; width: auto; max-height: none; margin: 10px; }

@@ -11,18 +11,18 @@
   if (effects.contrast === true) root.toggleAttribute('data-contrast', true);
   if ([0.9, 1, 1.12, 1.25].includes(effects.textSize)) root.style.setProperty('--text-size', effects.textSize);
 
-  const PAGES = [['workspace', 'workspace.html', 'Workspace'], ['simulator', 'simulator.html', 'Simulator'],
-    ['learn', 'learn.html', 'Learn'], ['reports', 'report.html', 'Reports']];
-  const INSIDE = {
-    workspace: [['models', 'workspace.html', 'My models'], ['explore', 'explore.html', 'Model Explorer'], ['studio', 'studio.html', 'Blueprint Studio']],
-    simulator: [['simulator', 'simulator.html', 'One drill'], ['compare', 'compare.html', 'TwinView']],
-    learn: [['lessons', 'learn.html', 'Knowledge Academy'], ['access', 'access.html', 'Accessibility Lab'],
-      ['classroom', 'classroom.html', 'Classroom Hub'], ['how', 'how-it-works.html', 'Technology Lab']],
-    reports: [['report', 'report.html', 'Report Center'], ['worksheet', 'worksheet.html', 'Worksheet'], ['posters', 'posters.html', 'Practice posters']],
-  };
+  // Every page belongs to one of five groups.
+  const GROUPS = [
+    ['Create', [['models', 'workspace.html', 'Workspace'], ['studio', 'studio.html', 'Blueprint Studio'], ['gallery', 'workspace.html#templates-section', 'Model Gallery']]],
+    ['Explore', [['explore', 'explore.html', 'Model Explorer'], ['simulator', 'simulator.html', 'Simulation Lab'], ['compare', 'compare.html', 'TwinView']]],
+    ['Learn', [['lessons', 'learn.html', 'Learning Lab'], ['access', 'access.html', 'Accessibility Explorer'], ['classroom', 'classroom.html', 'Classroom Hub'],
+      ['worksheet', 'worksheet.html', 'Worksheet'], ['posters', 'posters.html', 'Practice posters']]],
+    ['Analyze', [['report', 'report.html', 'Reports'], ['compare', 'compare.html', 'Compare two drills']]],
+    ['Support', [['how', 'how-it-works.html', 'Technology Lab'], ['help', 'help.html', 'Help'], ['settings', 'settings.html', 'Settings'], ['about', 'about.html', 'Privacy and limits']]],
+  ];
   const DOCK = [['models', 'workspace.html', 'Workspace', 'grid'], ['studio', 'studio.html', 'Blueprint Studio', 'pencil'],
-    ['explore', 'explore.html', 'Model Explorer', 'cube'], ['simulator', 'simulator.html', 'Simulator', 'play'],
-    ['compare', 'compare.html', 'TwinView', 'twin'], ['learn', 'learn.html', 'Learn', 'cap'], ['reports', 'report.html', 'Reports', 'report']];
+    ['explore', 'explore.html', 'Model Explorer', 'cube'], ['simulator', 'simulator.html', 'Simulation Lab', 'play'],
+    ['compare', 'compare.html', 'TwinView', 'twin'], ['lessons', 'learn.html', 'Learning Lab', 'cap'], ['report', 'report.html', 'Reports', 'report']];
 
   // All icons share one grid (24 units) and one line width, so they look related.
   const line = (id, path) => `<symbol id="i-${id}" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${path}</g></symbol>`;
@@ -83,16 +83,15 @@
   customElements.define('site-header', class extends HTMLElement {
     connectedCallback() {
       const page = this.getAttribute('page');
-      const tab = this.getAttribute('tab') ?? page;
-      const inside = INSIDE[page];
+      const group = page === 'home' ? null : GROUPS.find(([, links]) => links.some(([id]) => id === page));
+      const inside = group?.[1];
       const shortcut = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘K' : 'Ctrl K';
-      const inDock = tab === 'models' || DOCK.some(([id]) => id === tab) ? tab : page;
       this.innerHTML = `${SYMBOLS}<a class="skip" href="#content">Skip to the page</a>
         <header><a class="home-link" href="index.html" aria-label="ClearPath home"><svg class="logo" aria-hidden="true"><use href="#logo"/></svg><span class="wordmark">ClearPath</span></a>
-        <nav class="main-nav" aria-label="Main">${PAGES.map((item) => link(item, page)).join('')}</nav>
-        <div class="head-tools"><button type="button" class="search-open magnetic" aria-label="Search and commands" aria-keyshortcuts="Meta+K Control+K">${icon('search')}<kbd>${shortcut}</kbd></button><a class="round magnetic" href="settings.html" aria-label="Settings"${page === 'settings' ? ' aria-current="page"' : ''}>${icon('settings')}</a></div></header>
-        ${inside ? `<nav class="inside" aria-label="In this section">${inside.map((item) => link(item, tab)).join('')}</nav>` : ''}
-        ${page === 'home' ? '' : `<nav class="feature-dock" aria-label="Features">${DOCK.map(([id, href, text, picture]) => `<a href="${href}"${id === inDock ? ' aria-current="page"' : ''}>${icon(picture)}<span>${text}</span></a>`).join('')}</nav>`}`;
+        <nav class="main-nav" aria-label="Main">${GROUPS.map(([name, [[, href]]]) => link([name, href, name], group?.[0])).join('')}</nav>
+        <div class="head-tools"><p class="offline-sign" role="status" hidden>Offline: using the saved copy</p><button type="button" class="search-open magnetic" aria-label="Search and commands" aria-keyshortcuts="Meta+K Control+K">${icon('search')}<kbd>${shortcut}</kbd></button><a class="round magnetic" href="settings.html" aria-label="Settings"${page === 'settings' ? ' aria-current="page"' : ''}>${icon('settings')}</a></div></header>
+        ${inside ? `<nav class="inside" aria-label="In this section">${inside.map((item) => link(item, page)).join('')}</nav>` : ''}
+        ${page === 'home' ? '' : `<nav class="feature-dock" aria-label="Features">${DOCK.map(([id, href, text, picture]) => `<a href="${href}"${id === page ? ' aria-current="page"' : ''}>${icon(picture)}<span>${text}</span></a>`).join('')}</nav>`}`;
       if (page !== 'home') root.dataset.dock = 'yes';
       slideMark(this.querySelector('.main-nav'), 'nav-mark');
       if (inside) slideMark(this.querySelector('.inside'), 'inside-mark');
@@ -104,6 +103,23 @@
         openPalette(this.querySelector('.search-open'));
       });
     }
+  });
+
+  // sw.js keeps a copy of the site. It says so when it had to use that copy.
+  const showOffline = (offline) => document.querySelectorAll('.offline-sign').forEach((sign) => { sign.hidden = !offline; });
+  window.addEventListener('offline', () => showOffline(true));
+  window.addEventListener('online', () => showOffline(false));
+  window.addEventListener('DOMContentLoaded', () => { if (!navigator.onLine) showOffline(true); });
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.addEventListener('message', ({ data }) => { if (data?.offline) showOffline(true); });
+    window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch((error) => console.warn('No offline copy:', error.message)));
+  }
+
+  // The guided demo carries on from page to page until it's finished or closed.
+  const demoIsOn = () => { try { return sessionStorage.getItem('clearpath-demo') !== null; } catch { return false; } };
+  window.addEventListener('DOMContentLoaded', async () => {
+    if (new URLSearchParams(location.search).has('demo')) (await import('./demo.js')).startDemo();
+    else if (demoIsOn()) (await import('./demo.js')).openDemo();
   });
 
   customElements.define('site-footer', class extends HTMLElement {

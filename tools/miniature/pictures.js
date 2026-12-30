@@ -6,7 +6,7 @@ import { BUILD_STEPS, PICTURE, SETS, nameOf } from '/src/miniature-pictures.js';
 import { MiniatureView } from '/src/miniature-view.js';
 import { lookOf } from '/src/view-styles.js';
 
-const STYLE = { studio: 'studio', evening: 'studio', paper: 'blueprint', clay: 'clay', clear: 'clear', explode: 'exploded' };
+const STYLE = { studio: 'studio', evening: 'studio', paper: 'blueprint', clay: 'clay', clear: 'clear', cut: 'cutaway', explode: 'exploded' };
 const QUALITY = 0.56;
 
 export async function takePictures(save) {

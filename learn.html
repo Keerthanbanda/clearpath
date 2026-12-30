@@ -13,14 +13,16 @@
   <link rel="stylesheet" href="site.css">
   <link rel="stylesheet" href="motion.css">
   <link rel="stylesheet" href="learn.css">
+  <link rel="stylesheet" href="lessons.css">
   <script src="src/shell.js"></script>
 </head>
 <body>
-  <site-header page="learn" tab="lessons"></site-header>
+  <site-header page="lessons"></site-header>
 
   <main id="content" class="lab">
-    <nav class="lesson-list" aria-label="Lessons"><h1>Knowledge Academy</h1><p>Predict what the crowd will do. Then find out.</p><p id="progress" class="label"></p><ol id="lessons"></ol></nav>
-    <div class="lesson">
+    <nav class="lesson-list" aria-label="Lessons"><h1>Learning Lab</h1><p>Learn to read plans and models, then predict what a crowd will do.</p><p id="progress" class="label"></p><h2>The basics</h2><ol id="basics"></ol><h2>Drill lab</h2><ol id="lessons" start="7"></ol><h2>Did it stick?</h2><ul id="check-list"></ul></nav>
+    <div class="lesson" id="activity" hidden></div>
+    <div class="lesson" id="drill-lesson">
       <section class="lesson-ask">
         <h2 id="lesson-title"></h2>
         <p id="lesson-idea" class="lead"></p>

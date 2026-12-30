@@ -47,6 +47,7 @@ const ease = (t) => 1 - (1 - clamp(t)) ** 3;
 const mix = (a, b, share) => a + (b - a) * share;
 const blend = (from, to, share) => from.map((v, i) => mix(v, to[i], share));
 const GLIDE = 9; // how fast the camera and the viewing style catch up
+const CUT_HEIGHT = 0.36; // of a wall, in the cutaway view
 // How far each layer moves in the exploded view, in cells.
 const APART = { ground: -8, walls: 8, facade: 3, outward: 6 };
 const CLEAR_WALLS = 0.2;
@@ -419,11 +420,13 @@ export class Renderer3D {
       if (apart > 0.01) box(base, { x: 0, y: 0, w: school.width, h: school.height }, -0.9, 0.85, paint(PAINT.facade));
     }
     const tall = this.wallHeight;
-    this.wallBoxes.forEach((wall) => box(shell, wall, apart * APART.walls, tall * this.riseAt(wall.x + wall.w / 2), paint(PAINT.wall)));
-    facade.strips.forEach((strip) => box(shell, pushed(strip), apart * APART.facade, tall * 0.94 * this.riseAt(strip.x + strip.w / 2), paint(PAINT.facade)));
+    const blade = tall * mix(1, CUT_HEIGHT, this.walker ? 0 : look.cut); // the cutaway view stops walls here
+    const below = (from, height) => Math.max(Math.min(height, blade - from), 0);
+    this.wallBoxes.forEach((wall) => box(shell, wall, apart * APART.walls, below(0, tall * this.riseAt(wall.x + wall.w / 2)), paint(PAINT.wall)));
+    facade.strips.forEach((strip) => box(shell, pushed(strip), apart * APART.facade, below(0, tall * 0.94 * this.riseAt(strip.x + strip.w / 2)), paint(PAINT.facade)));
     facade.panels.forEach((panel) => {
       const rise = this.riseAt(panel.x);
-      box(shell, pushed(panel), apart * APART.facade + tall * 0.2 * rise, tall * 0.52 * rise, paint(PAINT.panel));
+      box(shell, pushed(panel), apart * APART.facade + tall * 0.2 * rise, below(tall * 0.2 * rise, tall * 0.52 * rise), paint(PAINT.panel));
     });
     const desks = ease(part(this.build, 0.84, 1)) * this.furniture;
     this.tables.forEach((table) => box(base, table, 0, table.tall * desks, paint(PAINT.table)));

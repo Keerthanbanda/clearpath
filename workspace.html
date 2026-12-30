@@ -13,10 +13,11 @@
   <link rel="stylesheet" href="site.css">
   <link rel="stylesheet" href="motion.css">
   <link rel="stylesheet" href="workspace.css">
+  <link rel="stylesheet" href="guide.css">
   <script src="src/shell.js"></script>
 </head>
 <body>
-  <site-header page="workspace" tab="models"></site-header>
+  <site-header page="models"></site-header>
 
   <main id="content" class="wrap">
     <section class="page-top resume">
@@ -34,7 +35,7 @@
     <section class="glance">
       <div><h2>Lessons</h2><p id="lessons-done"></p><progress id="lessons-bar" value="0" aria-label="Lessons finished"></progress><a id="next-lesson" href="learn.html"></a></div>
       <div id="reports-section"><h2>Recent reports</h2><ol id="recent-reports"></ol><p id="no-reports" class="hint">None yet. <a href="report.html">Make the first one</a> to see what closing each exit does.</p></div>
-      <div><h2>Tools</h2><ul class="tool-links"><li><a href="explore.html">Model Explorer</a></li><li><a href="compare.html">TwinView</a></li><li><a href="classroom.html">Classroom Hub</a></li><li><a href="settings.html">Display settings</a></li></ul></div>
+      <div><h2>Tools</h2><ul class="tool-links"><li><a href="explore.html">Model Explorer</a></li><li><a href="compare.html">TwinView</a></li><li><a href="classroom.html">Classroom Hub</a></li><li><a href="settings.html">Display settings</a></li><li><button type="button" id="show-welcome" class="text-button">Show the welcome guide</button></li></ul></div>
     </section>
 
     <section id="projects-section">
@@ -53,7 +54,7 @@
 
     <section id="templates-section">
       <h2>Sample buildings</h2>
-      <p class="hint">Three made-up buildings, each with a different layout. None of them is a real place.</p>
+      <p class="hint">Four made-up buildings, each with a different layout. None of them is a real place.</p>
       <ul id="templates"></ul>
     </section>
 

@@ -188,3 +188,17 @@ main.wrap .preview h2 { color: var(--porcelain); justify-self: start; font-size:
   .poster h2 { font-size: 46px; }
   .poster-notes dd { font-size: 25px; }
 }
+
+/* Asking a question on the Help page */
+.help-ask { display: flex; gap: 10px; align-items: end; max-width: 760px; }
+.help-ask .help-search { flex: 1; }
+.help-ask .primary { width: auto; min-height: 60px; padding-inline: 28px; }
+.ask-ideas { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 10px; }
+.ask-ideas button, .answer-more button { min-height: 44px; padding: 4px 16px; border: 1.5px solid var(--sand); border-radius: 99px; background: none; font-size: 15.5px; }
+:is(.ask-ideas, .answer-more) button:hover { border-color: var(--forest); }
+.help .ask-answer { display: block; max-width: 760px; margin-top: 22px; padding: 24px 26px; border-left: 5px solid var(--gold); background: var(--porcelain); }
+.help .ask-answer[hidden] { display: none; }
+.ask-answer.urgent { border-color: var(--red); font-size: 20px; font-weight: 700; }
+.ask-answer h2 { margin-bottom: 8px; }
+.answer-more { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.answer-more p { flex-basis: 100%; }

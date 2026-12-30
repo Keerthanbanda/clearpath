@@ -16,8 +16,10 @@ import { fillStylePicker } from './view-styles.js';
 
 const AWAKE_MILLISECONDS = 1200;
 const DOT_LIFT = 34; // pixels
+const CUT_AT = 2.8; // meters
 const isPhone = window.matchMedia('(max-width: 860px)').matches; // the panels sit below the model there
-const VIEW = { turn: 0.16, tilt: 0.24, zoom: 1, frame: isPhone ? [-0.12, 0] : [0, -0.02], fit: isPhone ? [0.84, 0.8] : [0.62, 0.8], build: 1 };
+const PANELS = 740; // pixels of width the panels on both sides cover
+const VIEW = { turn: 0.16, tilt: 0.24, zoom: 1, frame: isPhone ? [-0.12, 0] : [0, -0.02], fit: isPhone ? [0.84, 0.8] : [Math.max(1 - PANELS / innerWidth, 0.4), 0.8], build: 1 };
 const MINIATURE = {
   id: 'miniature', kind: 'sample', name: 'ClearPath campus', facts: 'A school in miniature', people: 0, rooms: 0,
   about: 'A made-up school, built like a model you’d see in a museum. It’s here to explore, not to run drills in: the drill model only covers one floor.',
@@ -70,6 +72,8 @@ function placeSpots() {
       const p = stage.solid.toScreen(at.x, at.y, 3);
       spot = { x: p.x / stage.solid.ratio, y: p.y / stage.solid.ratio };
     } else return;
+    // In the cutaway view, notes about parts that have been cut off are hidden.
+    dot.hidden = onMiniature() && miniature.view.look.cut > 0.5 && at[1] > CUT_AT;
     const lift = onMiniature() ? 0 : DOT_LIFT; // clear of the room names and exit signs
     dot.style.transform = `translate(${spot.x}px, ${spot.y - lift}px) translate(-50%, -50%)`;
   });
@@ -91,9 +95,8 @@ function showFeatures() {
     return node;
   };
   $('spots').replaceChildren(...features.map(({ name }, i) => {
-    const dot = make(String(i + 1), i);
-    dot.setAttribute('aria-label', name);
-    dot.title = name;
+    const dot = make('', i);
+    dot.append(element('b', i + 1), element('span', name, onMiniature() ? '' : 'visually-hidden')); // the other models already have names on them
     return dot;
   }));
   $('features').replaceChildren(...features.map(({ name }, i) => {

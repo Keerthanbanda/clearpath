@@ -2,11 +2,15 @@
 import { buildSchool } from './blueprint.js';
 import { element, formatTime } from './format.js';
 import { closeDialog, openDialog } from './fx-dialog.js';
+import { ACTIVITIES } from './activities.js';
 import { LESSONS } from './lessons.js';
 import { finishedLessons } from './progress.js';
 import { projects } from './store.js';
 import { TEMPLATES } from './templates.js';
 import { pictureOf } from './thumbnail.js';
+import { openWelcome, welcomeFirstVisit } from './welcome.js';
+
+const ALL_LESSONS = [...ACTIVITIES, ...LESSONS];
 
 const MOST_REPORTS = 5;
 const $ = (id) => document.getElementById(id);
@@ -147,11 +151,11 @@ function showFirstVisit() {
 
 function showLessons() {
   const finished = finishedLessons();
-  const left = LESSONS.filter(({ id }) => !finished.has(id));
-  $('lessons-done').textContent = `${LESSONS.length - left.length} of ${LESSONS.length} finished`;
-  $('lessons-bar').max = LESSONS.length;
-  $('lessons-bar').value = LESSONS.length - left.length;
-  const [next] = left.length > 0 ? left : LESSONS;
+  const left = ALL_LESSONS.filter(({ id }) => !finished.has(id));
+  $('lessons-done').textContent = `${ALL_LESSONS.length - left.length} of ${ALL_LESSONS.length} finished`;
+  $('lessons-bar').max = ALL_LESSONS.length;
+  $('lessons-bar').value = ALL_LESSONS.length - left.length;
+  const [next] = left.length > 0 ? left : ALL_LESSONS;
   $('next-lesson').href = `learn.html#${next.id}`;
   $('next-lesson').textContent = left.length > 0 ? `Next: ${next.title}` : 'Go through them again';
 }
@@ -192,4 +196,6 @@ $('sort').addEventListener('change', () => showProjects(projects.all));
 showTemplates();
 showLessons();
 show();
+$('show-welcome').addEventListener('click', (e) => openWelcome(e.currentTarget));
+welcomeFirstVisit();
 import('./motion.js').then(({ watchArrivals }) => watchArrivals());

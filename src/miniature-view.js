@@ -73,7 +73,7 @@ export class MiniatureView {
     if (!gl) throw new Error('3D view: this browser has no WebGL2');
     Object.assign(this, {
       canvas, gl, turn: -0.12, tilt: 0.16, zoom: 1, pan: [0, 0], frame: [0, 0], fit: [0.94, 0.86], build: 1, leafShare: 1, sharpness: 2,
-      look: { paper: 0, clay: 0, clear: 0, explode: 0, lines: 0 },
+      look: { paper: 0, clay: 0, clear: 0, explode: 0, cut: 0, lines: 0 },
       light: { sun: 1, warmth: 0.5, sky: 1, lamps: 0.6, angle: 0, dapple: 1 },
       spot: { x: 0.5, y: 0.5, power: 0 }, room: true,
     });
@@ -196,7 +196,7 @@ export class MiniatureView {
 
   // The shadows only change when something moves, so they're kept between frames.
   drawShadows(shared) {
-    const key = [this.build, this.look.explode, this.light.angle, this.leafShare].join();
+    const key = [this.build, this.look.explode, this.look.cut, this.light.angle, this.leafShare].join();
     if (key === this.shadowKey) return;
     this.shadowKey = key;
     const { gl, shadow, count } = this;
@@ -223,7 +223,7 @@ export class MiniatureView {
     const time = now / 1000;
     const warm = light.warmth;
     const shared = {
-      camera: this.camera, sun: this.sun, toSun: this.toSun, eye: this.eye, time, build: this.build, explode: look.explode,
+      camera: this.camera, sun: this.sun, toSun: this.toSun, eye: this.eye, time, build: this.build, explode: look.explode, cut: look.cut,
       sunColor: [2.45, 2.45 * (0.94 - 0.2 * warm), 2.45 * (0.83 - 0.5 * warm)].map((v) => v * light.sun),
       skyTint: [1, 0.965 - 0.03 * warm, 0.93 - 0.08 * warm].map((v) => v * light.sky * 0.56),
       lampPower: light.lamps * 1.7, dapple: light.dapple * 0.62 * (1 - look.paper), clay: look.clay, paper: look.paper, clear: look.clear,

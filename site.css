@@ -130,6 +130,10 @@ footer button:hover:not(:disabled) { background: #ffffff1c; }
 footer :is(.settings a) { padding: 6px 0; }
 footer .built { grid-column: 1 / -1; padding-top: 18px; border-top: 1px solid #ffffff2b; font: 500 13px var(--mono); }
 
+/* Shown only while there is no connection */
+.offline-sign { display: flex; align-items: center; gap: 8px; padding: 5px 13px; border-radius: 99px; background: var(--hall); color: var(--forest); font-size: 14px; font-weight: 700; white-space: nowrap; }
+.offline-sign::before { content: ""; width: 9px; height: 9px; border: 2.5px solid var(--second); border-radius: 50%; }
+
 /* Page building blocks */
 .wrap { width: var(--wide); margin-inline: auto; }
 .page-top { padding: clamp(36px, 5vw, 76px) 0 clamp(28px, 3.4vw, 48px); }
@@ -154,7 +158,7 @@ footer .built { grid-column: 1 / -1; padding-top: 18px; border-top: 1px solid #f
   footer { grid-template-columns: 1fr 1fr; }
   footer > p { grid-column: 1 / -1; }
 }
-/* The six viewing styles */
+/* The seven viewing styles */
 .styles { display: flex; gap: 4px; margin: 0; padding: 6px; border: 0; border-radius: 18px; background: #fff9f0eb; box-shadow: var(--shadow); }
 .styles label { position: relative; flex: none; cursor: pointer; }
 .styles input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
