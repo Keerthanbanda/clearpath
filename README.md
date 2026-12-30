@@ -2,32 +2,32 @@
 
 **The nearest exit isn't always the fastest way out.**
 
-ClearPath lets you test a school's evacuation plan. Sound the alarm, block an
-exit, and watch 620 students find another way out.
+ClearPath is an interactive lab for learning about evacuation drills. Build a made-up
+school, sound the alarm, and see how its doors, exits and crowds change the result.
 
 Built for Cosmo Hacks 2026 (theme: Tech for Student & Community Life).
 
-## What works today
+## What you can do
 
-- A simulated evacuation of a made-up school with 620 students
-- Exits you can block or reopen at any time, even while people are moving
-- Wheelchair users who can only leave by step-free exits, and a warning when they have no way out
-- A heat map of crowds standing still, plus the worst jam in each run
-- A results list for comparing runs
-- A 3D view you can turn, written directly in WebGL2 with no 3D library, and a flat map
-- A fire that blocks part of a hallway, so people have to go around it
-- A planner that finds which rooms should switch exits, and shows the time before and after
+1. **Start** with one of three sample buildings, or a drawing of your own made-up plan
+2. **Review** what ClearPath found in the drawing, and fix it in the studio
+3. **Explore** the building in 3D, as a flat plan, or by walking through it
+4. **Run the drill** with every student in the building. Close exits or block a hallway while they move
+5. **Learn** in the drill lab: make a prediction, then let the simulation check it
+6. **Compare** two setups with the same crowd
+7. **Look at accessibility**: how much farther is the walk to an exit without steps?
+8. **Report** what the building's design does, and print a worksheet or practice posters
+
+Models and reports are saved in your browser. There are no accounts and nothing is uploaded.
 
 With all exits open and 4 wheelchair users, the planner cuts the average evacuation of
 the sample school from 101 to 83 seconds by sending just two classrooms to a different exit.
 
-- A safety report (`report.html`) that blocks every exit in turn, ranks which one matters
-  most, and suggests what to do
-- Printable posters (`posters.html`) with each room's exit, its backup, and a step-free way out
-- A page about the model, its sources and its limits (`how-it-works.html`)
-- Your own school: choose a picture of a floor plan, and ClearPath finds the rooms, doors,
-  exits, names and scale. It is free, and the picture never leaves your computer.
-- A map editor for fixing mistakes, or for drawing a map by hand
+## Use made-up buildings only
+
+A real school's layout is sensitive. The studio asks you to confirm that a plan is made up.
+Reports list exits in building order and don't rank them. ClearPath doesn't give live
+directions, certify a building, or show that one is safe.
 
 ## How well it reads floor plans
 
@@ -90,15 +90,20 @@ normally 5), `CLEARPATH_MODEL` (normally `claude-sonnet-5-6`) and `PORT`.
   exits with their positions.
 - `src/blueprint.js` cleans up that list, lines up the walls, turns it into the grid, and
   reports problems such as a room with no way out.
-- `src/editor.js` and `src/editor-panel.js` are the map editor.
+- `src/studio-page.js`, `src/editor.js` and `src/item-form.js` are the studio, where you review and fix a map.
 - `src/curve.js` draws the chart of people safe over time.
-- `src/renderer.js` draws the flat map and `src/renderer3d.js` the 3D one. They take the same
-  calls, so `src/stage.js` can swap them. `src/crowd-view.js` holds what both need.
+- `src/renderer.js` draws the flat map. `src/renderer3d.js`, `src/model3d.js` and `src/shaders.js`
+  draw the 3D one in WebGL2, with shadows and no 3D library. `src/stage.js` connects them to the mouse.
 - `src/main.js` and `src/plan-panel.js` run the simulator's controls.
 - `src/fire.js` turns burning cells into walls before a run.
-- `src/exit-test.js` blocks each exit for the report, inside `src/report-worker.js`.
+- `src/exit-test.js` closes each exit for the report, inside `src/report-worker.js`.
+- `src/drill.js` runs the same setup with several crowds. The lab, comparison and charts all use it.
+- `src/lessons.js` holds the drill lab lessons. The right answer is never written down: it comes
+  from the simulation, and `tests/learning.test.js` checks that exactly one choice fits.
+- `src/walks.js` measures the walks for the accessibility page, and `src/worksheet.js` writes the worksheet.
 - `src/directions.js` works out what each poster says.
-- `src/saved-school.js` keeps your school in your own browser, so every page can use it.
+- `src/projects.js` and `src/store.js` keep your models and reports in your own browser.
+- `src/motion.js` has the motion every page shares. It respects reduced motion, and the footer can turn it off.
 
 ## Limits
 
@@ -106,7 +111,7 @@ Walking speed and door flow are close to common engineering values. People in th
 start walking after 4 to 16 seconds, and real drills can be much slower. Wheelchair speed is our
 own estimate. `how-it-works.html` lists the sources. Fire doesn't spread. Everyone follows their plan or heads for the
 nearest open exit, which real crowds may not do. The planner finds good plans, not
-always the best possible one. ClearPath is a planning aid, not certified safety software.
+always the best possible one. ClearPath is for learning. It is not certified safety software.
 
 ## Use of AI
 

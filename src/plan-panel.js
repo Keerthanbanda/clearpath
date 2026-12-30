@@ -1,4 +1,5 @@
 import { element, formatTime } from './format.js';
+import { countTo } from './motion.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -51,7 +52,7 @@ export class PlanPanel {
     this.found = null;
     $('plan-result').hidden = true;
     $('find-plan').hidden = false;
-    this.setStatus('The nearest exit isn’t always the fastest. ClearPath runs hundreds of evacuations to see which rooms should switch.');
+    this.setStatus('The nearest exit isn’t always the quickest. ClearPath runs hundreds of drills to see which rooms could switch.');
     $('find-plan').disabled = this.getSetup().closedExits.length === this.school.exits.length;
   }
 
@@ -62,7 +63,7 @@ export class PlanPanel {
     this.worker = new Worker(new URL('./planner-worker.js', import.meta.url), { type: 'module' });
     this.worker.onmessage = ({ data }) => {
       if ('found' in data) this.finish(data.found);
-      else this.setStatus(`Tested ${data.simulations} evacuations…`);
+      else this.setStatus(`Tested ${data.simulations} drills…`);
     };
     this.worker.onerror = (event) => {
       console.error('Planner failed', event.message);
@@ -78,10 +79,10 @@ export class PlanPanel {
     this.found = found;
     $('find-plan').disabled = false;
     if (!found.helps) {
-      this.setStatus(`Tested ${found.simulations} evacuations and found nothing faster than using the nearest exit.`);
+      this.setStatus(`Tested ${found.simulations} drills and found nothing faster than using the nearest exit.`);
       return;
     }
-    this.setStatus(`Averages from ${found.testCrowds} new crowds, after testing ${found.simulations} evacuations.`);
+    this.setStatus(`Averages from ${found.testCrowds} new crowds, after testing ${found.simulations} drills.`);
     this.showResult();
     $('use-clearpath').checked = true;
     this.onPlanFound(found.plan);
@@ -89,10 +90,10 @@ export class PlanPanel {
 
   showResult() {
     const { before, after } = this.found;
-    $('saved-time').textContent = `${Math.round(before) - Math.round(after)} seconds`;
+    countTo($('saved-time'), Math.round(before) - Math.round(after), (n) => `${Math.round(n)} seconds`);
     $('before-time').textContent = formatTime(before);
     $('after-time').textContent = formatTime(after);
-    $('after-bar').style.width = `${(after / before) * 100}%`;
+    $('after-bar').style.transform = `scaleX(${after / before})`;
     $('plan-changes').replaceChildren(...this.changes.map(({ room, to, from }) => {
       const item = element('li', room);
       const note = element('small', 'goes to the ');

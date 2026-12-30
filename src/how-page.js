@@ -3,8 +3,8 @@ import { element } from './format.js';
 import { nearestRoute } from './routes.js';
 import { WALL, createSampleSchool } from './school.js';
 
-const NEAR = [0, 120, 74];
-const FAR = [232, 244, 237];
+const NEAR = [25, 115, 76];
+const FAR = [226, 242, 233];
 const PIXELS = 8; // per cell
 const $ = (id) => document.getElementById(id);
 const school = createSampleSchool();
@@ -18,7 +18,7 @@ function draw() {
   const canvas = $('distance');
   Object.assign(canvas, { width: width * PIXELS, height: height * PIXELS });
   const c = canvas.getContext('2d');
-  c.fillStyle = '#14201b';
+  c.fillStyle = '#14221b';
   c.fillRect(0, 0, canvas.width, canvas.height);
   distance.forEach((cellsAway, i) => {
     if (cells[i] === WALL) return;
@@ -27,7 +27,7 @@ function draw() {
     c.fillRect((i % width) * PIXELS, Math.floor(i / width) * PIXELS, PIXELS, PIXELS);
   });
   exits.filter((exit) => !open.has(exit.id)).forEach((exit) => {
-    c.fillStyle = '#cf2a1e';
+    c.fillStyle = '#c4321f';
     c.fillRect(exit.x * PIXELS, exit.y * PIXELS, exit.w * PIXELS, exit.h * PIXELS);
   });
 }

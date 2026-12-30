@@ -56,14 +56,14 @@ function search(start, rooms, exits, tryPlan) {
   return tried;
 }
 
-export function findPlan({ school, closedExits = [], wheelchairCount = 0, onProgress = () => {} }) {
+export function findPlan({ school, closedExits = [], wheelchairCount = 0, assumptions = {}, onProgress = () => {} }) {
   const exits = school.exits.filter((exit) => !closedExits.includes(exit.id));
   if (exits.length === 0) return null;
 
   let simulations = 0;
   const tryPlan = (plan, seeds) => {
     const runs = seeds.map((seed) => {
-      const run = new Simulation({ school, closedExits, wheelchairCount, plan, seed })
+      const run = new Simulation({ school, closedExits, wheelchairCount, assumptions, plan, seed })
         .runToEnd().result();
       return run.timedOut ? { ...run, seconds: MAX_SECONDS } : run;
     });

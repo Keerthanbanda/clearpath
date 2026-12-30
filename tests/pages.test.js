@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { directionsFor } from '../src/directions.js';
-import { adviceFrom, testEveryExit } from '../src/exit-test.js';
+import { lessonsFrom, testEveryExit } from '../src/exit-test.js';
 import { addFire } from '../src/fire.js';
 import { SAMPLE_CHANGES, SAMPLE_WHEELCHAIRS } from '../src/sample-plan.js';
 import { WALL, createSampleSchool } from '../src/school.js';
@@ -32,21 +32,24 @@ test('an unknown hallway starts no fire', () => {
   assert.deepEqual(addFire(school, ''), { school, cells: [] });
 });
 
-test('the report tests each exit and puts the worst first', () => {
+test('the report tests every exit and keeps them in building order', () => {
   let last = 0;
   const report = testEveryExit({ school, wheelchairCount: 4, onProgress: (done) => { last = done; } });
-  assert.equal(report.blocked.length, 4);
+  assert.deepEqual(report.blocked.map((b) => b.exit), school.exits.map((exit) => exit.name));
   assert.equal(last, 30);
-  assert.ok(report.blocked[0].slower >= report.blocked[3].slower);
-  assert.match(adviceFrom(report)[0], new RegExp(report.blocked[0].exit));
 });
 
-test('the report warns when wheelchair users depend on one exit', () => {
+test('what the report teaches never names or ranks an exit', () => {
+  const lessons = lessonsFrom(testEveryExit({ school, wheelchairCount: 4 }));
+  assert.ok(lessons.length > 0);
+  school.exits.forEach((exit) => assert.ok(!lessons.some((text) => text.includes(exit.name))));
+});
+
+test('the report points out when only one exit is step-free', () => {
   const exits = school.exits.map((exit) => ({ ...exit, stepFree: exit.id === 'east' }));
   const report = testEveryExit({ school: { ...school, exits }, wheelchairCount: 4 });
-  assert.equal(report.blocked[0].exit, 'East exit');
-  assert.equal(report.blocked[0].stranded, 4);
-  assert.ok(adviceFrom(report).some((text) => /second step-free exit/.test(text)));
+  assert.equal(report.blocked.find((b) => b.exit === 'East exit').stranded, 4);
+  assert.ok(lessonsFrom(report).some((text) => /Only one exit here is step-free/.test(text)));
 });
 
 test('posters give every room an exit, a different backup, and a step-free way out', () => {
@@ -78,10 +81,15 @@ test('the 3D camera puts what it looks at in the middle of the picture', () => {
   assert.ok(project(camera, [0, 5, 0]).y > 0);
 });
 
+const PAGES = ['index', 'workspace', 'studio', 'simulator', 'learn', 'compare', 'access', 'how-it-works', 'report', 'worksheet', 'posters', 'about'];
+
 test('every link and script on every page points to a file that exists', async () => {
-  for (const page of ['index', 'simulator', 'report', 'posters', 'how-it-works']) {
+  const shell = await readFile(new URL('../src/shell.js', import.meta.url), 'utf8');
+  const inMenus = [...shell.matchAll(/'([a-z-]+\.html)'/g)].map((m) => m[1]);
+  assert.ok(inMenus.length > 8);
+  for (const page of PAGES) {
     const html = await readFile(new URL(`../${page}.html`, import.meta.url), 'utf8');
-    const links = [...html.matchAll(/(?:href|src)="(?!https?:|#|data:)([^"#]+)/g)].map((m) => m[1]);
-    await Promise.all(links.map((link) => readFile(new URL(`../${link}`, import.meta.url))));
+    const links = [...html.matchAll(/(?:href|src)="(?!https?:|#|data:)([^"#?]+)/g)].map((m) => m[1]);
+    await Promise.all([...links, ...inMenus].map((link) => readFile(new URL(`../${link}`, import.meta.url))));
   }
 });

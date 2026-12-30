@@ -3,20 +3,22 @@ import { directionsFor } from './directions.js';
 import { element, symbol } from './format.js';
 import { Renderer } from './renderer.js';
 import { SAMPLE_CHANGES } from './sample-plan.js';
-import { loadPlan, loadSchool } from './saved-school.js';
 import { nearestExitPlan } from './planner.js';
+import { fillModelPicker, openCurrent } from './store.js';
 
 const PRINT_SHARPNESS = 3; // extra pixels, because paper is much finer than a screen
 const $ = (id) => document.getElementById(id);
-const { school, isSample, name } = loadSchool();
-const plan = loadPlan(school)
-  ?? (isSample ? { ...nearestExitPlan(school, school.exits), ...SAMPLE_CHANGES } : null);
+const { project, school, plan: savedPlan } = openCurrent();
+const { name } = project;
+const isSample = project.template === 'school' && Object.keys(SAMPLE_CHANGES).every((room) => school.rooms.some((r) => r.name === room))
+  && school.exits.some((exit) => exit.id === 'main');
+const plan = savedPlan ?? (isSample ? { ...nearestExitPlan(school, school.exits), ...SAMPLE_CHANGES } : null);
 const directions = directionsFor(school, plan);
 const emptyRun = { students: [], waiting: new Float64Array(school.cells.length), seconds: 0 };
 
 function drawMap(canvas, { room, exit }) {
   const view = new Renderer(canvas, school);
-  view.stillPictures = true;
+  view.forPrint = true;
   view.resize(PRINT_SHARPNESS);
   view.setPlanChanges([{ room: room.name, to: exit.name }]);
   view.draw(emptyRun, new Set(), 0, 0);
@@ -30,7 +32,7 @@ function poster(entry) {
   const sign = symbol('runner');
   const words = element('div');
   words.append(element('p', room.name, 'poster-room'), element('h2', `Go to the ${exit.name}`));
-  top.append(sign, words);
+  top.append(sign, words, element('p', 'Practice', 'poster-practice'));
 
   const space = element('div', '', 'poster-map');
   const canvas = element('canvas');
@@ -46,7 +48,7 @@ function poster(entry) {
   };
   note(`If the ${exit.name} is blocked`, backup ? `Go to the ${backup.name}` : 'There is no other exit');
   note('Step-free way out', stepFreeExit ? `Go to the ${stepFreeExit.name}` : 'None. Ask staff for the help plan');
-  page.append(top, space, notes, element('p', `${name}. Made with ClearPath. Have your school check this before posting it.`, 'poster-foot'));
+  page.append(top, space, notes, element('p', `${name} is a made-up building. This poster is for class practice. Don’t use it as a real evacuation map.`, 'poster-foot'));
   return { page, draw: () => drawMap(canvas, entry) };
 }
 
@@ -58,9 +60,10 @@ function show() {
   $('print').textContent = posters.length === 1 ? 'Print this poster' : `Print ${posters.length} posters`;
 }
 
-$('posters-note').textContent = `${name}. One page for each room, `
-  + (plan ? 'using the faster plan ClearPath found.' : 'using each room’s nearest exit. Run the safety report first to use a faster plan.');
+$('posters-note').textContent = 'One page for each room, '
+  + (plan ? 'using the faster plan ClearPath found.' : 'using each room’s nearest exit. Make a drill report first to use a faster plan.');
 $('which-room').append(new Option('Every room', ''), ...directions.map(({ room }) => new Option(room.name)));
 $('which-room').addEventListener('change', show);
 $('print').addEventListener('click', () => window.print());
+fillModelPicker($('model'), project);
 document.fonts.ready.then(show);

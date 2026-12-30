@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Worksheet | ClearPath</title>
+  <meta name="description" content="A printable class worksheet about a practice building, with an answer key.">
+  <meta name="theme-color" content="#103d2e">
+  <link rel="icon" href="samples/icon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700;800;900&family=Overpass+Mono:wght@500;600&display=swap">
+  <link rel="stylesheet" href="site.css">
+  <link rel="stylesheet" href="pages.css">
+  <script src="src/shell.js"></script>
+</head>
+<body>
+  <site-header page="reports" tab="worksheet"></site-header>
+
+  <main id="content" class="wrap sheet-page">
+    <div class="page-top no-print sheet-top"><h1>Class worksheet</h1>
+      <div class="report-tools"><label class="field">Building <select id="model"></select></label><label class="check"><input id="answers" type="checkbox"> Show the answers</label><button id="print" class="button go" type="button"><span>Print it</span><svg aria-hidden="true"><use href="#arrow"/></svg></button></div></div>
+    <article id="sheet" class="sheet">
+      <header><h2>How do people get out?</h2><p>Name <i></i> Date <i></i></p></header>
+      <p><b id="sheet-title"></b> is a made-up building. Use its map to answer the questions.</p>
+      <div class="sheet-map"><canvas id="sheet-map" role="img" aria-label="Map of the building"></canvas></div>
+      <ol id="questions"></ol>
+      <footer>Made with ClearPath. For learning only. In a real emergency, follow your school’s plan.</footer>
+    </article>
+  </main>
+
+  <site-footer></site-footer>
+  <script type="module" src="src/motion.js"></script>
+  <script type="module" src="src/worksheet-page.js"></script>
+</body>
+</html>

@@ -1,44 +1,53 @@
-import { createSampleSchool, placeName } from './school.js';
-import { addFire } from './fire.js';
-import { forgetSchool, loadSchool, savePlan, saveSchool } from './saved-school.js';
-import { Simulation, TICK_SECONDS } from './simulation.js';
-import { Stage } from './stage.js';
-import { PlanPanel } from './plan-panel.js';
-import { EditorPanel } from './editor-panel.js';
+// The simulator page: runs drills in the current practice model.
 import { Curve } from './curve.js';
+import { addFire } from './fire.js';
 import { element, formatTime, symbol } from './format.js';
+import { PlanPanel } from './plan-panel.js';
+import { createRunList } from './run-list.js';
+import { Simulation, TICK_SECONDS, USUAL_ASSUMPTIONS } from './simulation.js';
+import { DONE, TAP, play as playSound } from './sound.js';
+import { Stage } from './stage.js';
+import { openCurrent, projects } from './store.js';
 
 const MAX_FRAME_SECONDS = 0.1; // stops a jump after the tab was hidden
 const $ = (id) => document.getElementById(id);
+const SLIDERS = {
+  'walk-speed': { key: 'walkSpeed', text: (n) => `${n.toFixed(1)} m/s` },
+  reaction: { key: 'reactionSpread', text: (n) => `${n + 4} s` },
+  'door-flow': { key: 'doorFlow', text: (n) => `${n.toFixed(1)}/s per meter` },
+};
 
-const sampleSchool = createSampleSchool();
-const saved = loadSchool();
-let school = saved.isSample ? sampleSchool : saved.school;
+const { project, school } = openCurrent();
 let activeSchool = school; // the school with any fire in it
 const stage = new Stage(school, (id) => toggleExit(id));
 const curve = new Curve();
+const runList = createRunList(school);
 
 let closedExits = new Set();
 let simulation;
 let playing = false;
 let changedMidRun = false;
 let usedPlan = false;
-let results = [];
 let lastRunFinished = false;
 let leftoverSeconds = 0;
 let lastFrame = performance.now();
 
+const assumptions = () => Object.fromEntries(
+  Object.entries(SLIDERS).map(([id, { key }]) => [key, Number($(id).value)]));
+const isUsual = () => Object.entries(assumptions()).every(([key, value]) => value === USUAL_ASSUMPTIONS[key]);
 const runInProgress = () => simulation.seconds > 0 && !simulation.done;
 const getSetup = () => ({
   closedExits: [...closedExits],
   wheelchairCount: Number($('wheelchairs').value),
+  assumptions: assumptions(),
 });
 const planPanel = new PlanPanel(school, {
   getSetup,
   onPlanChange: resetRun,
   onPlanFound: (plan) => {
-    if (closedExits.size === 0 && activeSchool === school) savePlan(plan); // for the posters
-    if (!runInProgress()) resetRun(); // don't interrupt a run
+    // Posters and worksheets use the plan for an ordinary day.
+    if (closedExits.size === 0 && activeSchool === school && isUsual()) projects.update(project.id, { plan });
+    if (!runInProgress()) resetRun(); // don't interrupt a drill
   },
 });
 let planSetup = '';
@@ -50,11 +59,7 @@ function resetRun() {
     planSetup = setup;
   }
   usedPlan = planPanel.usingPlan;
-  simulation = new Simulation({
-    school: activeSchool,
-    ...getSetup(),
-    plan: planPanel.activePlan,
-  });
+  simulation = new Simulation({ school: activeSchool, ...getSetup(), plan: planPanel.activePlan });
   playing = false;
   changedMidRun = false;
   leftoverSeconds = 0;
@@ -66,6 +71,7 @@ function resetRun() {
 }
 
 function toggleExit(id) {
+  playSound(TAP);
   closedExits = new Set(closedExits.has(id)
     ? [...closedExits].filter((other) => other !== id)
     : [...closedExits, id]);
@@ -82,6 +88,7 @@ function toggleExit(id) {
 }
 
 function togglePlay() {
+  stage.skipAssembly();
   if (simulation.done) resetRun();
   playing = !simulation.done && !playing;
   updateReadout();
@@ -90,15 +97,15 @@ function togglePlay() {
 function finishRun() {
   playing = false;
   lastRunFinished = true;
-  const blocked = school.exits.filter((e) => closedExits.has(e.id)).map((e) => e.name);
-  results = [{
+  playSound(DONE);
+  const closed = school.exits.filter((e) => closedExits.has(e.id)).map((e) => e.name);
+  runList.add({
     ...simulation.result(),
     usedPlan,
-    title: (blocked.length ? `${blocked.join(' + ')} blocked` : 'all exits open')
-      + ($('fire').value ? `, fire in ${$('fire').value}` : ''),
     changedMidRun,
-  }, ...results];
-  showResults();
+    title: (closed.length ? `${closed.join(' + ')} closed` : 'all exits open')
+      + ($('fire').value ? `, fire in ${$('fire').value}` : '') + (isUsual() ? '' : ', changed assumptions'),
+  });
 }
 
 function updateReadout() {
@@ -110,59 +117,57 @@ function updateReadout() {
   $('stranded-box').hidden = stranded === 0;
   $('play').classList.toggle('running', playing);
   $('play').textContent = playing ? 'Pause'
-    : simulation.done ? 'Run again'
-    : simulation.seconds > 0 ? 'Resume' : 'Sound the alarm';
+    : simulation.done ? 'Run it again'
+    : simulation.seconds > 0 ? 'Resume' : 'Start the drill';
 }
 
 function showExits() {
   school.exits.forEach((exit) => {
-    const blocked = closedExits.has(exit.id);
+    const closed = closedExits.has(exit.id);
     const button = $(`exit-${exit.id}`);
-    button.setAttribute('aria-pressed', String(blocked));
-    button.querySelector('use').setAttribute('href', blocked ? '#cross' : '#runner');
-    button.querySelector('small').textContent = blocked ? 'Blocked'
-      : exit.stepFree ? 'Step-free' : 'Has steps';
+    button.setAttribute('aria-pressed', String(closed));
+    button.querySelector('use').setAttribute('href', closed ? '#cross' : '#runner');
+    button.querySelector('small').textContent = closed ? 'Closed' : exit.stepFree ? 'Step-free' : 'Has steps';
   });
 }
 
 function createExitButtons() {
   $('exits').replaceChildren(...school.exits.map((exit) => {
-    const button = document.createElement('button');
+    const button = element('button', '', 'exit');
     button.type = 'button';
     button.id = `exit-${exit.id}`;
-    button.className = 'exit';
-    const name = document.createElement('span');
-    name.textContent = exit.name;
-    name.append(document.createElement('small'));
-    button.append(symbol('runner'), name, document.createElement('i'));
+    const name = element('span', exit.name);
+    name.append(element('small'));
+    button.append(symbol('runner'), name, element('i'));
     button.addEventListener('click', () => toggleExit(exit.id));
     return button;
   }));
 }
 
-function showResults() {
-  $('results-box').hidden = results.length === 0;
-  $('results').replaceChildren(...results.map((run, i) => {
-    const item = document.createElement('li');
-    const time = document.createElement('strong');
-    time.textContent = run.safe > 0 ? formatTime(run.seconds) : 'Nobody out';
-    time.className = run.safe > 0 ? '' : 'nobody';
-    item.append(time, element('span', (run.usedPlan ? 'ClearPath plan, ' : 'Nearest exit, ')
-      + run.title + (run.changedMidRun ? ' (changed mid-run)' : ''), 'title'));
+// Pick someone far from an exit, so there is a walk to see.
+function startWalk(seated = false) {
+  if (simulation.done) resetRun();
+  const inside = simulation.students.filter((s) => s.status === 'inside' && (!seated || s.wheelchair));
+  if (inside.length === 0) return;
+  const student = inside.reduce((far, s) => (s.route[s.cell] > far.route[far.cell] ? s : far));
+  stage.skipAssembly();
+  stage.walkWith(student);
+  $('walk-note').textContent = `You’re leaving ${student.room} with ${student.wheelchair ? 'a wheelchair user' : 'a student'}.`;
+  playing = true;
+  updateReadout();
+}
 
-    const previous = results[i + 1];
-    const change = previous ? Math.round(run.seconds) - Math.round(previous.seconds) : 0;
-    if (change !== 0 && run.safe > 0 && previous.safe > 0) {
-      item.append(element('span', `${Math.abs(change)}s ${change > 0 ? 'slower' : 'faster'} than the run before`,
-        change > 0 ? 'slower' : 'faster'));
-    }
-    if (run.jam.personSeconds > 0) {
-      item.append(element('span', `Worst jam: ${placeName(school, run.jam.x, run.jam.y)}`));
-    }
-    if (run.stranded > 0) item.append(element('span', `${run.stranded} students had no way out`, 'left-behind'));
-    if (run.timedOut) item.append(element('span', 'Stopped after 20 minutes with students still inside', 'left-behind'));
-    return item;
-  }));
+function showWalking() {
+  const { walking } = stage;
+  $('walk').setAttribute('aria-pressed', String(walking));
+  $('walk').textContent = walking ? 'Stop walking' : 'Walk with a student';
+  $('walk-note').hidden = !walking;
+}
+
+function showSliders() {
+  Object.entries(SLIDERS).forEach(([id, { text }]) => { $(`${id}-value`).textContent = text(Number($(id).value)); });
+  $('wheelchairs-value').textContent = $('wheelchairs').value;
+  $('usual').hidden = isUsual();
 }
 
 function frame(now) {
@@ -170,7 +175,8 @@ function frame(now) {
   lastFrame = now;
   let simulated = 0;
   if (playing) {
-    simulated = elapsed * Number(document.querySelector('input[name="speed"]:checked').value);
+    const speed = stage.walking ? 1 : Number(document.querySelector('input[name="speed"]:checked').value);
+    simulated = elapsed * speed;
     leftoverSeconds += simulated;
     while (leftoverSeconds >= TICK_SECONDS && !simulation.done) {
       simulation.step();
@@ -181,72 +187,55 @@ function frame(now) {
     updateReadout();
   }
   stage.draw(simulation, closedExits, simulated, now);
+  $('skip-build').hidden = !stage.assembling;
+  if (stage.walking !== ($('walk').getAttribute('aria-pressed') === 'true')) showWalking();
   requestAnimationFrame(frame);
 }
 
-$('play').addEventListener('click', togglePlay);
-$('reset').addEventListener('click', resetRun);
-$('wheelchairs').addEventListener('input', () => {
-  $('wheelchairs-value').textContent = $('wheelchairs').value;
-  resetRun();
-});
-$('fire').addEventListener('change', () => {
-  const { school: burning, cells } = addFire(school, $('fire').value);
-  activeSchool = burning;
-  stage.setFire(cells);
-  planPanel.setSchool(activeSchool);
-  resetRun();
-});
-window.addEventListener('resize', () => stage.resize());
-
-function openSchool(newSchool) {
-  school = newSchool;
-  activeSchool = newSchool;
-  closedExits = new Set();
-  results = [];
-  lastRunFinished = false;
-  curve.clearAll();
-  stage.setSchool(school);
-  $('fire').replaceChildren(new Option('No fire', ''), ...school.hallways.map((h) => new Option(h.name)));
-  planPanel.setSchool(school);
-  const students = school.rooms.reduce((sum, room) => sum + room.students, 0);
-  $('tagline').textContent = `${school === sampleSchool ? 'Sample school' : 'Your school'}, ${students} students`;
-  $('back-to-sample').hidden = school === sampleSchool;
-  createExitButtons();
-  resetRun();
-  showExits();
-  showResults();
+function listen() {
+  $('play').addEventListener('click', togglePlay);
+  $('reset').addEventListener('click', resetRun);
+  ['wheelchairs', ...Object.keys(SLIDERS)].forEach((id) => $(id).addEventListener('input', () => {
+    showSliders();
+    resetRun();
+  }));
+  $('usual').addEventListener('click', () => {
+    Object.entries(SLIDERS).forEach(([id, { key }]) => { $(id).value = USUAL_ASSUMPTIONS[key]; });
+    showSliders();
+    resetRun();
+  });
+  $('fire').addEventListener('change', () => {
+    const { school: burning, cells } = addFire(school, $('fire').value);
+    activeSchool = burning;
+    stage.setFire(cells);
+    planPanel.setSchool(activeSchool);
+    resetRun();
+  });
+  $('view-switch').addEventListener('change', (e) => stage.show(e.target.value));
+  $('walk').addEventListener('click', () => (stage.walking ? stage.stopWalking() : startWalk()));
+  $('names').addEventListener('click', () => {
+    const shown = $('names').getAttribute('aria-pressed') !== 'true';
+    $('names').setAttribute('aria-pressed', String(shown));
+    stage.setNames(shown);
+  });
+  $('zoom-in').addEventListener('click', () => stage.zoom(1));
+  $('zoom-out').addEventListener('click', () => stage.zoom(-1));
+  $('face-forward').addEventListener('click', () => stage.faceForward());
+  $('skip-build').addEventListener('click', () => stage.skipAssembly());
+  window.addEventListener('resize', () => stage.resize());
 }
 
-function showEditor(open) {
-  playing = false;
-  $('editor').hidden = !open;
-  $('simulator').hidden = open;
-  $('open-editor').textContent = open ? 'Back to the simulation'
-    : school === sampleSchool || !editorPanel.hasPicture ? 'Use your own floor plan' : 'Edit the map';
-  if (open) {
-    editorPanel.editor.render();
-  } else {
-    stage.resize();
-    updateReadout();
-  }
-}
-
-const editorPanel = new EditorPanel({
-  onRun: (newSchool, blueprint) => {
-    saveSchool(blueprint);
-    openSchool(newSchool);
-    showEditor(false);
-    window.scrollTo(0, 0);
-  },
-});
-$('open-editor').addEventListener('click', () => showEditor($('editor').hidden));
-$('back-to-sample').addEventListener('click', () => {
-  forgetSchool();
-  openSchool(sampleSchool);
-  showEditor(false);
-});
-
-openSchool(school);
-if (location.hash === '#floor-plan') showEditor(true);
+const students = school.rooms.reduce((sum, room) => sum + room.students, 0);
+$('model-name').textContent = project.name;
+$('model-facts').textContent = `${students} students, ${school.rooms.length} rooms, ${school.exits.length} ${school.exits.length === 1 ? 'exit' : 'exits'}. Made up for practice.`;
+$('fire').append(new Option('No fire', ''), ...school.hallways.map((h) => new Option(h.name)));
+document.querySelector('.view-tools').hidden = !stage.solid;
+createExitButtons();
+showSliders();
+resetRun();
+showExits();
+listen();
+const address = new URLSearchParams(location.search);
+if (address.has('build')) stage.assemble();
+if (stage.solid && address.get('walk') === 'seated') startWalk(true);
 requestAnimationFrame(frame);
