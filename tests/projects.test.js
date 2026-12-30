@@ -1,0 +1,102 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { buildSchool } from '../src/blueprint.js';
+import { findFacade, findFurniture, findWalls } from '../src/model3d.js';
+import { Projects, planOf, schoolOf } from '../src/projects.js';
+import { createSampleSchool } from '../src/school.js';
+import { Simulation } from '../src/simulation.js';
+import { TEMPLATES } from '../src/templates.js';
+
+function fakeStorage(start = {}) {
+  const data = new Map(Object.entries(start));
+  return {
+    getItem: (key) => data.get(key) ?? null,
+    setItem: (key, value) => data.set(key, value),
+    removeItem: (key) => data.delete(key),
+  };
+}
+const setUp = (start) => {
+  let time = 1000;
+  return new Projects(fakeStorage(start), () => (time += 1));
+};
+
+test('every template builds without problems, and everyone gets out', () => {
+  for (const template of TEMPLATES) {
+    const { school, problems } = buildSchool(template.create().blueprint);
+    assert.deepEqual(problems, [], template.id);
+    const result = new Simulation({ school, wheelchairCount: 4 }).runToEnd().result();
+    assert.equal(result.stranded, 0, template.id);
+    assert.equal(result.timedOut, false, template.id);
+  }
+});
+
+test('the editable school evacuates exactly like the original one', () => {
+  const { school } = buildSchool(TEMPLATES[0].create().blueprint);
+  const seconds = (s) => new Simulation({ school: s, wheelchairCount: 4 }).runToEnd().result().seconds;
+  assert.equal(seconds(school), seconds(createSampleSchool()));
+});
+
+test('a new visitor starts with the sample school', () => {
+  const projects = setUp();
+  assert.equal(projects.current.template, 'school');
+  assert.equal(projects.all.length, 1);
+});
+
+test('projects can be created, renamed, duplicated and deleted', () => {
+  const projects = setUp();
+  const first = projects.openTemplate('learning-center');
+  projects.rename(first.id, '  Practice hall ');
+  const copy = projects.duplicate(first.id);
+  assert.equal(copy.name, 'Practice hall copy');
+  assert.equal(projects.current.id, copy.id);
+  projects.remove(copy.id);
+  assert.equal(projects.current.id, first.id);
+  assert.equal(projects.get(copy.id), null);
+});
+
+test('opening a template twice reuses the same project', () => {
+  const projects = setUp();
+  assert.equal(projects.openTemplate('school').id, projects.openTemplate('school').id);
+});
+
+test('changing the map clears the old plan', () => {
+  const projects = setUp();
+  const project = projects.openTemplate('learning-center');
+  const school = schoolOf(project);
+  const plan = Object.fromEntries(school.rooms.map((room) => [room.name, school.exits[0].id]));
+  projects.update(project.id, { plan });
+  assert.deepEqual(planOf(projects.get(project.id), school), plan);
+  projects.saveMap(project.id, project.blueprint);
+  assert.equal(planOf(projects.get(project.id), school), null);
+});
+
+test('damaged saved data is ignored', () => {
+  assert.equal(setUp({ 'clearpath-projects': '{oops' }).all.length, 0);
+  assert.equal(setUp({ 'clearpath-projects': '{"projects":[{"id":"x"},null]}' }).all.length, 0);
+});
+
+test('a full browser storage reports failure instead of crashing', () => {
+  const storage = { ...fakeStorage(), setItem: () => { throw new Error('full'); } };
+  const projects = new Projects(storage);
+  projects.create({ name: 'A', ...TEMPLATES[1].create() });
+  assert.equal(projects.saved, false);
+});
+
+test('only the newest reports are kept', () => {
+  const projects = setUp();
+  const { id } = projects.openTemplate('school');
+  for (let i = 0; i < 20; i++) projects.addReport(id, { number: i });
+  assert.equal(projects.get(id).reports.length, 12);
+  assert.equal(projects.get(id).reports[0].number, 19);
+});
+
+test('the 3D model has walls, an outside facade, and furniture that stays inside rooms', () => {
+  const school = createSampleSchool();
+  assert.ok(findWalls(school).length > 20);
+  const { strips } = findFacade(school);
+  assert.ok(strips.some((s) => s.dy === -1) && strips.some((s) => s.dx === 1));
+  for (const table of findFurniture(school)) {
+    assert.ok(school.rooms.some((r) => table.x >= r.x && table.y >= r.y
+      && table.x + table.w <= r.x + r.w && table.y + table.h <= r.y + r.h));
+  }
+});
