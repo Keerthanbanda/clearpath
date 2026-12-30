@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Drill lab | ClearPath</title>
+  <meta name="description" content="Predict what a crowd will do, run the drill, and see if you were right.">
+  <meta name="theme-color" content="#103d2e">
+  <link rel="icon" href="samples/icon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700;800;900&family=Overpass+Mono:wght@500;600&display=swap">
+  <link rel="stylesheet" href="site.css">
+  <link rel="stylesheet" href="learn.css">
+  <script src="src/shell.js"></script>
+</head>
+<body>
+  <site-header page="learn" tab="lessons"></site-header>
+
+  <main id="content" class="lab">
+    <nav class="lesson-list" aria-label="Lessons"><h1>Drill lab</h1><p>Predict what the crowd will do. Then find out.</p><ol id="lessons"></ol></nav>
+    <div class="lesson">
+      <section class="lesson-ask">
+        <h2 id="lesson-title"></h2>
+        <p id="lesson-idea" class="lead"></p>
+        <p id="lesson-question" class="question"></p>
+        <fieldset id="choices" class="choices" aria-labelledby="lesson-question"></fieldset>
+        <button id="run" class="button go" type="button" disabled><span>Run both drills</span><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+        <button id="finish" type="button" hidden>Skip to the end</button>
+        <p id="lesson-status" role="alert" class="left-behind"></p>
+      </section>
+      <div id="duel" class="duel"></div>
+      <section id="results" class="lesson-results" hidden>
+        <h2 id="verdict" role="status"></h2>
+        <div id="result-names" class="result-names"></div>
+        <p id="result-what" class="hint"></p>
+        <div id="chart"></div>
+        <div class="split"><div><h3>Why it happens</h3><p id="why"></p></div><div><h3>Talk about it</h3><p id="talk"></p></div></div>
+        <div class="actions"><a id="next" class="button go" href="#doors"><span></span><svg aria-hidden="true"><use href="#arrow"/></svg></a><button id="again" class="button" type="button"><span>Try this one again</span></button></div>
+        <p class="hint">This is a simplified model of made-up buildings. It shows patterns, not what would happen in a real emergency.</p>
+      </section>
+    </div>
+  </main>
+
+  <site-footer></site-footer>
+  <script type="module" src="src/motion.js"></script>
+  <script type="module" src="src/learn-page.js"></script>
+</body>
+</html>

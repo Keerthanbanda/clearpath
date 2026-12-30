@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Accessibility | ClearPath</title>
+  <meta name="description" content="See how much farther people walk when an exit has steps.">
+  <meta name="theme-color" content="#103d2e">
+  <link rel="icon" href="samples/icon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700;800;900&family=Overpass+Mono:wght@500;600&display=swap">
+  <link rel="stylesheet" href="site.css">
+  <link rel="stylesheet" href="learn.css">
+  <script src="src/shell.js"></script>
+</head>
+<body>
+  <site-header page="learn" tab="access"></site-header>
+
+  <main id="content" class="wrap">
+    <div class="page-top with-picker"><div><h1>An exit with steps isn’t everyone’s exit</h1><p class="lead">Choose which exits are step-free and watch the walks change.</p></div><label class="field">Building <select id="model"></select></label></div>
+    <div class="access">
+      <section class="access-side">
+        <fieldset><legend>Step-free exits</legend><div id="step-free"></div></fieldset>
+        <p class="access-number"><b id="longer"></b> <span id="longer-text"></span></p>
+        <p id="farthest" role="status"></p>
+        <a class="button go" href="simulator.html?walk=seated"><span>See it from a wheelchair</span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
+      </section>
+      <div class="access-map"><div class="lane-map"><canvas id="access-map" role="img" aria-label="Plan of the building"></canvas></div><p id="route-note" class="hint"></p></div>
+    </div>
+    <section class="access-bars"><h2>The walk from every room</h2><div id="bars"></div></section>
+    <section class="access-notes split">
+      <div><h2>What this leaves out</h2><p>Real access is more than steps. Heavy doors, narrow gaps, noise, low light and missing visual alarms matter too, and this model doesn’t include them.</p></div>
+      <div><h2>Ask the people it affects</h2><p>Someone who uses a wheelchair, or can’t hear an alarm, knows things a simulation can’t. A good plan is made with them.</p></div>
+    </section>
+  </main>
+
+  <site-footer></site-footer>
+  <script type="module" src="src/motion.js"></script>
+  <script type="module" src="src/access-page.js"></script>
+</body>
+</html>

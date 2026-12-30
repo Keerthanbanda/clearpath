@@ -1,0 +1,95 @@
+/* Drill lab, comparison and accessibility pages */
+.left-behind { color: var(--red); font-weight: 600; }
+.split { display: grid; grid-template-columns: 1fr 1fr; gap: 28px clamp(32px, 5vw, 80px); }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+.duel { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.lane { background: #fff; border-top: 6px solid var(--green); }
+.lane + .lane { border-color: var(--blue); }
+.lane figcaption { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 0 16px; padding: 14px 18px 0; font-weight: 800; }
+.lane b { grid-row: span 2; font-size: 44px; font-weight: 900; line-height: 1; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+.lane small { font-size: 15px; font-weight: 400; color: var(--muted); font-variant-numeric: tabular-nums; }
+.lane.finished b { color: var(--green); }
+.lane + .lane.finished b { color: var(--blue); }
+.lane-map { display: grid; place-items: center; height: clamp(230px, 27vw, 430px); padding: 4px 14px 14px; }
+fieldset legend { padding: 0; font-weight: 800; }
+
+.lab { display: grid; grid-template-columns: minmax(250px, 330px) minmax(0, 1fr); }
+.lesson-list { padding: 44px 0 44px var(--gutter); border-right: 1px solid var(--line); background: #fff; }
+.lesson-list h1 { font-size: 46px; }
+.lesson-list > p { margin: 12px 24px 26px 0; color: var(--muted); }
+.lesson-list a { display: grid; grid-template-columns: 34px 1fr auto; align-items: baseline; padding: 15px 20px 11px 0; border-top: 1px solid var(--line); color: inherit; text-decoration: none; font-size: 18px; font-weight: 700; transition: padding .3s var(--out); }
+.lesson-list b { color: var(--green); font-weight: 900; }
+.lesson-list small { font: 600 13px var(--mono); color: var(--green); }
+.lesson-list a:hover { padding-left: 8px; }
+.lesson-list a[aria-current] { padding-left: 16px; background: var(--forest); color: #fff; }
+.lesson-list a[aria-current] :is(b, small) { color: var(--mint); }
+.lesson { padding: 44px var(--gutter) 72px clamp(24px, 4vw, 68px); min-height: 82vh; }
+.lesson-ask h2, .lesson-results > h2, .comparison > h2 { font-size: clamp(40px, 5vw, 78px); line-height: .96; letter-spacing: -.045em; }
+.question { max-width: 27em; margin: 26px 0 16px; font-size: clamp(20px, 1.7vw, 26px); font-weight: 800; line-height: 1.25; text-wrap: balance; }
+.choices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 18px; }
+.choices label { position: relative; cursor: pointer; }
+.choices input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
+.choices span { display: grid; align-items: center; height: 100%; min-height: 74px; padding: 14px 18px 10px; border: 2px solid var(--ink); border-radius: 5px; background: #fff; font-size: 18px; font-weight: 700; line-height: 1.2; transition: background .2s, color .2s; }
+.choices label:hover span { background: var(--hall); }
+.choices input:checked + span { background: var(--forest); border-color: var(--forest); color: #fff; }
+.choices input:focus-visible + span { outline: 3px solid var(--blue); outline-offset: 3px; }
+.choices .right span { background: var(--green) !important; border-color: var(--green); color: #fff; }
+.choices .wrong span { background: #fff !important; border-style: dashed; color: var(--muted) !important; }
+#run:disabled { pointer-events: none; }
+.lesson .duel { margin-top: 34px; }
+.lesson-results { padding-top: 52px; }
+.result-names { display: flex; flex-wrap: wrap; gap: 12px 56px; margin: 22px 0 6px; }
+.result b { display: block; font-size: clamp(58px, 7vw, 108px); font-weight: 900; line-height: .95; letter-spacing: -.05em; font-variant-numeric: tabular-nums; color: var(--green); }
+.result-1 b { color: var(--blue); }
+.result span { font-weight: 700; }
+#chart { margin-top: 28px; }
+.lesson-results .split { margin-top: 38px; font-size: 19px; }
+.lesson-results h3 { margin-bottom: 6px; font-size: 22px; font-weight: 900; letter-spacing: -.02em; }
+.lesson-results .hint { margin-top: 18px; }
+
+.with-picker { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 24px 48px; align-items: end; }
+.with-picker .field { margin: 0; }
+.sides { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.sides section { padding: 22px 24px 20px; border-top: 6px solid var(--green); background: #fff; }
+.sides .side-b { border-color: var(--blue); }
+.sides h2 { margin-bottom: 14px; font-size: 32px; }
+.sides fieldset { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); margin-bottom: 12px; }
+.sides legend { grid-column: 1 / -1; }
+.run-row { display: flex; align-items: center; gap: 20px; margin: 24px 0; font-weight: 600; }
+.comparison { padding: 56px 0 0; }
+.comparison table { width: 100%; align-self: end; border-collapse: collapse; text-align: left; font-variant-numeric: tabular-nums; }
+.comparison :is(th, td) { padding: 13px 16px 9px 0; border-top: 1px solid var(--line); }
+.comparison thead th { border: 0; font-size: 15px; color: var(--muted); }
+.comparison td { font-size: 23px; font-weight: 900; }
+main.wrap { padding-bottom: clamp(56px, 7vw, 110px); }
+
+.access { display: grid; grid-template-columns: 380px minmax(0, 1fr); background: #fff; }
+.access-side { display: flex; flex-direction: column; padding: 30px; border-right: 1px solid var(--line); }
+.access-number { margin: 24px 0 10px; font-size: 19px; line-height: 1.35; }
+.access-number b { display: block; font-size: 128px; font-weight: 900; line-height: .86; letter-spacing: -.06em; color: var(--blue); font-variant-numeric: tabular-nums; }
+.access-side .button { margin-top: auto; }
+.access-side > p:not(.access-number) { padding-bottom: 24px; }
+.access-map { padding: 20px 20px 16px; }
+.access-map .lane-map { height: clamp(280px, 42vw, 600px); }
+.access-bars, .access-notes { padding-top: 60px; }
+:is(.access-bars, .access-notes) h2 { margin-bottom: 16px; font-size: clamp(28px, 2.8vw, 42px); letter-spacing: -.03em; }
+.access-bars .walk-bars { columns: 2; column-gap: clamp(32px, 5vw, 80px); }
+.access-bars li { break-inside: avoid; }
+.access-bars .walk-row { grid-template-columns: 130px minmax(0, 1fr); }
+.access-bars .walk-row[aria-pressed=true] { background: var(--hall); }
+.access-notes p { font-size: 18px; }
+
+@media (max-width: 860px) {
+  .split, .lab, .duel, .choices, .sides, .with-picker, .access { grid-template-columns: minmax(0, 1fr); }
+  .lesson-list { padding: 26px var(--gutter) 18px; border: 0; border-bottom: 1px solid var(--line); }
+  .lesson-list h1 { font-size: 40px; }
+  .lesson-list > p { margin-bottom: 16px; }
+  .lesson-list a { padding-block: 11px 8px; }
+  .lesson { padding: 32px var(--gutter) 52px; }
+  .choices span { min-height: 54px; }
+  .lane-map { height: 58vw; }
+  .access-side { border: 0; border-bottom: 1px solid var(--line); padding: 22px; }
+  .access-side .button { margin-top: 4px; }
+  .access-map { padding: 14px 6px; }
+  .access-bars .walk-bars { columns: 1; }
+}
