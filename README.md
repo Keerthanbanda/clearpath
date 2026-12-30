@@ -13,10 +13,13 @@ Built for Cosmo Hacks 2026 (theme: Tech for Student & Community Life).
 2. **Review** what ClearPath found in the drawing, and fix it in the studio
 3. **Explore** the building in 3D, as a flat plan, or by walking through it
 4. **Run the drill** with every student in the building. Close exits or block a hallway while they move
-5. **Learn** in the drill lab: make a prediction, then let the simulation check it
-6. **Compare** two setups with the same crowd
+5. **Learn** in the Knowledge Academy: make a prediction, then let the simulation check it
+6. **Compare** two setups side by side in TwinView, with one timeline and one camera
 7. **Look at accessibility**: how much farther is the walk to an exit without steps?
-8. **Report** what the building's design does, and print a worksheet or practice posters
+8. **Report** what the building's design does, save the numbers, and print a worksheet, a class guide or practice posters
+9. **Look around** any building in the Model Explorer in six styles: studio, blueprint, clay, transparent, exploded and top-down
+
+Press ⌘K or Ctrl K anywhere to search. The Settings page controls motion, text size, contrast and 3D quality.
 
 Models and reports are saved in your browser. There are no accounts and nothing is uploaded.
 
@@ -91,9 +94,13 @@ normally 5), `CLEARPATH_MODEL` (normally `claude-sonnet-5-6`) and `PORT`.
 - `src/blueprint.js` cleans up that list, lines up the walls, turns it into the grid, and
   reports problems such as a room with no way out.
 - `src/studio-page.js`, `src/editor.js` and `src/item-form.js` are the studio, where you review and fix a map.
-- `src/curve.js` draws the chart of people safe over time.
+- `src/curve.js` and `src/line-chart.js` draw the charts of people getting out over time.
 - `src/renderer.js` draws the flat map. `src/renderer3d.js`, `src/model3d.js` and `src/shaders.js`
   draw the 3D one in WebGL2, with shadows and no 3D library. `src/stage.js` connects them to the mouse.
+- `src/recording.js` can jump to any moment of a drill. It runs the drill again from the start, which
+  takes a few hundredths of a second and always gives the same result. `src/playback.js` is the timeline.
+- `src/twin-view.js` runs two recordings with one clock and one camera.
+- `src/view-styles.js` describes the six viewing styles.
 - `src/main.js` and `src/plan-panel.js` run the simulator's controls.
 - `src/fire.js` turns burning cells into walls before a run.
 - `src/exit-test.js` closes each exit for the report, inside `src/report-worker.js`.
@@ -103,7 +110,11 @@ normally 5), `CLEARPATH_MODEL` (normally `claude-sonnet-5-6`) and `PORT`.
 - `src/walks.js` measures the walks for the accessibility page, and `src/worksheet.js` writes the worksheet.
 - `src/directions.js` works out what each poster says.
 - `src/projects.js` and `src/store.js` keep your models and reports in your own browser.
-- `src/motion.js` has the motion every page shares. It respects reduced motion, and the footer can turn it off.
+- `tools/pavilion/` sculpts the pavilion on the home page and works out its light ahead of time. It's decoration,
+  not a simulation. `src/pavilion-view.js` and `src/pavilion-stage.js` draw it.
+- `src/fx.js` is the motion engine: one loop and one kind of spring for every effect. The `src/fx-*.js` files are
+  the effects: glass cursor, magnetic buttons, pictures that break into pieces and heal, tilting, water and moving type.
+  `src/motion-setting.js` decides what may move. Reduced motion always wins.
 
 ## Limits
 

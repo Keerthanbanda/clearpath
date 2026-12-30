@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Help Center | ClearPath</title>
+  <meta name="description" content="Answers, shortcuts and fixes for ClearPath.">
+  <meta name="theme-color" content="#122f21">
+  <link rel="icon" href="samples/icon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Figtree:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="site.css">
+  <link rel="stylesheet" href="motion.css">
+  <link rel="stylesheet" href="pages.css">
+  <script src="src/shell.js"></script>
+</head>
+<body>
+  <site-header page="help"></site-header>
+  <main id="content" class="wrap help">
+    <div class="page-top"><h1 data-words>What do you need?</h1>
+      <label class="help-search"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><input type="search" id="search" placeholder="Search the answers" aria-label="Search the answers"></label><p id="found" role="status" class="hint"></p></div>
+    <section data-topic><h2>Getting started</h2><div>
+      <details id="first"><summary>Where do I begin?</summary><div><p>Open a sample building in the <a href="simulator.html?template=school&amp;build">simulator</a> and press Start the drill. Then close an exit and watch what changes.</p></div></details>
+      <details id="own"><summary>How do I make my own building?</summary><div><p>Go to <a href="studio.html?new">Blueprint Studio</a>. Add a picture of a made-up floor plan or draw one. Fix anything it read wrong, then press Build it in 3D.</p></div></details>
+      <details id="real"><summary>Can I use my real school?</summary><div><p>Please don’t. A real layout is private, and this model isn’t safety software. Draw a made-up one with a similar shape.</p></div></details>
+      <details id="saved"><summary>Where is my work saved?</summary><div><p>In this browser, on this computer. There’s no account and nothing is uploaded. Clearing the browser’s data deletes it, and another computer won’t have it.</p></div></details>
+    </div></section>
+    <section data-topic><h2>Reading the results</h2><div>
+      <details id="trust"><summary>Can I trust the times?</summary><div><p>Use them to compare two setups, not to predict a real evacuation. Everyone in the model stays calm and starts walking within seconds. See <a href="how-it-works.html">what it assumes</a>.</p></div></details>
+      <details id="red"><summary>What do the red patches mean?</summary><div><p>People have been standing still there. It’s where a line is forming.</p></div></details>
+      <details id="gold"><summary>Who are the gold people?</summary><div><p>Wheelchair users. They only use exits without steps.</p></div></details>
+      <details id="print"><summary>How do I print or save a report?</summary><div><p>Open the <a href="report.html">Report Center</a>. “Print or save as PDF” opens your browser’s print window, and “Save the numbers” makes a spreadsheet file.</p></div></details>
+    </div></section>
+    <section data-topic><h2>Keyboard shortcuts</h2><div>
+      <details id="keys-all"><summary>Everywhere</summary><div><dl class="keys"><dt><kbd>⌘ K</kbd> or <kbd>Ctrl K</kbd></dt><dd>Search pages and commands</dd><dt><kbd>Tab</kbd></dt><dd>Move to the next control</dd><dt><kbd>Esc</kbd></dt><dd>Close a window</dd></dl></div></details>
+      <details id="keys-3d"><summary>In 3D</summary><div><dl class="keys"><dt><kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd></dt><dd>Turn the model, after you select it</dd><dt><kbd>Space</kbd></dt><dd>Start or pause a drill</dd></dl></div></details>
+      <details id="keys-studio"><summary>In Blueprint Studio</summary><div><dl class="keys"><dt><kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd></dt><dd>Move the selected part</dd><dt><kbd>Delete</kbd></dt><dd>Remove it</dd><dt><kbd>⌘ Z</kbd> or <kbd>Ctrl Z</kbd></dt><dd>Undo</dd></dl></div></details>
+    </div></section>
+    <section data-topic><h2>Fixing problems</h2><div>
+      <details id="no-3d"><summary>The 3D model doesn’t show</summary><div><p>The browser needs WebGL2. Update it, or turn on “hardware acceleration” in its settings. The drill still works as a flat plan without it.</p></div></details>
+      <details id="slow"><summary>It’s slow or my computer gets hot</summary><div><p>In <a href="settings.html">Settings</a>, set the 3D quality to Low and turn on Reduce motion.</p></div></details>
+      <details id="misread"><summary>It read my floor plan wrong</summary><div><p>Straight, dark lines on white paper work best. It can’t read curved or diagonal walls. You can always fix the map by hand.</p></div></details>
+      <details id="stuck"><summary>It says people have no way out</summary><div><p>A room has no door, or every exit they can use is closed. Wheelchair users need at least one open exit without steps.</p></div></details>
+      <details id="gone"><summary>My models are gone</summary><div><p>A private window forgets everything when it closes. If the browser’s data was cleared, they can’t be brought back.</p></div></details>
+    </div></section>
+  </main>
+
+  <site-footer></site-footer>
+  <script type="module" src="src/motion.js"></script>
+  <script type="module" src="src/help-page.js"></script>
+</body>
+</html>

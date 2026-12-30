@@ -1,6 +1,9 @@
 // The workspace: every model saved in this browser.
 import { buildSchool } from './blueprint.js';
 import { element, formatTime } from './format.js';
+import { closeDialog, openDialog } from './fx-dialog.js';
+import { LESSONS } from './lessons.js';
+import { finishedLessons } from './progress.js';
 import { projects } from './store.js';
 import { TEMPLATES } from './templates.js';
 import { pictureOf } from './thumbnail.js';
@@ -36,7 +39,7 @@ function ask({ title, text = '', value, ok }) {
   $('dialog-input').value = value ?? '';
   $('dialog-ok').textContent = ok;
   dialog.returnValue = 'cancel';
-  dialog.showModal();
+  openDialog(dialog, document.activeElement);
   if (value !== undefined) $('dialog-input').select();
   return new Promise((resolve) => {
     dialog.addEventListener('close', () =>
@@ -47,7 +50,7 @@ function ask({ title, text = '', value, ok }) {
 $('dialog-input').addEventListener('keydown', (e) => {
   if (e.key !== 'Enter') return;
   e.preventDefault();
-  $('dialog').close('ok');
+  closeDialog($('dialog'), 'ok');
 });
 
 function go(id, page) {
@@ -112,7 +115,7 @@ function showTemplates() {
 function showReports(all) {
   const reports = all.flatMap((project) => project.reports.map((report) => ({ ...report, project })))
     .sort((a, b) => b.createdAt - a.createdAt).slice(0, MOST_REPORTS);
-  $('reports-section').hidden = reports.length === 0;
+  $('no-reports').hidden = reports.length > 0;
   $('recent-reports').replaceChildren(...reports.map((report) => {
     const item = element('li');
     const link = element('a', report.project.name);
@@ -142,11 +145,37 @@ function showFirstVisit() {
   setTop(`simulator.html?template=${sample.id}&build`, 'Open a sample building', buildSchool(sample.create().blueprint).school, sample.name);
 }
 
+function showLessons() {
+  const finished = finishedLessons();
+  const left = LESSONS.filter(({ id }) => !finished.has(id));
+  $('lessons-done').textContent = `${LESSONS.length - left.length} of ${LESSONS.length} finished`;
+  $('lessons-bar').max = LESSONS.length;
+  $('lessons-bar').value = LESSONS.length - left.length;
+  const [next] = left.length > 0 ? left : LESSONS;
+  $('next-lesson').href = `learn.html#${next.id}`;
+  $('next-lesson').textContent = left.length > 0 ? `Next: ${next.title}` : 'Go through them again';
+}
+
+const studentsIn = ({ blueprint }) => blueprint.spaces.reduce((sum, { students = 0 }) => sum + students, 0);
+const ORDER = {
+  recent: (a, b) => b.updatedAt - a.updatedAt,
+  name: (a, b) => a.name.localeCompare(b.name),
+  people: (a, b) => studentsIn(b) - studentsIn(a),
+};
+
+function showProjects(all) {
+  const text = $('search').value.trim().toLowerCase();
+  const found = all.filter(({ name }) => name.toLowerCase().includes(text)).sort(ORDER[$('sort').value]);
+  $('find-models').hidden = all.length < 2;
+  $('none-found').hidden = found.length > 0 || all.length === 0;
+  $('projects').replaceChildren(...found.map(projectItem));
+}
+
 function show() {
   const all = projects.all;
   $('empty').hidden = all.length > 0;
   $('reset-data').hidden = all.length === 0;
-  $('projects').replaceChildren(...all.map(projectItem));
+  showProjects(all);
   document.querySelector('main').classList.toggle('first-visit', all.length === 0);
   if (all.length > 0) showResume(projects.current);
   else showFirstVisit();
@@ -158,6 +187,9 @@ $('reset-data').addEventListener('click', async () => {
   if (yes !== null) projects.reset();
   show();
 });
+$('search').addEventListener('input', () => showProjects(projects.all));
+$('sort').addEventListener('change', () => showProjects(projects.all));
 showTemplates();
+showLessons();
 show();
 import('./motion.js').then(({ watchArrivals }) => watchArrivals());

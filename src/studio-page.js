@@ -205,6 +205,11 @@ function listen() {
   $('read-plan').addEventListener('click', () => read(readPicture));
   $('read-with-claude').addEventListener('click', () => read(readWithClaude));
   $('undo').addEventListener('click', () => editor.undo());
+  window.addEventListener('keydown', (e) => {
+    if (e.key.toLowerCase() !== 'z' || !(e.metaKey || e.ctrlKey) || e.shiftKey || e.target.matches('input, select')) return;
+    e.preventDefault();
+    editor.undo();
+  });
   $('run-school').addEventListener('click', build);
   $('fade').addEventListener('input', (e) => {
     editor.pictureOpacity = Number(e.target.value);

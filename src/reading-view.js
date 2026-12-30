@@ -99,14 +99,14 @@ export class ReadingView {
       c.rect(0, 0, edge, height);
       c.clip();
       found.spaces.forEach((s) => {
-        c.fillStyle = s.kind === 'hallway' ? '#80d9ad80' : '#19734c1f';
+        c.fillStyle = s.kind === 'hallway' ? '#c3974580' : '#122f211f';
         c.fillRect(s.left, s.top, s.right - s.left, s.bottom - s.top);
       });
       c.drawImage(walls, 0, 0);
       c.restore();
       const unit = width / box.width;
-      found.doors.filter((door) => door.x < edge).forEach((door) => this.dot(c, door, DOT * unit, '#fff', '#14221b'));
-      found.exits.filter((exit) => exit.x < edge).forEach((exit) => this.dot(c, exit, DOT * 1.8 * unit, '#19734c', '#fff'));
+      found.doors.filter((door) => door.x < edge).forEach((door) => this.dot(c, door, DOT * unit, '#fff', '#192820'));
+      found.exits.filter((exit) => exit.x < edge).forEach((exit) => this.dot(c, exit, DOT * 1.8 * unit, '#1d4a34', '#fff'));
     };
     let finish;
     this.sweeping = new Promise((resolve) => { finish = resolve; });

@@ -18,7 +18,7 @@ function draw() {
   const canvas = $('distance');
   Object.assign(canvas, { width: width * PIXELS, height: height * PIXELS });
   const c = canvas.getContext('2d');
-  c.fillStyle = '#14221b';
+  c.fillStyle = '#192820';
   c.fillRect(0, 0, canvas.width, canvas.height);
   distance.forEach((cellsAway, i) => {
     if (cells[i] === WALL) return;

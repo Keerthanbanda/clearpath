@@ -5,35 +5,19 @@ import { LESSONS } from './lessons.js';
 import { lineChart } from './line-chart.js';
 import { measure } from './measure.js';
 import { countTo } from './motion.js';
+import { finishLesson, finishedLessons } from './progress.js';
 import { DONE, play as playSound } from './sound.js';
 
-const FINISHED = 'clearpath-lessons';
 const $ = (id) => document.getElementById(id);
 const duel = new Duel($('duel'), ['Before', 'After'], { onDone: showResults });
 let lesson;
 let setups;
 let choice = null;
 let results = null;
-let finished = readFinished();
-
-function readFinished() {
-  try {
-    const saved = JSON.parse(localStorage.getItem(FINISHED));
-    return new Set(Array.isArray(saved) ? saved : []);
-  } catch {
-    return new Set();
-  }
-}
-
-function markFinished() {
-  finished = new Set([...finished, lesson.id]);
-  try {
-    localStorage.setItem(FINISHED, JSON.stringify([...finished]));
-  } catch { /* storage is off, so the check marks last until the page closes */ }
-  showList();
-}
+let finished = finishedLessons();
 
 function showList() {
+  $('progress').textContent = `${LESSONS.filter(({ id }) => finished.has(id)).length} of ${LESSONS.length} done`;
   $('lessons').replaceChildren(...LESSONS.map((one, i) => {
     const item = element('li');
     const link = element('a');
@@ -114,7 +98,8 @@ function showResults() {
   const next = LESSONS[(LESSONS.indexOf(lesson) + 1) % LESSONS.length];
   $('next').href = `#${next.id}`;
   $('next').querySelector('span').textContent = `Next: ${next.title}`;
-  markFinished();
+  finished = finishLesson(lesson.id);
+  showList();
   playSound(DONE);
 }
 

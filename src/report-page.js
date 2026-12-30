@@ -1,6 +1,7 @@
 // The report center: makes a drill report for a model and keeps the old ones.
 import { lessonsFrom } from './exit-test.js';
 import { recordDrill } from './drill.js';
+import { downloadText } from './download.js';
 import { element, formatTime } from './format.js';
 import { lineChart } from './line-chart.js';
 import { countTo } from './motion.js';
@@ -64,7 +65,17 @@ function showPlan(found) {
   }));
 }
 
+// The same numbers as the table, for a spreadsheet.
+function toSpreadsheet({ open, blocked }) {
+  const quote = (text) => `"${text.replaceAll('"', '""').replace(/^[=+@-]/, "'$&")}"`;
+  const row = (name, result) => [quote(name), Math.round(result.seconds), result.stranded].join(',');
+  return ['Drill,Seconds until everyone is out,People with no way out', row('All exits open', open),
+    ...blocked.map((result) => row(`${result.exit} closed`, result))].join('\n');
+}
+
 function showReport(report) {
+  $('save').hidden = false;
+  $('save').onclick = () => downloadText('clearpath-report.csv', toSpreadsheet(report.exits));
   $('start').hidden = true;
   $('working').hidden = true;
   $('report').hidden = false;

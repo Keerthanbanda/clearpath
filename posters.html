@@ -5,12 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Practice posters | ClearPath</title>
   <meta name="description" content="Printable practice maps for each room of a made-up building.">
-  <meta name="theme-color" content="#103d2e">
+  <meta name="theme-color" content="#122f21">
   <link rel="icon" href="samples/icon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700;800;900&family=Overpass+Mono:wght@500;600&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Figtree:wght@400;500;600;700;800&display=swap">
   <link rel="stylesheet" href="site.css">
+  <link rel="stylesheet" href="motion.css">
   <link rel="stylesheet" href="pages.css">
   <script src="src/shell.js"></script>
 </head>
@@ -18,7 +19,7 @@
   <site-header page="reports" tab="posters"></site-header>
 
   <main id="content" class="wrap">
-    <div class="page-top no-print sheet-top"><div><h1>Practice posters</h1><p class="lead" id="posters-note"></p></div>
+    <div class="page-top no-print sheet-top"><div><h1 data-words>Practice posters</h1><p class="lead" id="posters-note"></p></div>
       <div class="report-tools"><label class="field">Building <select id="model"></select></label><label class="field">Room <select id="which-room"></select></label><button class="button go" id="print" type="button"><span>Print posters</span><svg aria-hidden="true"><use href="#arrow"/></svg></button></div></div>
     <div id="posters"></div>
   </main>

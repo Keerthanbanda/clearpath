@@ -7,35 +7,28 @@
 #resume-picture { display: block; }
 #resume-picture img, .project-picture img, #templates img { display: block; width: 100%; height: auto; }
 #content > section + section { padding: 44px 0 56px; border-top: 2px solid var(--ink); }
-#content h2 { font-size: clamp(28px, 2.8vw, 42px); letter-spacing: -.03em; }
+#content h2 { font-size: clamp(28px, 2.8vw, 42px); letter-spacing: -.012em; }
 .section-head { display: flex; justify-content: space-between; align-items: center; gap: 20px; }
 .project { display: grid; grid-template-columns: 210px minmax(0, 1fr) auto; gap: 8px 32px; align-items: center; padding: 18px 0; border-top: 1px solid var(--line); }
 .section-head + .empty, .section-head ~ #projects { margin-top: 24px; }
-.project-picture { padding: 0; border: 0; background: #e3ece6; min-height: 138px; overflow: hidden; }
-.project h3 { font-size: 25px; font-weight: 900; letter-spacing: -.02em; line-height: 1.1; overflow-wrap: anywhere; }
+.project-picture { padding: 0; border: 0; background: #efe3d2; min-height: 138px; overflow: hidden; }
+.project h3 { font-size: 25px; font-family: var(--serif); font-weight: 400; letter-spacing: -.012em; line-height: 1.1; overflow-wrap: anywhere; }
 .project .hint { margin-top: 6px; }
 .project-tools { display: flex; flex-wrap: wrap; gap: 6px; }
 .project-tools button { border-color: transparent; background: none; text-decoration: underline; text-underline-offset: 4px; padding-inline: 10px; }
 .project-tools button:hover { background: var(--hall); text-decoration: none; }
 .empty { padding: 56px 24px; border: 2px dashed var(--edge); text-align: center; }
-.empty h3 { font-size: 26px; font-weight: 900; }
+.empty h3 { font-size: 26px; font-family: var(--serif); font-weight: 400; }
 .empty p { margin: 8px 0 22px; }
 #templates { display: grid; grid-template-columns: 1.35fr 1fr 1fr; gap: 28px; margin-top: 26px; }
-#templates a { display: grid; align-content: end; height: 100%; padding: 0 22px 18px; background: #fff; border-bottom: 6px solid var(--green); color: inherit; text-decoration: none; }
+#templates a { display: grid; align-content: end; height: 100%; padding: 0 22px 18px; background: var(--white); border-bottom: 6px solid var(--green); color: inherit; text-decoration: none; }
 #templates img { aspect-ratio: 640 / 420; object-fit: contain; }
-#templates strong { font-size: 24px; font-weight: 900; letter-spacing: -.02em; line-height: 1.1; }
+#templates strong { font-size: 24px; font-family: var(--serif); font-weight: 400; letter-spacing: -.012em; line-height: 1.1; }
 #templates a:hover strong { color: var(--green); }
 #templates span { padding: 5px 0 12px; }
 #recent-reports { margin-top: 18px; }
 #recent-reports li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: 20px; padding: 14px 0 11px; border-top: 1px solid var(--line); }
 #recent-reports a { font-weight: 800; }
-dialog { width: min(460px, calc(100vw - 32px)); padding: 28px; border: 0; border-top: 8px solid var(--green); border-radius: 0; color: var(--ink); }
-dialog::backdrop { background: #103d2e99; }
-dialog[open] { animation: enter .3s var(--out); }
-dialog p { margin-top: 8px; }
-dialog p:empty { display: none; }
-dialog .actions { margin-top: 24px; justify-content: flex-end; }
-dialog .primary { width: auto; }
 
 @media (max-width: 860px) {
   .resume, #templates { grid-template-columns: 1fr; }
@@ -45,4 +38,23 @@ dialog .primary { width: auto; }
   .project-tools { grid-column: 1 / -1; margin-left: -10px; }
   #recent-reports li { grid-template-columns: 1fr auto; }
   #recent-reports span:nth-child(2) { grid-row: 2; }
+}
+.find-models { display: flex; gap: 10px; margin-left: auto; }
+.find-models[hidden] { display: none; }
+.find-models :is(input, select) { width: 190px; }
+.glance { display: grid; grid-template-columns: .8fr 1.5fr .7fr; gap: 36px clamp(28px, 5vw, 80px); }
+#content .glance h2 { font-size: 27px; }
+#lessons-done { margin-top: 12px; }
+.glance progress { width: 100%; height: 10px; margin: 8px 0 14px; border-radius: 5px; accent-color: var(--green); }
+#no-reports { margin-top: 12px; }
+.tool-links li { border-top: 1px solid var(--line); }
+.tool-links li:first-child { margin-top: 12px; }
+.tool-links a { display: block; padding: 9px 0; }
+.first-visit .glance { order: 2; }
+.first-visit #projects-section { display: none; }
+@media (max-width: 860px) {
+  .glance { grid-template-columns: 1fr; }
+  .section-head { flex-wrap: wrap; }
+  .find-models { width: 100%; }
+  .find-models :is(input, select) { width: 50%; }
 }
