@@ -66,6 +66,9 @@ function explain(error) {
     || error instanceof Anthropic.PermissionDeniedError) {
     return notConnected();
   }
+  if (error instanceof Anthropic.APIError && /credit balance/i.test(error.message)) {
+    return new ReadingError(503, 'The AI account is out of credits. You can still draw the map yourself.');
+  }
   if (error instanceof Anthropic.RateLimitError) {
     return new ReadingError(429, 'The AI is busy. Wait a minute and try again.');
   }

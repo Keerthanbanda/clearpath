@@ -25,7 +25,7 @@ function fakeClient(reply) {
       return new Response(JSON.stringify(status === 200 ? {
         id: 'msg_test', type: 'message', role: 'assistant', model: 'test',
         stop_reason: 'end_turn', usage: { input_tokens: 1, output_tokens: 1 }, ...message,
-      } : { type: 'error', error: { type: 'x', message: 'x' } }),
+      } : { type: 'error', error: { type: 'x', message: message.message ?? 'x' } }),
       { status, headers: { 'content-type': 'application/json' } });
     },
   });
@@ -82,6 +82,15 @@ test('says so when the AI is not connected', async () => {
     const response = await post(picture);
     assert.equal(response.status, 503);
     assert.match((await response.json()).error, /isn’t connected/);
+  });
+});
+
+test('says so when the AI account has no credits', async () => {
+  const reply = { status: 400, message: 'Your credit balance is too low to access the API.' };
+  await withApp({ client: fakeClient(reply).client }, async ({ post }) => {
+    const response = await post(picture);
+    assert.equal(response.status, 503);
+    assert.match((await response.json()).error, /out of credits/);
   });
 });
 
