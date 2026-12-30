@@ -1,14 +1,19 @@
 // The simulator page: runs drills in the current practice model.
-import { Curve } from './curve.js';
 import { addFire } from './fire.js';
 import { element, formatTime, symbol } from './format.js';
+import { listenForInspector } from './inspector.js';
+import { registerCommands } from './palette.js';
 import { PlanPanel } from './plan-panel.js';
+import { Playback } from './playback.js';
+import { Recording } from './recording.js';
 import { createRunList } from './run-list.js';
-import { Simulation, TICK_SECONDS, USUAL_ASSUMPTIONS } from './simulation.js';
+import { TICK_SECONDS, USUAL_ASSUMPTIONS } from './simulation.js';
 import { DONE, TAP, play as playSound } from './sound.js';
 import { Stage } from './stage.js';
 import { openCurrent, projects } from './store.js';
+import { fillStylePicker } from './view-styles.js';
 
+const AWAKE_MILLISECONDS = 900; // keep drawing this long after someone does something
 const MAX_FRAME_SECONDS = 0.1; // stops a jump after the tab was hidden
 const $ = (id) => document.getElementById(id);
 const SLIDERS = {
@@ -19,18 +24,21 @@ const SLIDERS = {
 
 const { project, school } = openCurrent();
 let activeSchool = school; // the school with any fire in it
-const stage = new Stage(school, (id) => toggleExit(id));
-const curve = new Curve();
+const isPhone = window.matchMedia('(max-width: 860px)').matches; // the tools cover more of the picture there
+const stage = new Stage(school, (id) => toggleExit(id), isPhone ? { frame: [-0.9, 0.6, -0.72, 0.62] } : { flatFrame: [-0.9, 0.8, -0.62, 0.62] });
+const bar = new Playback($('playback'), { lines: ['before', 'now'], onPlay: () => togglePlay(), onReplay: () => replay(), onReset: () => resetRun(), onSeek: (seconds) => seek(seconds) });
 const runList = createRunList(school);
 
 let closedExits = new Set();
-let simulation;
+let recording;
+let simulation; // the drill at the moment on screen
+let before = { points: [], people: 1 }; // the last finished drill, for the chart
+let counted = false; // whether this drill is in the list already
 let playing = false;
-let changedMidRun = false;
 let usedPlan = false;
-let lastRunFinished = false;
 let leftoverSeconds = 0;
 let lastFrame = performance.now();
+let awakeUntil = 0;
 
 const assumptions = () => Object.fromEntries(
   Object.entries(SLIDERS).map(([id, { key }]) => [key, Number($(id).value)]));
@@ -59,14 +67,39 @@ function resetRun() {
     planSetup = setup;
   }
   usedPlan = planPanel.usingPlan;
-  simulation = new Simulation({ school: activeSchool, ...getSetup(), plan: planPanel.activePlan });
+  if (counted) before = { points: recording.points, people: simulation.students.length };
+  recording = new Recording({ school: activeSchool, ...getSetup(), plan: planPanel.activePlan });
+  simulation = recording.simulation;
   playing = false;
-  changedMidRun = false;
+  counted = false;
   leftoverSeconds = 0;
   stage.reset();
   stage.setPlanChanges(usedPlan ? planPanel.changes : [], activeSchool);
-  curve.start(simulation.students.length, lastRunFinished);
-  lastRunFinished = false;
+  updateReadout();
+}
+
+// Jump to a moment. The seconds just before it are replayed, so lines show up.
+function seek(seconds) {
+  let started = false;
+  recording.seek(seconds, { watch: (moment) => {
+    if (!started) stage.skipTo(moment);
+    started = true;
+    stage.watch(moment, TICK_SECONDS);
+  } });
+  simulation = recording.simulation;
+  if (!started) stage.skipTo(simulation);
+  leftoverSeconds = 0;
+  if (simulation.done) playing = false;
+  closedExits = new Set(recording.closedExits);
+  showExits();
+  updateReadout();
+}
+
+function replay() {
+  if (simulation.done && !counted) finishRun();
+  stage.skipAssembly();
+  seek(0);
+  playing = true;
   updateReadout();
 }
 
@@ -78,9 +111,9 @@ function toggleExit(id) {
   if (!runInProgress()) {
     resetRun();
   } else {
-    changedMidRun = true;
     if (planPanel.searching) planPanel.clear(); // that search is now out of date
-    simulation.setClosedExits([...closedExits]);
+    recording.setClosedExits([...closedExits]);
+    counted = false;
     if (simulation.done) finishRun();
   }
   showExits();
@@ -89,20 +122,21 @@ function toggleExit(id) {
 
 function togglePlay() {
   stage.skipAssembly();
-  if (simulation.done) resetRun();
-  playing = !simulation.done && !playing;
+  if (simulation.done) { replay(); return; }
+  playing = !playing;
   updateReadout();
 }
 
 function finishRun() {
   playing = false;
-  lastRunFinished = true;
+  if (counted) return; // watching the same drill again isn’t a new result
+  counted = true;
   playSound(DONE);
   const closed = school.exits.filter((e) => closedExits.has(e.id)).map((e) => e.name);
   runList.add({
     ...simulation.result(),
     usedPlan,
-    changedMidRun,
+    changedMidRun: recording.changes.length > 0,
     title: (closed.length ? `${closed.join(' + ')} closed` : 'all exits open')
       + ($('fire').value ? `, fire in ${$('fire').value}` : '') + (isUsual() ? '' : ', changed assumptions'),
   });
@@ -115,10 +149,15 @@ function updateReadout() {
   $('safe').textContent = simulation.count('safe');
   $('stranded').textContent = stranded;
   $('stranded-box').hidden = stranded === 0;
-  $('play').classList.toggle('running', playing);
-  $('play').textContent = playing ? 'Pause'
-    : simulation.done ? 'Run it again'
-    : simulation.seconds > 0 ? 'Resume' : 'Start the drill';
+  showBar();
+}
+
+function showBar() {
+  bar.show({
+    seconds: simulation.seconds, length: recording.length, playing, done: simulation.done,
+    curves: [before, { points: recording.points, people: simulation.students.length }],
+    note: before.points.length ? 'Dashed: the drill before' : '',
+  });
 }
 
 function showExits() {
@@ -160,7 +199,7 @@ function startWalk(seated = false) {
 function showWalking() {
   const { walking } = stage;
   $('walk').setAttribute('aria-pressed', String(walking));
-  $('walk').textContent = walking ? 'Stop walking' : 'Walk with a student';
+  $('walk').querySelector('span').textContent = walking ? 'Stop walking' : 'Walk with a student';
   $('walk-note').hidden = !walking;
 }
 
@@ -175,26 +214,32 @@ function frame(now) {
   lastFrame = now;
   let simulated = 0;
   if (playing) {
-    const speed = stage.walking ? 1 : Number(document.querySelector('input[name="speed"]:checked').value);
+    const speed = stage.walking ? 1 : bar.speed;
     simulated = elapsed * speed;
     leftoverSeconds += simulated;
     while (leftoverSeconds >= TICK_SECONDS && !simulation.done) {
-      simulation.step();
+      recording.step();
       leftoverSeconds -= TICK_SECONDS;
     }
-    curve.add(simulation.seconds, simulation.count('safe'));
     if (simulation.done) finishRun();
     updateReadout();
   }
-  stage.draw(simulation, closedExits, simulated, now);
+  if (recording.length === null && recording.findLength() !== null) showBar();
+  // Nothing is drawn while the picture is resting.
+  if (playing || stage.moving || now < awakeUntil) stage.draw(simulation, closedExits, simulated, now);
   $('skip-build').hidden = !stage.assembling;
   if (stage.walking !== ($('walk').getAttribute('aria-pressed') === 'true')) showWalking();
   requestAnimationFrame(frame);
 }
 
+const wake = () => { awakeUntil = performance.now() + AWAKE_MILLISECONDS; };
+
+function pickStyle(style) {
+  $('styles').querySelector(`[value=${style}]`).click();
+  wake();
+}
+
 function listen() {
-  $('play').addEventListener('click', togglePlay);
-  $('reset').addEventListener('click', resetRun);
   ['wheelchairs', ...Object.keys(SLIDERS)].forEach((id) => $(id).addEventListener('input', () => {
     showSliders();
     resetRun();
@@ -211,7 +256,7 @@ function listen() {
     planPanel.setSchool(activeSchool);
     resetRun();
   });
-  $('view-switch').addEventListener('change', (e) => stage.show(e.target.value));
+  fillStylePicker($('styles'), 'view', (style) => stage.setStyle(style));
   $('walk').addEventListener('click', () => (stage.walking ? stage.stopWalking() : startWalk()));
   $('names').addEventListener('click', () => {
     const shown = $('names').getAttribute('aria-pressed') !== 'true';
@@ -222,14 +267,26 @@ function listen() {
   $('zoom-out').addEventListener('click', () => stage.zoom(-1));
   $('face-forward').addEventListener('click', () => stage.faceForward());
   $('skip-build').addEventListener('click', () => stage.skipAssembly());
-  window.addEventListener('resize', () => stage.resize());
+  $('light').addEventListener('change', () => stage.solid?.setLight($('light').value));
+  $('fullscreen').addEventListener('click', () => (document.fullscreenElement ? document.exitFullscreen() : $('stage').requestFullscreen()));
+  new ResizeObserver(() => { stage.resize(); wake(); }).observe($('map-space'));
+  ['pointermove', 'pointerdown', 'click', 'keydown', 'input', 'wheel', 'clearpath-settings'].forEach((type) => window.addEventListener(type, wake, { passive: true }));
+  listenForInspector();
+  registerCommands([
+    { name: 'Start or pause the drill', icon: 'play', words: 'run', run: togglePlay },
+    { name: 'Reset the drill', icon: 'reset', run: resetRun },
+    { name: 'Show the building in 3D', icon: 'cube', run: () => pickStyle('studio') },
+    { name: 'Show the building from above', icon: 'blueprint', words: 'flat plan top 2d', run: () => pickStyle('top') },
+    { name: 'Reset the camera', icon: 'orbit', run: () => stage.faceForward() },
+    { name: 'Make a report of this building', icon: 'report', run: () => { location.href = 'report.html'; } },
+  ]);
 }
 
 const students = school.rooms.reduce((sum, room) => sum + room.students, 0);
 $('model-name').textContent = project.name;
 $('model-facts').textContent = `${students} students, ${school.rooms.length} rooms, ${school.exits.length} ${school.exits.length === 1 ? 'exit' : 'exits'}. Made up for practice.`;
 $('fire').append(new Option('No fire', ''), ...school.hallways.map((h) => new Option(h.name)));
-document.querySelector('.view-tools').hidden = !stage.solid;
+document.querySelectorAll('.needs-3d').forEach((tool) => { tool.hidden = !stage.solid; });
 createExitButtons();
 showSliders();
 resetRun();
@@ -238,4 +295,5 @@ listen();
 const address = new URLSearchParams(location.search);
 if (address.has('build')) stage.assemble();
 if (stage.solid && address.get('walk') === 'seated') startWalk(true);
+wake();
 requestAnimationFrame(frame);

@@ -2,7 +2,7 @@
 // and the blueprint lines that come before the walls.
 import { SIGN_GREEN, SIGN_PIXELS, SIGN_RED, drawSign } from './signs.js';
 
-const INK = '#14221b';
+const INK = '#192820';
 const clamp = (value) => Math.min(Math.max(value, 0), 1);
 
 export function drawBlueprint(view) {
@@ -57,9 +57,9 @@ export function drawRoomNames(view, shown) {
     const spot = view.toScreen(room.x + room.w / 2, y, 0);
     const left = view.toScreen(room.x, y, 0);
     const right = view.toScreen(room.x + room.w, y, 0);
-    c.font = `${moved.has(room.name) ? 800 : 600} ${12.5 * ratio}px Overpass, sans-serif`;
+    c.font = `${moved.has(room.name) ? 800 : 600} ${12.5 * ratio}px Figtree, sans-serif`;
     if (c.measureText(room.name).width > Math.hypot(right.x - left.x, right.y - left.y) * 1.05) continue;
-    c.strokeStyle = '#fbfdfb';
+    c.strokeStyle = '#fff9f0';
     c.lineWidth = 4 * ratio;
     c.strokeText(room.name, spot.x, spot.y);
     c.fillStyle = moved.has(room.name) ? SIGN_GREEN : INK;
@@ -78,9 +78,9 @@ export function drawExitSigns(view, closedExits) {
     const blocked = closedExits.has(exit.id);
     drawSign(c, { ...spot, size: SIGN_PIXELS * ratio, blocked, facingLeft: spot.x < labels.width / 2 });
     if (!view.showNames) continue;
-    c.font = `800 ${13 * ratio}px Overpass, sans-serif`;
+    c.font = `800 ${13 * ratio}px Figtree, sans-serif`;
     c.fillStyle = blocked ? SIGN_RED : SIGN_GREEN;
-    c.strokeStyle = '#fbfdfb';
+    c.strokeStyle = '#fff9f0';
     c.lineWidth = 4 * ratio;
     const away = spot.y < labels.height / 2 ? -1 : 1; // keep names off the building
     const y = spot.y + away * SIGN_PIXELS * 0.8 * ratio;

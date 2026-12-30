@@ -12,12 +12,12 @@ const EYES = { walking: 3, seated: 2.4 }; // cells, so 1.5 m and 1.2 m
 const $ = (id) => document.getElementById(id);
 
 export class Stage {
-  constructor(school, onExitClick) {
+  constructor(school, onExitClick, { frame = [-0.94, 0.86, -0.76, 0.76], flatFrame = frame } = {}) {
     this.onExitClick = onExitClick;
     this.wantsFlat = false;
     this.last = null;
     try {
-      this.view = new Renderer3D($('map3d'), $('labels3d'), school);
+      this.view = new Renderer3D($('map3d'), $('labels3d'), school, { frame, flatFrame });
       this.solid = this.view;
     } catch (error) {
       // Older browsers without WebGL2 still get the flat plan.
@@ -25,7 +25,7 @@ export class Stage {
       this.view = new Renderer($('map'), school);
       this.solid = null;
     }
-    $('map-space').classList.toggle('flat-only', !this.solid);
+    $('map-space')?.classList.toggle('flat-only', !this.solid);
     if (this.solid) this.listen($('labels3d'));
     else $('map').addEventListener('click', (e) => this.click(e));
   }
@@ -50,9 +50,16 @@ export class Stage {
     });
   }
 
-  show(name) {
-    this.wantsFlat = name === 'flat';
+  setStyle(style) {
+    this.wantsFlat = style === 'top';
     this.stopWalking();
+    this.solid?.setStyle(style);
+  }
+
+  // True while the picture is still changing by itself.
+  get moving() {
+    const goal = this.wantsFlat ? 1 : 0;
+    return Boolean(this.solid) && (this.solid.moving || this.solid.flat !== goal);
   }
 
   zoom(direction) {
@@ -100,6 +107,14 @@ export class Stage {
     this.stopWalking();
     this.view.reset();
   }
+
+  // Show the crowd at another moment. `watch` then builds up the lines at doors.
+  skipTo(simulation) {
+    this.reset();
+    this.view.crowd.skipTo(simulation);
+  }
+
+  watch(simulation, seconds) { this.view.crowd.update(simulation, seconds); }
 
   resize() { this.view.resize(); }
 

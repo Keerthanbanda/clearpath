@@ -5,30 +5,47 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Compare | ClearPath</title>
   <meta name="description" content="Run the same crowd through two different setups of a practice building.">
-  <meta name="theme-color" content="#103d2e">
+  <meta name="theme-color" content="#122f21">
   <link rel="icon" href="samples/icon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700;800;900&family=Overpass+Mono:wght@500;600&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Figtree:wght@400;500;600;700;800&display=swap">
   <link rel="stylesheet" href="site.css">
+  <link rel="stylesheet" href="motion.css">
   <link rel="stylesheet" href="learn.css">
+  <link rel="stylesheet" href="twin.css">
   <script src="src/shell.js"></script>
 </head>
 <body>
-  <site-header page="learn" tab="compare"></site-header>
+  <site-header page="simulator" tab="compare"></site-header>
 
-  <main id="content" class="wrap">
-    <div class="page-top with-picker"><h1>Same crowd, two setups</h1><label class="field">Building <select id="model"></select></label></div>
-    <div id="sides" class="sides"><section id="side-a" class="side-a"><h2>Setup A</h2></section><section id="side-b" class="side-b"><h2>Setup B</h2></section></div>
-    <p class="run-row"><button id="run" class="button go" type="button"><span>Run both setups</span><svg aria-hidden="true"><use href="#arrow"/></svg></button><span id="status" role="status"></span></p>
-    <div id="duel" class="duel"></div>
-    <section id="comparison" class="comparison" hidden>
-      <h2 id="difference" role="status"></h2>
-      <div class="split">
-        <div id="chart"></div>
-        <table><thead><tr><th scope="col">Average of 5 crowds</th><th scope="col">Setup A</th><th scope="col">Setup B</th></tr></thead><tbody id="rows"></tbody></table>
+  <main id="content">
+    <section class="twin-stage grid-paper" id="twin-stage" aria-label="Both drills">
+      <div class="twin-top">
+        <h1>TwinView</h1>
+        <fieldset class="switch" id="layout"><legend class="visually-hidden">Sides to show</legend>
+          <label><input type="radio" name="layout" value="both" checked><span>Both</span></label><label><input type="radio" name="layout" value="a"><span>Only A</span></label><label><input type="radio" name="layout" value="b"><span>Only B</span></label></fieldset>
+        <fieldset class="styles" id="styles"><legend class="visually-hidden">Viewing style</legend></fieldset>
+        <div class="twin-tools" role="toolbar" aria-label="Camera">
+          <button id="zoom-out" type="button" aria-label="Zoom out"><svg class="icon" aria-hidden="true"><use href="#i-minus"/></svg></button><button id="zoom-in" type="button" aria-label="Zoom in"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></button><button id="face-forward" type="button" aria-label="Reset both cameras"><svg class="icon" aria-hidden="true"><use href="#i-reset"/></svg></button><button id="fullscreen" type="button" aria-label="Full screen"><svg class="icon" aria-hidden="true"><use href="#i-expand"/></svg></button></div>
       </div>
+      <div id="twin" class="twin"></div>
+      <div id="playback"></div>
     </section>
+    <div class="wrap">
+      <div class="twin-setup"><h2>Same crowd, two setups</h2><label class="field">Building <select id="model"></select></label></div>
+      <div id="sides" class="sides"><section id="side-a" class="side-a"><h3>Setup A</h3></section><section id="side-b" class="side-b"><h3>Setup B</h3></section></div>
+      <p class="run-row"><button id="run" class="button go" type="button"><span>Run both setups</span><svg aria-hidden="true"><use href="#arrow"/></svg></button><span id="status" role="status"></span></p>
+      <section id="comparison" class="comparison" hidden>
+        <h2 id="difference" role="status"></h2>
+        <div class="split">
+          <div id="chart"></div>
+          <table><thead><tr><th scope="col">Average of 5 crowds</th><th scope="col">Setup A</th><th scope="col">Setup B</th></tr></thead><tbody id="rows"></tbody></table>
+        </div>
+        <p class="hint">These are averages of five crowds in a made-up building. The animation shows one of them, so its times can differ. They can show why a line forms. They can’t say which plan is best for a real school.</p>
+        <p class="run-row"><button id="print" type="button">Print this comparison</button><button id="save" type="button">Save the numbers (CSV)</button></p>
+      </section>
+    </div>
   </main>
 
   <site-footer></site-footer>

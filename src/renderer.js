@@ -11,8 +11,8 @@ const SIDE_MARGIN = 5; // space around the school for exit signs, in label heigh
 const END_MARGIN = 3.6;
 const SIGN = 2.5; // sign size, in label heights
 const COLORS = {
-  room: '#ffffff', hallway: '#cfeadb', wall: '#14221b', label: '#4d5a53',
-  open: SIGN_GREEN, blocked: SIGN_RED, walk: '#14221b', chair: '#1f63d6',
+  room: '#fff9f0', hallway: '#dbe3d2', wall: '#192820', label: '#4f574c',
+  open: SIGN_GREEN, blocked: SIGN_RED, walk: '#192820', chair: '#b27d1e',
 };
 export class Renderer {
   constructor(canvas, school) {
@@ -204,7 +204,7 @@ export class Renderer {
       c.arc(at.x, at.y, s.wheelchair ? 1 : 0.46, 0, Math.PI * 2);
       c.fill();
       if (s.wheelchair) {
-        c.strokeStyle = '#fff';
+        c.strokeStyle = '#fff9f0';
         c.lineWidth = 0.35;
         c.stroke();
       }
@@ -215,7 +215,7 @@ export class Renderer {
     const c = this.context;
     const [x, y] = [room.x + room.w / 2, room.y + room.h / 2];
     c.fillStyle = COLORS.chair;
-    c.strokeStyle = '#fff';
+    c.strokeStyle = '#fff9f0';
     c.lineWidth = this.labelSize * 0.3;
     c.beginPath();
     c.arc(x, y, this.labelSize * 0.8, 0, Math.PI * 2);
@@ -251,7 +251,7 @@ export class Renderer {
   }
 
   setFont(weight, size) {
-    this.context.font = `${weight} ${this.labelSize * size}px Overpass, sans-serif`;
+    this.context.font = `${weight} ${this.labelSize * size}px Figtree, sans-serif`;
     this.context.textAlign = 'center';
     this.context.textBaseline = 'middle';
   }

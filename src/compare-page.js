@@ -1,19 +1,23 @@
 // The comparison studio: the same building and crowd, with two different setups.
-import { Duel } from './duel.js';
+import { downloadText } from './download.js';
 import { addFire } from './fire.js';
 import { element, formatTime } from './format.js';
 import { lineChart } from './line-chart.js';
 import { measure } from './measure.js';
+import { registerCommands } from './palette.js';
 import { USUAL_ASSUMPTIONS } from './simulation.js';
 import { fillModelPicker, openCurrent } from './store.js';
+import { TwinView } from './twin-view.js';
+import { fillStylePicker } from './view-styles.js';
 
 const WHEELCHAIRS = 4;
 const NOTICEABLE = 3; // seconds; less than this could just be the crowd
 const $ = (id) => document.getElementById(id);
 const { project, school, plan } = openCurrent();
-const duel = new Duel($('duel'), ['Setup A', 'Setup B']);
+const twin = new TwinView($('twin'), $('playback'));
 const sides = ['a', 'b'].map((id) => createSide($(`side-${id}`), id));
 let request = 0;
+let lastResults = null;
 
 function slider(id, label, { min, max, step, value, text }) {
   const row = element('label', label, 'slider');
@@ -25,10 +29,12 @@ function slider(id, label, { min, max, step, value, text }) {
   return { row, input };
 }
 
+// Setup B starts with one exit closed, so the first comparison has something to show.
 function createSide(box, id) {
+  const closed = id === 'b' && school.exits.length > 1 ? school.exits.at(-1) : null;
   const exits = school.exits.map((exit) => {
     const label = element('label', '', 'check');
-    const input = Object.assign(document.createElement('input'), { type: 'checkbox', checked: true });
+    const input = Object.assign(document.createElement('input'), { type: 'checkbox', checked: exit !== closed });
     label.append(input, element('span', exit.name));
     return { exit, input, label };
   });
@@ -60,13 +66,20 @@ function createSide(box, id) {
   };
 }
 
-const readSetups = () => sides.map((read, i) => ({ name: `Setup ${'AB'[i]}`, options: read() }));
+const readSetups = () => sides.map((read) => read());
 
 function prepare() {
   request += 1; // any answer still on its way is out of date
-  duel.prepare(readSetups());
+  twin.prepare(readSetups());
   $('comparison').hidden = true;
   $('status').textContent = '';
+}
+
+// The same numbers as the table, for a spreadsheet.
+function toSpreadsheet([a, b]) {
+  const row = (name, key) => `${name},${Math.round(a[key])},${Math.round(b[key])}`;
+  return ['Average of 5 crowds,Setup A,Setup B', row('Seconds until everyone is out', 'seconds'), row('Seconds for the average person', 'averageSeconds'),
+    row('Seconds for wheelchair users', 'stepFreeSeconds'), row('People with no way out', 'stranded')].join('\n');
 }
 
 function showTable(results) {
@@ -90,16 +103,17 @@ async function run() {
   prepare();
   const mine = request;
   const setups = readSetups();
-  duel.play();
+  twin.toggle();
   $('status').textContent = 'Running five crowds through each setup…';
   try {
-    const results = await measure(setups.map(({ options }) => options));
+    const results = await measure(setups);
     if (mine !== request) return;
     const change = Math.round(results[1].seconds) - Math.round(results[0].seconds);
     $('status').textContent = '';
+    lastResults = results;
     $('comparison').hidden = false;
-    $('difference').textContent = Math.abs(change) < NOTICEABLE ? 'Both setups take about the same time.'
-      : `Setup ${change > 0 ? 'A' : 'B'} empties the building ${Math.abs(change)} seconds sooner.`;
+    $('difference').textContent = Math.abs(change) < NOTICEABLE ? 'On average, both setups take about the same time.'
+      : `On average, setup ${change > 0 ? 'A' : 'B'} empties the building ${Math.abs(change)} seconds sooner.`;
     showTable(results);
     $('chart').replaceChildren(lineChart(results.map(({ points, people }, i) => ({ name: `Setup ${'AB'[i]}`, points, people }))));
   } catch (error) {
@@ -110,4 +124,16 @@ async function run() {
 fillModelPicker($('model'), project);
 $('sides').addEventListener('change', prepare);
 $('run').addEventListener('click', run);
+$('print').addEventListener('click', () => window.print());
+$('save').addEventListener('click', () => downloadText('clearpath-comparison.csv', toSpreadsheet(lastResults)));
+fillStylePicker($('styles'), 'view', (style) => twin.setStyle(style));
+$('layout').addEventListener('change', (e) => twin.share({ both: 50, a: 100, b: 0 }[e.target.value]));
+$('zoom-in').addEventListener('click', () => twin.zoom(1.25));
+$('zoom-out').addEventListener('click', () => twin.zoom(0.8));
+$('face-forward').addEventListener('click', () => twin.resetCamera());
+$('fullscreen').addEventListener('click', () => (document.fullscreenElement ? document.exitFullscreen() : $('twin-stage').requestFullscreen()));
+registerCommands([
+  { name: 'Run both setups', icon: 'play', run },
+  { name: 'Reset both cameras', icon: 'reset', run: () => twin.resetCamera() },
+]);
 prepare();

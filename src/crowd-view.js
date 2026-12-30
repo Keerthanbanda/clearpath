@@ -14,6 +14,13 @@ export class CrowdView {
     Object.assign(this.picture, { width: school.width, height: school.height });
   }
 
+  // Start from the middle of a drill: earlier waiting shouldn't count as a line now.
+  skipTo(simulation) {
+    this.lastWaiting = Float64Array.from(simulation.waiting);
+    this.heat.fill(0);
+    this.places.clear();
+  }
+
   update(simulation, simulatedSeconds) {
     const keep = Math.exp(-HEAT_FADE_PER_SECOND * simulatedSeconds);
     for (let i = 0; i < this.heat.length; i++) {

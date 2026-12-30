@@ -4,15 +4,16 @@
 import { WALL } from './school.js';
 import { CrowdView } from './crowd-view.js';
 import {
-  createItems, createProgram, createShadowMap, createTexture, drawItems, fillItems,
+  createItems, createProgram, createSetter, createShadowMap, createTexture, drawItems, fillItems,
 } from './gl.js';
 import { isStill } from './motion-setting.js';
 import { drawBlueprint, drawPaths, drawRoomNames, drawExitSigns } from './labels3d.js';
 import { findFacade, findFurniture, findWalls } from './model3d.js';
 import { getRoutes, walkingPath } from './routes.js';
 import {
-  DEPTH_FRAGMENT, DEPTH_VERTEX, FLOOR_FRAGMENT, FLOOR_VERTEX, SOLID_FRAGMENT, SOLID_VERTEX, SUN,
+  DEPTH_FRAGMENT, DEPTH_VERTEX, FLOOR_FRAGMENT, FLOOR_VERTEX, SCHOOL_LIGHTS, SOLID_FRAGMENT, SOLID_VERTEX,
 } from './shaders.js';
+import { blendLook, lookOf, sameLook } from './view-styles.js';
 import { boxShape, personShape } from './shapes3d.js';
 import { SIGN_GREEN, SIGN_PIXELS, SIGN_RED } from './signs.js';
 import { lookAt, multiply, orthographic, perspective, project, slide } from './view3d-math.js';
@@ -37,27 +38,36 @@ const LEAST_ZOOM = 0.7;
 const MOST_ZOOM = 3;
 const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
 const COLORS = {
-  wall: '#f7faf8', room: '#fbfdfb', hallway: '#cfeadb', ground: '#e6ede8', slab: '#c3cfc8',
-  facade: '#103d2e', panel: '#2b9468', table: '#dcc9a6', walk: '#1c4a39', chair: '#1f63d6',
+  wall: '#fbf4e9', room: '#f6ebda', hallway: '#d3dcc6', ground: '#ebe0cf', facade: '#e6d9c3', panel: '#7f9c86',
+  table: '#c69a63', walk: '#1c4a39', chair: '#b27d1e', clay: '#d6c0a4', paper: '#fff9f0',
 };
 const PAINT = Object.fromEntries(Object.entries(COLORS).map(([name, hex]) => [name, rgb(hex)]));
 const clamp = (value, low = 0, high = 1) => Math.min(Math.max(value, low), high);
 const ease = (t) => 1 - (1 - clamp(t)) ** 3;
 const mix = (a, b, share) => a + (b - a) * share;
+const blend = (from, to, share) => from.map((v, i) => mix(v, to[i], share));
+const GLIDE = 9; // how fast the camera and the viewing style catch up
+// How far each layer moves in the exploded view, in cells.
+const APART = { ground: -8, walls: 8, facade: 3, outward: 6 };
+const CLEAR_WALLS = 0.2;
+const { morning } = SCHOOL_LIGHTS;
+// How bright a flat floor is in a certain light.
+const onFloor = ({ sun, sky, from }) => sky.map((v, i) => v * 0.78 + sun[i] * (from[1] / Math.hypot(...from)));
 const part = (t, from, to) => clamp((t - from) / (to - from));
 
 export class Renderer3D {
   // `canvas` shows the building. `labels` sits on top and shows signs and names.
-  constructor(canvas, labels, school, { turn = -0.46, tilt = 0.88, zoom = 1, showNames = true, signs = true, frame = [-0.96, 0.96, -0.76, 0.94] } = {}) {
+  constructor(canvas, labels, school, { turn = -0.46, tilt = 0.88, zoom = 1, showNames = true, signs = true, frame = [-0.96, 0.96, -0.76, 0.94], flatFrame = frame } = {}) {
     const gl = canvas.getContext('webgl2', { antialias: true, alpha: true });
     if (!gl) throw new Error('3D view: this browser has no WebGL2');
     this.startView = { turn, tilt, zoom };
-    Object.assign(this, { canvas, labels, gl, showNames, signs, frame, flat: 0, build: 1, furniture: 1 });
+    Object.assign(this, { canvas, labels, gl, showNames, signs, frame, flatFrame, flat: 0, build: 1, furniture: 1, look: lookOf('studio'), lookGoal: lookOf('studio'), light: morning, lightGoal: morning });
     this.context = labels.getContext('2d');
-    this.solid = createProgram(gl, SOLID_VERTEX, SOLID_FRAGMENT);
-    this.floor = createProgram(gl, FLOOR_VERTEX, FLOOR_FRAGMENT);
-    this.depth = createProgram(gl, DEPTH_VERTEX, DEPTH_FRAGMENT);
-    this.boxes = createItems(gl, boxShape());
+    this.setSolid = createSetter(gl, createProgram(gl, SOLID_VERTEX, SOLID_FRAGMENT));
+    this.setFloor = createSetter(gl, createProgram(gl, FLOOR_VERTEX, FLOOR_FRAGMENT));
+    this.setDepth = createSetter(gl, createProgram(gl, DEPTH_VERTEX, DEPTH_FRAGMENT));
+    this.boxes = createItems(gl, boxShape()); // ground, desks, exits, fire
+    this.shell = createItems(gl, boxShape()); // walls, which can be see-through
     this.people = createItems(gl, personShape());
     this.plan = createTexture(gl, gl.NEAREST);
     this.heat = createTexture(gl, gl.LINEAR);
@@ -76,7 +86,7 @@ export class Renderer3D {
   }
 
   setSchool(school) {
-    Object.assign(this, { school, changes: [], paths: [], fire: [], walker: null }, this.startView);
+    Object.assign(this, { school, changes: [], paths: [], fire: [], walker: null, eye: null }, this.startView);
     this.wallBoxes = findWalls(school);
     this.facade = findFacade(school);
     this.tables = findFurniture(school);
@@ -106,8 +116,8 @@ export class Renderer3D {
 
   placeSun() {
     const radius = Math.hypot(this.school.width, this.school.height) / 2 + GROUND_MARGIN;
-    const length = Math.hypot(...SUN);
-    this.toSun = SUN.map((n) => n / length);
+    const { from } = this.light;
+    this.toSun = from.map((n) => n / Math.hypot(...from));
     this.sun = multiply(orthographic(radius, radius, radius * 5),
       lookAt(this.toSun.map((n) => n * radius * 3), [0, 0, 0]));
   }
@@ -174,19 +184,56 @@ export class Renderer3D {
     return { x: (ahead % this.school.width) + 0.5, y: Math.floor(ahead / this.school.width) + 0.5 };
   }
 
+  setStyle(style, { now = this.stillPictures } = {}) {
+    this.lookGoal = lookOf(style);
+    if (now) this.look = lookOf(style);
+  }
+
+  setLight(name) {
+    this.lightGoal = SCHOOL_LIGHTS[name];
+  }
+
+  // Follow another view's camera, so two buildings turn together.
+  follow({ turn, tilt, zoom }) {
+    Object.assign(this, { turn, tilt, zoom });
+  }
+
+  // True while anything is still on its way somewhere.
+  get moving() {
+    const { eye } = this;
+    return this.build < 1 || Boolean(this.walker) || !sameLook(this.look, this.lookGoal) || this.furniture % 1 !== 0 || this.light !== this.lightGoal
+      || !eye || Math.abs(eye.turn - this.turn) + Math.abs(eye.tilt - this.tilt) + Math.abs(eye.zoom - this.zoom) > 0.001
+      || (!this.stillPictures && this.fire.length + this.paths.length > 0);
+  }
+
+  // The camera and the look follow their goals a little behind, so nothing snaps.
+  glide(elapsed) {
+    const share = this.stillPictures ? 1 : 1 - Math.exp(-GLIDE * elapsed);
+    const { turn, tilt, zoom } = this;
+    const eye = this.eye ?? { turn, tilt, zoom };
+    this.eye = { turn: mix(eye.turn, turn, share), tilt: mix(eye.tilt, tilt, share), zoom: mix(eye.zoom, zoom, share) };
+    this.look = blendLook(this.look, this.lookGoal, share * 0.6);
+    if (this.light === this.lightGoal) return;
+    const next = Object.fromEntries(Object.entries(this.light).map(([name, value]) => [name, blend(value, this.lightGoal[name], share * 0.6)]));
+    this.light = Math.max(...next.from.map((v, i) => Math.abs(v - this.lightGoal.from[i]))) < 0.004 ? this.lightGoal : next;
+    this.placeSun();
+  }
+
   updateCamera() {
+    const { eye, look } = this;
     const flat = this.flat * this.flat * (3 - 2 * this.flat); // starts and ends gently
-    const wholeTurns = Math.round(this.turn / (Math.PI * 2)) * Math.PI * 2;
-    const turn = mix(this.turn, wholeTurns, flat);
-    const tilt = mix(this.tilt, FROM_ABOVE, flat);
+    const wholeTurns = Math.round(eye.turn / (Math.PI * 2)) * Math.PI * 2;
+    const turn = mix(eye.turn, wholeTurns, flat);
+    const tilt = mix(eye.tilt, FROM_ABOVE, flat);
     const degrees = mix(VIEW_DEGREES, FLAT_DEGREES, flat);
     const { width, height } = this.school;
     const direction = [
       Math.sin(turn) * Math.cos(tilt), Math.sin(tilt), Math.cos(turn) * Math.cos(tilt),
     ];
-    const m = GROUND_MARGIN;
+    const m = GROUND_MARGIN + look.explode * APART.outward * 0.5;
+    const [bottom, top] = [-1.6 + look.explode * APART.ground, WALL_HEIGHT + look.explode * APART.walls];
     const corners = [[-m, -m], [width + m, -m], [-m, height + m], [width + m, height + m]]
-      .flatMap(([x, y]) => [this.toWorld(x, y, -1.6), this.toWorld(x, y, WALL_HEIGHT)]);
+      .flatMap(([x, y]) => [this.toWorld(x, y, bottom), this.toWorld(x, y, top)]);
     const cameraAt = (away) => multiply(
       perspective(degrees, this.canvas.width / this.canvas.height, away / 12, away * 3),
       lookAt(direction.map((d) => d * away), [0, 0, 0]));
@@ -196,7 +243,7 @@ export class Renderer3D {
       return { left: Math.min(...xs), right: Math.max(...xs), low: Math.min(...ys), high: Math.max(...ys), behind: spots.some((p) => p.depth <= 0) };
     };
     // Move back until the whole building fits its part of the picture.
-    const [x0, x1, y0, y1] = this.frame;
+    const [x0, x1, y0, y1] = this.frame.map((edge, i) => mix(edge, this.flatFrame[i], flat));
     let near = Math.max(width, height) * 0.6;
     let far = near * 60;
     for (let i = 0; i < 20; i++) {
@@ -206,7 +253,7 @@ export class Renderer3D {
       if (fits) far = middle;
       else near = middle;
     }
-    const away = far / mix(this.zoom, 1, flat);
+    const away = far / mix(eye.zoom, 1, flat);
     const edges = edgesAt(away);
     this.camera = slide(cameraAt(away), (x0 + x1 - edges.left - edges.right) / 2, (y0 + y1 - edges.low - edges.high) / 2);
   }
@@ -242,12 +289,15 @@ export class Renderer3D {
     this.crowd.update(simulation, simulatedSeconds);
     const elapsed = Math.min((now - (this.lastDraw ?? now)) / 1000, 0.1);
     this.lastDraw = now;
+    this.glide(elapsed);
     this.updateFurniture(simulation, elapsed);
     if (this.walker?.student.status === 'safe') this.walkWith(null);
     if (this.walker) this.updateWalkingCamera(elapsed);
     else this.updateCamera();
     const { gl } = this;
-    fillItems(gl, this.boxes, [...this.buildingItems(closedExits), ...this.fireItems(now)]);
+    const { base, shell } = this.buildingItems(closedExits);
+    fillItems(gl, this.boxes, [...base, ...this.fireItems(now)]);
+    fillItems(gl, this.shell, shell);
     fillItems(gl, this.people, this.peopleItems(simulation.students));
     gl.enable(gl.DEPTH_TEST);
     this.drawShadows();
@@ -256,6 +306,7 @@ export class Renderer3D {
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     this.drawSolids();
     this.drawFloor();
+    this.drawShell();
     this.drawLabels(closedExits, simulation.seconds > 0 ? 0.45 : 1, now);
   }
 
@@ -271,43 +322,54 @@ export class Renderer3D {
     gl.bindFramebuffer(gl.FRAMEBUFFER, shadow.frame);
     gl.viewport(0, 0, shadow.size, shadow.size);
     gl.clear(gl.DEPTH_BUFFER_BIT);
-    gl.useProgram(this.depth);
-    gl.uniformMatrix4fv(gl.getUniformLocation(this.depth, 'sun'), false, this.sun);
+    this.setDepth({ sun: this.sun });
     drawItems(gl, this.boxes);
+    if (this.look.clear < 0.5) drawItems(gl, this.shell);
     drawItems(gl, this.people);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
   }
 
   // Settings that both the solid shapes and the floor need.
-  use(program) {
+  get shared() {
     const { gl } = this;
-    gl.useProgram(program);
-    gl.uniformMatrix4fv(gl.getUniformLocation(program, 'camera'), false, this.camera);
-    gl.uniformMatrix4fv(gl.getUniformLocation(program, 'sun'), false, this.sun);
-    gl.uniform1i(gl.getUniformLocation(program, 'shadows'), 2);
     gl.activeTexture(gl.TEXTURE2);
     gl.bindTexture(gl.TEXTURE_2D, this.shadow.texture);
+    return { camera: this.camera, sun: this.sun, shadows: 2, paper: this.look.paper, clay: this.look.clay };
   }
 
   drawSolids() {
-    const { gl, solid } = this;
-    this.use(solid);
-    gl.uniform3fv(gl.getUniformLocation(solid, 'toSun'), this.toSun);
-    gl.uniform1f(gl.getUniformLocation(solid, 'indoors'), this.walker ? 1 : 0);
-    gl.uniform1f(gl.getUniformLocation(solid, 'people'), 0);
+    const { gl } = this;
+    const lines = this.walker ? 0 : this.look.lines;
+    this.setSolid({ ...this.shared, toSun: this.toSun, sunColor: this.light.sun, skyColor: this.light.sky, indoors: this.walker ? 1 : 0, lines, alpha: 1, people: 0 });
     drawItems(gl, this.boxes);
-    gl.uniform1f(gl.getUniformLocation(solid, 'people'), 1);
+    this.setSolid({ people: 1 });
     drawItems(gl, this.people);
   }
 
+  // Walls come last. When they're see-through, only the nearest one is drawn, so
+  // rows of walls don't pile up into fog.
+  drawShell() {
+    const { gl } = this;
+    const clear = this.walker ? 0 : this.look.clear;
+    this.setSolid({ ...this.shared, people: 0, alpha: mix(1, CLEAR_WALLS, clear) });
+    if (clear > 0) {
+      gl.colorMask(false, false, false, false);
+      drawItems(gl, this.shell);
+      gl.colorMask(true, true, true, true);
+      gl.depthFunc(gl.LEQUAL);
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    }
+    drawItems(gl, this.shell);
+    gl.disable(gl.BLEND);
+    gl.depthFunc(gl.LESS);
+  }
+
   drawFloor() {
-    const { gl, floor } = this;
+    const { gl } = this;
     const shown = part(this.build, 0.38, 0.52);
     if (shown === 0) return;
-    this.use(floor);
-    gl.uniform2f(gl.getUniformLocation(floor, 'size'), this.school.width, this.school.height);
-    gl.uniform1f(gl.getUniformLocation(floor, 'shown'), shown);
-    gl.uniform1i(gl.getUniformLocation(floor, 'heat'), 1);
+    this.setFloor({ ...this.shared, size: [this.school.width, this.school.height], shown, plan: 0, heat: 1, tone: onFloor(this.light).map((v, i) => v / onFloor(morning)[i]) });
     gl.activeTexture(gl.TEXTURE1);
     gl.bindTexture(gl.TEXTURE_2D, this.heat);
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
@@ -327,32 +389,41 @@ export class Renderer3D {
     return ease(part(this.build, 0.42 + 0.25 * (x / this.school.width), 0.62 + 0.25 * (x / this.school.width)));
   }
 
+  // `base` stays on the floor. `shell` is the walls, drawn separately.
   buildingItems(closedExits) {
-    const { school, facade } = this;
-    const items = [];
-    const box = ({ x, y, w, h }, up, tall, color) => {
+    const { school, facade, look } = this;
+    const [base, shell] = [[], []];
+    const apart = this.walker ? 0 : look.explode;
+    const paint = (color) => blend(blend(color, PAINT.clay, look.clay), PAINT.paper, look.paper);
+    const box = (items, { x, y, w, h }, up, tall, color) => {
       if (tall > 0.01) items.push(...this.toWorld(x + w / 2, y + h / 2, up), w, tall, h, ...color);
     };
-    const ground = part(this.build, 0.38, 0.52);
-    if (ground === 1) {
+    // The outside walls also slide away from the middle of the building.
+    const pushed = (part) => {
+      const [dx, dy] = part.w < part.h ? [Math.sign(part.x + part.w / 2 - school.width / 2), 0] : [0, Math.sign(part.y + part.h / 2 - school.height / 2)];
+      return { ...part, x: part.x + dx * apart * APART.outward, y: part.y + dy * apart * APART.outward };
+    };
+    if (part(this.build, 0.38, 0.52) === 1) {
       const m = GROUND_MARGIN;
-      box({ x: -m, y: -m, w: school.width + m * 2, h: school.height + m * 2 }, -1.6, 1.55, PAINT.ground);
+      box(base, { x: -m, y: -m, w: school.width + m * 2, h: school.height + m * 2 }, -1.6 + apart * APART.ground, 1.55, paint(PAINT.ground));
+      if (apart > 0.01) box(base, { x: 0, y: 0, w: school.width, h: school.height }, -0.9, 0.85, paint(PAINT.facade));
     }
     const tall = this.wallHeight;
-    this.wallBoxes.forEach((wall) => box(wall, 0, tall * this.riseAt(wall.x + wall.w / 2), PAINT.wall));
-    facade.strips.forEach((strip) => box(strip, 0, tall * 0.94 * this.riseAt(strip.x + strip.w / 2), PAINT.facade));
+    this.wallBoxes.forEach((wall) => box(shell, wall, apart * APART.walls, tall * this.riseAt(wall.x + wall.w / 2), paint(PAINT.wall)));
+    facade.strips.forEach((strip) => box(shell, pushed(strip), apart * APART.facade, tall * 0.94 * this.riseAt(strip.x + strip.w / 2), paint(PAINT.facade)));
     facade.panels.forEach((panel) => {
       const rise = this.riseAt(panel.x);
-      box(panel, tall * 0.2 * rise, tall * 0.52 * rise, PAINT.panel);
+      box(shell, pushed(panel), apart * APART.facade + tall * 0.2 * rise, tall * 0.52 * rise, paint(PAINT.panel));
     });
     const desks = ease(part(this.build, 0.84, 1)) * this.furniture;
-    this.tables.forEach((table) => box(table, 0, table.tall * desks, PAINT.table));
+    this.tables.forEach((table) => box(base, table, 0, table.tall * desks, paint(PAINT.table)));
     school.exits.forEach((exit) => {
       const blocked = closedExits.has(exit.id);
-      box(exit, 0, (blocked ? tall : 0.25) * this.riseAt(exit.x), rgb(blocked ? SIGN_RED : SIGN_GREEN));
-      if (this.walker) box(exit, tall - 1.2, 1.2, rgb(blocked ? SIGN_RED : SIGN_GREEN));
+      const color = rgb(blocked ? SIGN_RED : SIGN_GREEN);
+      box(base, exit, 0, (blocked ? tall : 0.25) * this.riseAt(exit.x), color);
+      if (this.walker) box(base, exit, tall - 1.2, 1.2, color);
     });
-    return items;
+    return { base, shell };
   }
 
   // Flames are thin boxes that jump up and down.

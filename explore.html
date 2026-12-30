@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Model Explorer | ClearPath</title>
+  <meta name="description" content="Look around and inside made-up buildings in six viewing styles.">
+  <meta name="theme-color" content="#122f21">
+  <link rel="icon" href="samples/icon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Figtree:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="site.css">
+  <link rel="stylesheet" href="motion.css">
+  <link rel="stylesheet" href="explore.css">
+  <script src="src/shell.js"></script>
+</head>
+<body>
+  <site-header page="workspace" tab="explore"></site-header>
+
+  <main id="content" class="explorer grid-paper">
+    <div class="viewport" id="viewport">
+      <canvas id="pavilion-view" tabindex="0" role="img" aria-label="The learning pavilion in 3D. Drag or use the arrow keys to turn it."></canvas>
+      <div id="school-space" hidden><canvas id="map" hidden></canvas><canvas id="map3d" aria-hidden="true"></canvas><canvas id="labels3d" tabindex="0" role="img" aria-label="The building in 3D. Drag or use the arrow keys to turn it."></canvas></div>
+      <div id="spots"></div>
+      <div class="loader" id="loader" role="status"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="guides" pathLength="1" d="M0 22h24M12-1v24M1.6 0v23M22.4 0v23M0 8.6h24"/><path class="solid" d="M12 1.6 1.6 8.6V22h6.2v-8.2a4.2 4.2 0 0 1 8.4 0V22h6.2V8.6z"/><path pathLength="1" d="M12 1.6 1.6 8.6V22h6.2v-8.2a4.2 4.2 0 0 1 8.4 0V22h6.2V8.6z"/></svg><span id="loader-text">Loading the model</span></div>
+    </div>
+
+    <section class="gallery-panel" aria-label="Models" data-liquid>
+      <h1>Model Explorer</h1>
+      <label class="gallery-search"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><input type="search" id="search" placeholder="Find a building" aria-label="Find a building"></label>
+      <fieldset class="switch" id="filter"><legend class="visually-hidden">Which models</legend>
+        <label><input type="radio" name="filter" value="all" checked><span>All</span></label><label><input type="radio" name="filter" value="sample"><span>Samples</span></label><label><input type="radio" name="filter" value="mine"><span>Mine</span></label></fieldset>
+      <label class="field gallery-sort">Sort by <select id="sort"><option value="name">Name</option><option value="people">Most students</option><option value="rooms">Most rooms</option></select></label>
+      <ul id="models"></ul>
+      <p class="hint" id="no-models" hidden></p>
+    </section>
+
+    <fieldset class="styles" id="styles"><legend class="visually-hidden">Viewing style</legend></fieldset>
+    <div class="tool-rail" role="toolbar" aria-label="View tools" aria-orientation="vertical">
+      <button id="labels" type="button" aria-pressed="true"><svg class="icon" aria-hidden="true"><use href="#i-tag"/></svg><span>Labels</span></button>
+      <button id="orbit" type="button" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-orbit"/></svg><span>Keep turning</span></button>
+      <button id="light" type="button"><svg class="icon" aria-hidden="true"><use href="#i-sun"/></svg><span>Light: morning</span></button>
+      <button id="replay" type="button"><svg class="icon" aria-hidden="true"><use href="#i-layers"/></svg><span>Build it again</span></button>
+      <button id="zoom-in" type="button"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg><span>Zoom in</span></button>
+      <button id="zoom-out" type="button"><svg class="icon" aria-hidden="true"><use href="#i-minus"/></svg><span>Zoom out</span></button>
+      <button id="reset" type="button"><svg class="icon" aria-hidden="true"><use href="#i-reset"/></svg><span>Fit and reset</span></button>
+      <button id="fullscreen" type="button"><svg class="icon" aria-hidden="true"><use href="#i-expand"/></svg><span>Full screen</span></button>
+      <button id="inspector-toggle" type="button" aria-expanded="true" aria-controls="inspector"><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg><span>Hide the details</span></button>
+    </div>
+
+    <aside class="details" id="inspector" aria-label="About this model" data-liquid>
+      <h2 id="name"></h2>
+      <p id="about"></p>
+      <h3 id="feature-title"></h3>
+      <p id="feature-text" role="status"></p>
+      <ul id="features"></ul>
+      <a id="open" class="button go" href="simulator.html"><span>Run a drill here</span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
+    </aside>
+  </main>
+
+  <site-footer></site-footer>
+  <script type="module" src="src/motion.js"></script>
+  <script type="module" src="src/explore-page.js"></script>
+</body>
+</html>
