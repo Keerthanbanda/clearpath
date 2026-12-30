@@ -55,7 +55,7 @@ function onMoment(moment, y) {
   showChapter(moment.chapter);
   page.dataset.actor = moment.actor;
   page.toggleAttribute('data-flying', Boolean(moment.zone));
-  const eveningByHand = moment.actor === 'pavilion' && moment.hold > 0.5 && scene?.stage?.hand.light === 'evening';
+  const eveningByHand = moment.actor === 'miniature' && moment.hold > 0.5 && scene?.stage?.hand.light === 'evening';
   page.toggleAttribute('data-dusk', Boolean(scene?.stage) && (moment.dusk > DUSK || eveningByHand));
   if (document.activeElement !== $('build') || !$('build').matches(':active')) $('build').value = moment.drawing * 100;
   $('steps').dataset.step = moment.drawing < 0.2 ? 1 : moment.drawing < 0.6 ? 2 : 3;
@@ -106,11 +106,11 @@ startAccess();
 startCompare();
 let scene = null;
 scene = await HomeScene.open({
-  box: sceneBox, pavilion: $('pavilion'), dissolve: $('dissolve'), school: $('school'), schoolCanvas: $('school-canvas'), schoolLabels: $('school-labels'),
+  box: sceneBox, miniature: $('miniature'), dissolve: $('dissolve'), school: $('school'), schoolCanvas: $('school-canvas'), schoolLabels: $('school-labels'),
 }, {
   measure, onMoment,
   onProgress: (share) => $('loader').style.setProperty('--loaded', share.toFixed(3)),
-  onPavilion: (view) => { if (scene?.moment) placeLayers(view, scene.moment.layers, sceneBox.getBoundingClientRect()); },
+  onMiniature: (view) => { if (scene?.moment) placeLayers(view, scene.moment.layers, sceneBox.getBoundingClientRect()); },
 });
 showTools = startTools(scene);
 showTools();

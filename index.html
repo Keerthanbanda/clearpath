@@ -14,15 +14,15 @@
   <link rel="stylesheet" href="motion.css">
   <link rel="stylesheet" href="twin.css">
   <link rel="stylesheet" href="home.css">
-  <link rel="preload" as="image" type="image/webp" href="models/pavilion/poster.webp" fetchpriority="high">
+  <link rel="preload" as="image" type="image/webp" href="models/miniature/poster.webp" fetchpriority="high">
   <script src="src/shell.js"></script>
 </head>
 <body class="home">
   <site-header page="home"></site-header>
 
   <div class="scene" id="scene">
-    <img class="poster" src="models/pavilion/poster.webp" width="1920" height="1080" alt="A made-up learning pavilion: two curved floors around a tree, with a garden on the roof." fetchpriority="high">
-    <canvas id="pavilion" tabindex="0" role="img" aria-label="Model of a made-up learning pavilion. Drag it, or use the left and right arrow keys, to turn it. It is decoration, not a simulation."></canvas>
+    <img class="poster" src="models/miniature/poster.webp" width="1920" height="1080" alt="A miniature of a made-up school: a glass library under a sloping roof, a bell tower, classrooms and a gym around planted courtyards." fetchpriority="high">
+    <canvas id="miniature" tabindex="0" role="img" aria-label="Miniature of a made-up school. Drag it, or use the left and right arrow keys, to turn it. It is decoration, not a simulation."></canvas>
     <div class="paper" id="paper" aria-hidden="true"></div>
     <div class="school" id="school" hidden>
       <canvas id="school-canvas"></canvas>
@@ -44,7 +44,7 @@
         <button type="button" id="fullscreen"><svg class="icon" aria-hidden="true"><use href="#i-expand"/></svg><span>Full screen</span></button>
       </div>
     </div>
-    <p class="scene-note"><span class="for-pavilion">Made-up building, for decoration. It isn’t a simulation.</span><span class="for-pictures">Preview pictures: this browser can’t draw the building live. You can still turn it.</span><span class="for-still">Still picture of the model.</span><span class="for-school">Made-up practice school. A simple model for learning, not a prediction.</span></p>
+    <p class="scene-note"><span class="for-miniature">Made-up building, for decoration. It isn’t a simulation.</span><span class="for-pictures">Preview pictures: this browser can’t draw the building live. You can still turn it.</span><span class="for-still">Still picture of the model.</span><span class="for-school">Made-up practice school. A simple model for learning, not a prediction.</span></p>
   </div>
 
   <main id="content">

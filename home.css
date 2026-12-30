@@ -7,8 +7,8 @@
 .scene { position: fixed; inset: var(--head) 0 var(--bar); z-index: 0; overflow: hidden; }
 .scene :is(canvas, .poster), .paper, .school { position: absolute; inset: 0; width: 100%; height: 100%; }
 .poster { object-fit: cover; object-position: 78% 50%; }
-#pavilion { opacity: 0; cursor: grab; touch-action: pan-y; transition: opacity .6s; }
-.ready #pavilion { opacity: 1; }
+#miniature { opacity: 0; cursor: grab; touch-action: pan-y; transition: opacity .6s; }
+.ready #miniature { opacity: 1; }
 .ready .poster { visibility: hidden; transition: visibility 0s .7s; }
 .scene canvas:active { cursor: grabbing; }
 .scene canvas:focus-visible { outline-offset: -5px; }
@@ -20,7 +20,7 @@
 .ready .loader, .still-picture .loader { opacity: 0; }
 .scene-note { position: absolute; right: 24px; bottom: 12px; font-size: 13.5px; color: #59503f; pointer-events: none; transition: color .4s; }
 .scene-note span { display: none; }
-[data-actor=school] .for-school, [data-actor=pavilion] .scene:not(.pictures, .still-picture) .for-pavilion, [data-actor=pavilion] .pictures .for-pictures, [data-actor=pavilion] .still-picture .for-still { display: inline; }
+[data-actor=school] .for-school, [data-actor=miniature] .scene:not(.pictures, .still-picture) .for-miniature, [data-actor=miniature] .pictures .for-pictures, [data-actor=miniature] .still-picture .for-still { display: inline; }
 [data-dusk] .scene-note { color: #e6e2d3; }
 [data-flying] .scene-note { visibility: hidden; }
 [data-actor=school] :is(#rebuild, #evening) { display: none; }

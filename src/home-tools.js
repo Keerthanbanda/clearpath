@@ -10,7 +10,7 @@ const press = (id, on) => $(id).setAttribute('aria-pressed', String(on));
 let shownBar = '';
 
 // Both models answer the same questions, so the toolbar doesn't care which is up.
-const forPavilion = (stage) => ({
+const forMiniature = (stage) => ({
   orbiting: stage.orbiting, blueprint: stage.hand.style === 'blueprint', evening: stage.hand.light === 'evening',
   orbit() { stage.orbiting = !stage.orbiting; },
   reset() { stage.letGo(); },
@@ -34,7 +34,7 @@ function setStyle(school, style) {
 }
 
 export function startTools(scene) {
-  const model = () => (scene.moment.actor === 'school' ? scene.school && forSchool(scene.school) : scene.stage && forPavilion(scene.stage));
+  const model = () => (scene.moment.actor === 'school' ? scene.school && forSchool(scene.school) : scene.stage && forMiniature(scene.stage));
   const show = () => {
     const now = model();
     if (!now) return;

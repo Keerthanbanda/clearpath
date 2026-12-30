@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { nearestExit } from '../src/walks.js';
 import { CHAPTERS, LINES_READY, drawingToScroll, momentAt } from '../src/home-scroll.js';
 import { mergeCells } from '../src/model3d.js';
-import { BUILD_STEPS, SETS, nearest, sharesOf } from '../src/pavilion-pictures.js';
+import { BUILD_STEPS, SETS, nearest, sharesOf } from '../src/miniature-pictures.js';
 
 const TALL = 700;
 const HEIGHTS = { discover: 700, create: 1900, explore: 1900, access: 700, compare: 700, learn: 2100, begin: 875 };
@@ -45,7 +45,7 @@ test('the slider and the scroll position agree', () => {
   [0, 0.3, 0.75, 1].forEach((share) => assert.ok(Math.abs(momentAt(drawingToScroll(share, marks, TALL), marks, TALL).drawing - share) < 1e-9));
 });
 
-test('the pavilion rests while a solid section covers the whole stage', () => {
+test('the miniature rests while a solid section covers the whole stage', () => {
   assert.equal(momentAt(marks.compare.top, marks, TALL).covered, true);
   assert.equal(momentAt(marks.learn.top, marks, TALL).covered, false);
 });

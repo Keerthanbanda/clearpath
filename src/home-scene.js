@@ -5,7 +5,7 @@ import { openDissolve } from './fx-dissolve.js';
 import { HomeSchool } from './home-school.js';
 import { momentAt } from './home-scroll.js';
 import { allows, isStill } from './motion-setting.js';
-import { PavilionStage } from './pavilion-stage.js';
+import { MiniatureStage } from './miniature-stage.js';
 
 const FOLLOW = 13; // how closely the scene follows the scroll position
 const CLOSE = 0.3; // pixels
@@ -16,14 +16,14 @@ export class HomeScene {
     const scene = new HomeScene(parts, options);
     scene.start();
     try {
-      scene.stage = await PavilionStage.open(parts.pavilion, { onProgress: options.onProgress, onFrame: options.onPavilion });
+      scene.stage = await MiniatureStage.open(parts.miniature, { onProgress: options.onProgress, onFrame: options.onMiniature });
       scene.stage.led = true;
       scene.dissolve = openDissolve(parts.dissolve);
       scene.fresh = true;
       scene.wake();
       parts.box.classList.add('ready');
       parts.box.classList.toggle('pictures', Boolean(scene.stage.view.isPictures));
-      parts.pavilion.addEventListener('webglcontextlost', (e) => { e.preventDefault(); parts.box.classList.remove('ready'); });
+      parts.miniature.addEventListener('webglcontextlost', (e) => { e.preventDefault(); parts.box.classList.remove('ready'); });
     } catch (error) {
       console.warn(error.message); // the still picture behind the canvas stays
       parts.box.classList.add('still-picture');
@@ -80,7 +80,7 @@ export class HomeScene {
     // Without particles, the middle of a change is where one model replaces the other.
     const landed = !flying && moment.zone?.share > HALF && moment.zone.to.school;
     const actor = flying ? null : landed ? 'school' : moment.actor;
-    this.showPavilion(moment, !moment.covered && actor === 'pavilion' && !moment.waiting && !(moment.zone?.from === null && moment.zone.share < 0.02));
+    this.showMiniature(moment, !moment.covered && actor === 'miniature' && !moment.waiting && !(moment.zone?.from === null && moment.zone.share < 0.02));
     const schoolBusy = this.showSchool(landed ? { ...moment, school: moment.zone.to.school } : moment, !moment.covered && actor === 'school', elapsed, now);
     this.fresh = false;
     return !settled || schoolBusy;
@@ -103,12 +103,12 @@ export class HomeScene {
 
   picture(who) {
     if (!who) return null;
-    if (who.pavilion) return this.stage.pictureAt(who.pavilion);
+    if (who.miniature) return this.stage.pictureAt(who.miniature);
     this.parts.school.style.visibility = 'hidden';
     return this.school.pictureAt(who.school);
   }
 
-  showPavilion({ pavilion, covered, hold }, shown) {
+  showMiniature({ miniature, covered, hold }, shown) {
     const { stage } = this;
     if (!stage) return;
     stage.paused = covered;
@@ -118,8 +118,8 @@ export class HomeScene {
     stage.hold = hold;
     if (hold === 0 && !shown) stage.letGo();
     // While the school is on stage, only the room and its light are drawn here.
-    stage.go(pavilion ?? { build: 1 }, { now: isStill() || appeared || this.fresh });
-    this.parts.pavilion.tabIndex = shown ? 0 : -1;
+    stage.go(miniature ?? { build: 1 }, { now: isStill() || appeared || this.fresh });
+    this.parts.miniature.tabIndex = shown ? 0 : -1;
   }
 
   showSchool({ school: pose, hold }, shown, elapsed, now) {

@@ -2,7 +2,7 @@
 .explorer { position: relative; height: calc(100dvh - 117px); min-height: 640px; overflow: hidden; background-color: #eee2d3; }
 .viewport, .viewport canvas, #school-space { position: absolute; inset: 0; width: 100%; height: 100%; }
 .viewport canvas { cursor: grab; touch-action: pan-y; }
-#pavilion-view { view-transition-name: model-stage; }
+#miniature-view { view-transition-name: model-stage; }
 .viewport canvas:active { cursor: grabbing; }
 .viewport canvas:focus-visible { outline-offset: -5px; }
 .viewport .loader { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
@@ -50,4 +50,4 @@
   .explorer .styles { position: static; transform: none; flex-wrap: nowrap; overflow-x: auto; margin: 10px; }
   .explorer > :is(.gallery-panel, .details) { position: static; width: auto; max-height: none; margin: 10px; }
 }
-.poster { background: url(models/pavilion/poster.webp) 80% / cover; }
+.poster { background: url(models/miniature/poster.webp) 80% / cover; }

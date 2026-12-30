@@ -1,14 +1,15 @@
 // What the Model Explorer can point at. `at` is a place in the model.
 import { CELL_METERS } from './school.js';
 
-// The pavilion is made up too. Its features are about architecture, not drills.
-export const PAVILION_FEATURES = [
-  { name: 'The tree in the middle', at: [0.5, 5.4, -0.6], text: 'The whole building curves around one tree. It’s easy to see from both floors, so it helps people know where they are.' },
-  { name: 'Opening in the roof', at: [0.6, 9.4, -1.2], text: 'The roof has an oval opening above the tree. It lets daylight and rain reach the roots.' },
-  { name: 'Wooden steps', at: [-0.6, 0.8, 1.4], text: 'Wide steps to sit on, like a small theater. They work for a class, a talk or lunch. Someone using a wheelchair can’t climb them, so they shouldn’t be the only way through.' },
-  { name: 'Curved glass', at: [-5.4, 1.7, 2.2], text: 'Glass rooms let you see who’s inside and what’s happening in the hall. The dark lines are frames that hold the panes.' },
-  { name: 'Upper terrace', at: [-3.6, 3.9, 0.6], text: 'A walkway with a glass railing joins both upstairs rooms.' },
-  { name: 'Roof garden', at: [-5.4, 7.4, -1.6], text: 'Soil and plants on a roof keep the rooms below cooler and soak up rain.' },
+// The miniature is made up too. Its notes are about architecture, not drills.
+export const MINIATURE_FEATURES = [
+  { name: 'Bell tower', at: [4.15, 5.9, 3.1], text: 'You can see it from anywhere on campus, so it helps people know where they are. Architects call this a landmark.' },
+  { name: 'Level front door', at: [0, 1, 2.6], text: 'The path and the floor inside are the same height. Someone using a wheelchair comes in the same way as everyone else.' },
+  { name: 'Library', at: [-1.2, 2.3, 2.5], text: 'The glass front lets in daylight and shows what’s inside. The dark lines are frames that hold the panes.' },
+  { name: 'Wide roof', at: [-3.6, 3.7, 4.2], text: 'The roof reaches past the wall and two wooden posts hold it up. It keeps sun and rain off the doors.' },
+  { name: 'Classrooms on two floors', at: [-8.4, 2.6, -1.9], text: 'Upstairs rooms need stairs or a lift. ClearPath’s drill model only covers one floor, so this building can’t be used in a drill.' },
+  { name: 'Gym', at: [8.2, 3.9, -1.9], text: 'A curved roof can cross a big room without posts in the middle. The high windows light the court.' },
+  { name: 'Planted courtyard', at: [-8.4, 1.6, 2.9], text: 'A tree with a round bench. Outdoor places like this can be used for class, lunch or waiting.' },
 ];
 
 const metersOf = ({ w, h }) => (Math.max(w, h) * CELL_METERS).toFixed(1);

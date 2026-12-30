@@ -16,7 +16,7 @@ const blend = (a, b, share) => (Array.isArray(a) ? a.map((v, i) => mix(v, b[i], 
 // Where things stand in the picture. On a phone the words are below the model.
 const PLACES = {
   wide: {
-    hero: { frame: [0.3, -0.04], fit: [0.76, 0.9] }, layers: { frame: [-0.34, -0.08], fit: [0.58, 0.84] }, quiz: { frame: [0.45, -0.05], fit: [0.52, 0.86] },
+    hero: { frame: [0.36, -0.04], fit: [0.72, 0.9] }, layers: { frame: [-0.34, -0.08], fit: [0.58, 0.84] }, quiz: { frame: [0.45, -0.05], fit: [0.52, 0.86] },
     begin: { frame: [0.3, -0.06], fit: [0.72, 0.86] }, drawing: [-0.92, 0.12, -0.76, 0.74], drill: [-0.26, 0.95, -0.74, 0.74],
   },
   phone: {
@@ -25,14 +25,14 @@ const PLACES = {
   },
 };
 
-const heroAt = (share, place) => ({ ...place.hero, turn: mix(-0.12, 0.2, share), tilt: mix(0.115, 0.17, share), zoom: 1 + share * 0.05, build: 1, look: PLAIN, glow: MORNING });
+const heroAt = (share, place) => ({ ...place.hero, turn: mix(0.2, -0.16, share), tilt: mix(0.2, 0.27, share), zoom: 1 + share * 0.05, build: 1, look: PLAIN, glow: MORNING });
 
 function learnAt(through, ending, place) {
   const closing = smooth(part(through, 0.34, 0.6)); // the layers come back together
   const dusk = smooth(ending);
   const spot = (name) => blend(blend(place.layers[name], place.quiz[name], closing), place.begin[name], dusk);
   return {
-    frame: spot('frame'), fit: spot('fit'), turn: mix(mix(0.42, -0.3, smooth(through)), 0, dusk), tilt: mix(0.17, 0.115, closing), zoom: mix(1, 1.04, dusk), build: 1,
+    frame: spot('frame'), fit: spot('fit'), turn: mix(mix(0.42, -0.3, smooth(through)), 0, dusk), tilt: mix(0.2, 0.18, closing), zoom: mix(1, 1.04, dusk), build: 1,
     look: { ...PLAIN, explode: 1 - closing }, glow: blend(NOON, EVENING, dusk),
   };
 }
@@ -57,8 +57,8 @@ export function momentAt(y, marks, tall, { phone = false } = {}) {
   const [leaving, landed] = [create - tall * 0.72, create - tall * 0.03];
   if (y < landed) {
     const hero = heroAt(part(y, 0, leaving), place);
-    const zone = y > leaving ? { id: 'to-drawing', share: part(y, leaving, landed), from: { pavilion: heroAt(1, place) }, to: { school: schoolAt(0, 0, 0, place) } } : null;
-    return { ...common, actor: 'pavilion', pavilion: hero, zone, hold: 1 - part(y, leaving - tall * 0.2, leaving) };
+    const zone = y > leaving ? { id: 'to-drawing', share: part(y, leaving, landed), from: { miniature: heroAt(1, place) }, to: { school: schoolAt(0, 0, 0, place) } } : null;
+    return { ...common, actor: 'miniature', miniature: hero, zone, hold: 1 - part(y, leaving - tall * 0.2, leaving) };
   }
   if (y < access) {
     const drill = through('explore');
@@ -66,9 +66,9 @@ export function momentAt(y, marks, tall, { phone = false } = {}) {
   }
   const [gathering, whole] = [learn - tall * 0.8, learn - tall * 0.02];
   const ending = part(y, begin - tall * 0.9, begin - tall * 0.15);
-  const zone = y > gathering && y < whole ? { id: 'to-layers', share: part(y, gathering, whole), from: null, to: { pavilion: learnAt(0, 0, place) } } : null;
+  const zone = y > gathering && y < whole ? { id: 'to-layers', share: part(y, gathering, whole), from: null, to: { miniature: learnAt(0, 0, place) } } : null;
   return {
-    ...common, actor: 'pavilion', pavilion: learnAt(through('learn'), ending, place), zone, waiting: y <= gathering,
+    ...common, actor: 'miniature', miniature: learnAt(through('learn'), ending, place), zone, waiting: y <= gathering,
     dusk: ending, layers: part(y, whole - tall * 0.12, whole) * (1 - part(through('learn'), 0.26, 0.38)), hold: part(y, whole, whole + tall * 0.15),
   };
 }

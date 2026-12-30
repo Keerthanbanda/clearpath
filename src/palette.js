@@ -8,7 +8,7 @@ import { TEMPLATES } from './templates.js';
 const go = (href) => () => { location.href = href; };
 const PAGES = [
   ['Create a new model', 'studio.html?new', 'plus', 'draw blank project blueprint'], ['Workspace', 'workspace.html', 'grid', 'my models projects saved'],
-  ['Blueprint Studio', 'studio.html', 'pencil', 'edit map floor plan picture'], ['Model Explorer', 'explore.html', 'cube', 'gallery 3d architecture pavilion'],
+  ['Blueprint Studio', 'studio.html', 'pencil', 'edit map floor plan picture'], ['Model Explorer', 'explore.html', 'cube', 'gallery 3d architecture miniature'],
   ['Simulator', 'simulator.html', 'play', 'drill evacuation run'], ['TwinView comparison', 'compare.html', 'twin', 'two compare side'],
   ['Knowledge Academy', 'learn.html', 'cap', 'lessons drill lab predict'], ['Accessibility Lab', 'access.html', 'person', 'wheelchair step-free ramps'],
   ['Classroom Hub', 'classroom.html', 'book', 'teacher discussion lesson plan'], ['Technology Lab', 'how-it-works.html', 'layers', 'how it works math ai'],

@@ -1,4 +1,4 @@
-// The Learn chapter: names on the layers of the open pavilion, and a question that
+// The Learn chapter: names on the layers of the open miniature, and a question that
 // is answered by running the drill.
 import { measureDrill } from './drill.js';
 import { element } from './format.js';
@@ -9,7 +9,7 @@ import { DONE, play } from './sound.js';
 const SLOWER = 30; // seconds
 const QUIZ_CROWDS = [501, 502];
 // A point on each layer, in meters, with the layers pulled apart.
-const LAYERS = [['layer-lessons', [6.5, 11.4, 0]], ['layer-classroom', [8.2, 7.4, 1]], ['layer-reports', [9.4, 1.9, 1]]];
+const LAYERS = [['layer-lessons', [8.3, 9.5, -2]], ['layer-classroom', [4.3, 5.4, -3.6]], ['layer-reports', [10.9, 1.4, 1.7]]];
 const $ = (id) => document.getElementById(id);
 
 // Keeps each name level with its layer, joined by a line, while the model turns.

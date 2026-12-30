@@ -3,10 +3,10 @@ import { buildSchool } from './blueprint.js';
 import { element } from './format.js';
 import { start } from './fx.js';
 import { listenForInspector } from './inspector.js';
-import { PAVILION_FEATURES, featuresOf } from './model-features.js';
+import { MINIATURE_FEATURES, featuresOf } from './model-features.js';
 import { isStill } from './motion-setting.js';
 import { registerCommands } from './palette.js';
-import { LIGHTS, PavilionStage } from './pavilion-stage.js';
+import { LIGHTS, MiniatureStage } from './miniature-stage.js';
 import { Simulation } from './simulation.js';
 import { Stage } from './stage.js';
 import { projects } from './store.js';
@@ -17,10 +17,10 @@ import { fillStylePicker } from './view-styles.js';
 const AWAKE_MILLISECONDS = 1200;
 const DOT_LIFT = 34; // pixels
 const isPhone = window.matchMedia('(max-width: 860px)').matches; // the panels sit below the model there
-const VIEW = { turn: -0.2, tilt: 0.2, zoom: 1, frame: isPhone ? [-0.12, 0] : [0, -0.02], fit: isPhone ? [0.84, 0.8] : [0.56, 0.76], build: 1 };
-const PAVILION = {
-  id: 'pavilion', kind: 'sample', name: 'Learning pavilion', facts: 'Two floors around a tree', people: 0, rooms: 0,
-  about: 'A made-up building with no straight walls. It’s here to explore, not to run drills in: the drill model only covers one floor.',
+const VIEW = { turn: 0.16, tilt: 0.24, zoom: 1, frame: isPhone ? [-0.12, 0] : [0, -0.02], fit: isPhone ? [0.84, 0.8] : [0.62, 0.8], build: 1 };
+const MINIATURE = {
+  id: 'miniature', kind: 'sample', name: 'ClearPath campus', facts: 'A school in miniature', people: 0, rooms: 0,
+  about: 'A made-up school, built like a model you’d see in a museum. It’s here to explore, not to run drills in: the drill model only covers one floor.',
 };
 const $ = (id) => document.getElementById(id);
 
@@ -31,7 +31,7 @@ const describe = ({ id, kind, name, blueprint, about, href }) => {
   return { id, kind, name, school, about, href, people, rooms: school.rooms.length, facts: `${people} students, ${school.rooms.length} rooms` };
 };
 const models = [
-  PAVILION,
+  MINIATURE,
   ...TEMPLATES.map((t) => describe({ id: t.id, kind: 'sample', name: t.name, about: `${t.about}. Made up for practice.`, blueprint: t.create().blueprint, href: `template=${t.id}` })),
   ...projects.all.filter((p) => !p.template).map((p) => describe({ id: p.id, kind: 'mine', name: p.name, about: 'Your own practice model, saved in this browser.', blueprint: p.blueprint, href: `project=${p.id}` })),
 ].filter(Boolean);
@@ -40,17 +40,17 @@ let current = null;
 let features = [];
 let chosen = null;
 let light = 'morning';
-let pavilion = null;
+let miniature = null;
 let stage = null;
 let drill = null;
 let awakeUntil = 0;
 let turning = false;
 
-const onPavilion = () => current?.id === PAVILION.id;
+const onMiniature = () => current?.id === MINIATURE.id;
 const wake = () => { awakeUntil = performance.now() + AWAKE_MILLISECONDS; start(frameSchool); };
 
 function frameSchool(elapsed, now) {
-  if (!stage || onPavilion()) return false;
+  if (!stage || onMiniature()) return false;
   if (turning && !isStill() && stage.solid) stage.solid.turn += elapsed * 0.3;
   stage.draw(drill, new Set(), 0, now);
   placeSpots();
@@ -63,14 +63,14 @@ function placeSpots() {
   [...$('spots').children].forEach((dot, i) => {
     const { at } = features[i];
     let spot;
-    if (onPavilion()) {
-      const p = pavilion.view.toScreen(at);
+    if (onMiniature()) {
+      const p = miniature.view.toScreen(at);
       spot = { x: p.x * box.width, y: p.y * box.height };
     } else if (stage.solid?.camera) {
       const p = stage.solid.toScreen(at.x, at.y, 3);
       spot = { x: p.x / stage.solid.ratio, y: p.y / stage.solid.ratio };
     } else return;
-    const lift = onPavilion() ? 0 : DOT_LIFT; // clear of the room names and exit signs
+    const lift = onMiniature() ? 0 : DOT_LIFT; // clear of the room names and exit signs
     dot.style.transform = `translate(${spot.x}px, ${spot.y - lift}px) translate(-50%, -50%)`;
   });
 }
@@ -107,22 +107,22 @@ function showFeatures() {
   choose(-1);
 }
 
-async function openPavilion() {
-  if (pavilion) return;
+async function openMiniature() {
+  if (miniature) return;
   $('loader').hidden = false;
   try {
-    pavilion = await PavilionStage.open($('pavilion-view'), {
+    miniature = await MiniatureStage.open($('miniature-view'), {
       onProgress: (share) => $('loader').style.setProperty('--loaded', share.toFixed(3)),
-      onFrame: () => { if (onPavilion()) placeSpots(); },
+      onFrame: () => { if (onMiniature()) placeSpots(); },
     });
-    pavilion.go(VIEW, { now: true });
+    miniature.go(VIEW, { now: true });
     $('loader').hidden = true;
-    if (pavilion.view.isPictures) PAVILION.about += ' This browser can’t draw it live, so you’re turning pictures of the model taken ahead of time.';
+    if (miniature.view.isPictures) MINIATURE.about += ' This browser can’t draw it live, so you’re turning pictures of the model taken ahead of time.';
   } catch (error) {
     console.warn(error.message);
     $('loader').hidden = true;
     $('viewport').classList.add('poster');
-    PAVILION.about += ' This is a still picture: the model couldn’t be loaded.';
+    MINIATURE.about += ' This is a still picture: the model couldn’t be loaded.';
   }
 }
 
@@ -136,19 +136,19 @@ function openSchool(school) {
 }
 
 async function open(id, { build = true } = {}) {
-  current = models.find((model) => model.id === id) ?? PAVILION;
+  current = models.find((model) => model.id === id) ?? MINIATURE;
   history.replaceState(null, '', `#${current.id}`);
   $('name').textContent = current.name;
-  $('open').hidden = onPavilion();
+  $('open').hidden = onMiniature();
   $('open').href = `simulator.html?${current.href}&build`;
   $('models').querySelectorAll('button').forEach((node) => node.setAttribute('aria-pressed', String(node.dataset.id === current.id)));
-  $('pavilion-view').hidden = !onPavilion();
-  $('school-space').hidden = onPavilion();
+  $('miniature-view').hidden = !onMiniature();
+  $('school-space').hidden = onMiniature();
   $('loader').hidden = true;
-  if (onPavilion()) await openPavilion();
+  if (onMiniature()) await openMiniature();
   else openSchool(current.school);
   $('about').textContent = current.about;
-  features = onPavilion() ? (pavilion ? PAVILION_FEATURES : []) : featuresOf(current.school);
+  features = onMiniature() ? (miniature ? MINIATURE_FEATURES : []) : featuresOf(current.school);
   showFeatures();
   applyStyle();
   if (build) rebuild();
@@ -157,7 +157,7 @@ async function open(id, { build = true } = {}) {
 
 function applyStyle() {
   const style = $('styles').querySelector(':checked').value;
-  if (onPavilion()) pavilion?.go({ style, light });
+  if (onMiniature()) miniature?.go({ style, light });
   else {
     stage.setStyle(style);
     stage.solid?.setLight(light);
@@ -166,16 +166,16 @@ function applyStyle() {
 }
 
 function rebuild() {
-  if (onPavilion()) pavilion?.rebuild();
+  if (onMiniature()) miniature?.rebuild();
   else stage.assemble();
   wake();
 }
 
 function reset() {
   setTurning(false);
-  if (onPavilion()) {
-    pavilion.view.pan = [0, 0];
-    pavilion.go(VIEW);
+  if (onMiniature()) {
+    miniature.view.pan = [0, 0];
+    miniature.go(VIEW);
   } else stage.faceForward();
   wake();
 }
@@ -183,8 +183,8 @@ function reset() {
 function setTurning(on) {
   turning = on;
   $('orbit').setAttribute('aria-pressed', String(on));
-  if (pavilion) pavilion.orbiting = on && onPavilion();
-  pavilion?.wake();
+  if (miniature) miniature.orbiting = on && onMiniature();
+  miniature?.wake();
   wake();
 }
 
@@ -201,7 +201,7 @@ function showModels() {
     button.type = 'button';
     button.dataset.id = model.id;
     button.setAttribute('aria-pressed', String(model.id === current?.id));
-    model.picture ??= model.school ? pictureOf(model.school, { width: 176, height: 116 }) : 'samples/icon.svg';
+    model.picture ??= model.school ? pictureOf(model.school, { width: 176, height: 116 }) : 'models/miniature/studio-10.webp';
     const image = Object.assign(new Image(88, 58), { src: model.picture, alt: '' });
     image.dataset.piecesOn = '';
     const words = element('span', model.name);
@@ -233,8 +233,8 @@ function listen() {
     applyStyle();
   });
   $('replay').addEventListener('click', rebuild);
-  $('zoom-in').addEventListener('click', () => { if (onPavilion()) pavilion.zoomBy(1.25); else stage.zoom(1); wake(); });
-  $('zoom-out').addEventListener('click', () => { if (onPavilion()) pavilion.zoomBy(0.8); else stage.zoom(-1); wake(); });
+  $('zoom-in').addEventListener('click', () => { if (onMiniature()) miniature.zoomBy(1.25); else stage.zoom(1); wake(); });
+  $('zoom-out').addEventListener('click', () => { if (onMiniature()) miniature.zoomBy(0.8); else stage.zoom(-1); wake(); });
   $('reset').addEventListener('click', reset);
   $('fullscreen').addEventListener('click', () => (document.fullscreenElement ? document.exitFullscreen() : $('content').requestFullscreen()));
   ['pointermove', 'click', 'keydown', 'wheel', 'clearpath-settings'].forEach((type) => window.addEventListener(type, wake, { passive: true }));
