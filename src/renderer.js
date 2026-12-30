@@ -1,32 +1,22 @@
 // Draws the school like the evacuation maps on school walls: black walls,
 // green escape routes, and running-man signs at the exits.
 import { FLOOR, WALL } from './school.js';
-import { getRoutes } from './routes.js';
+import { CrowdView } from './crowd-view.js';
+import { walkingPath } from './routes.js';
+import { SIGN_GREEN, SIGN_RED, drawSign } from './signs.js';
 
 const LABEL_SHARE = 62; // label height is this fraction of the map's longer side
 const SIDE_MARGIN = 5; // space around the school for exit signs, in label heights
 const END_MARGIN = 3.6;
 const SIGN = 2.5; // sign size, in label heights
-const HEAT_FADE_PER_SECOND = 0.35;
-const HEAT_FULL = 5; // person-seconds of waiting that turns a cell fully red
 const COLORS = {
   room: '#ffffff', hallway: '#c9ecd7', wall: '#14201b', label: '#4d5a53',
-  open: '#00784a', blocked: '#cf2a1e', walk: '#14201b', chair: '#0b57b7',
+  open: SIGN_GREEN, blocked: SIGN_RED, walk: '#14201b', chair: '#0b57b7',
 };
-const RUNNER = new Path2D('M13.4 8.2 11 13.6l3.7 2.6-1 4.6M11 13.6 9 17.4l-4.6.5M13.4 8.2l3.4 3.2 3.4-1M13.4 8.2 9 8.6 7.4 12.2');
-const CROSS = new Path2D('M6.5 6.5l11 11M17.5 6.5l-11 11');
-
-// The neighbor that is closest to the exit.
-function nextCell(neighbors, cell, distance) {
-  return neighbors[cell].reduce((best, next) =>
-    (distance[next.cell] < distance[best] ? next.cell : best), cell);
-}
-
 export class Renderer {
   constructor(canvas, school) {
     this.canvas = canvas;
     this.context = canvas.getContext('2d');
-    this.heatPicture = document.createElement('canvas');
     this.stillPictures = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     this.setSchool(school);
   }
@@ -41,25 +31,22 @@ export class Renderer {
     this.building = this.findStrips();
     this.changes = [];
     this.paths = [];
-    Object.assign(this.heatPicture, { width: school.width, height: school.height });
+    this.fire = [];
     this.reset();
     this.resize();
   }
 
   reset() {
-    this.heat = new Float32Array(this.school.cells.length);
-    this.lastWaiting = new Float64Array(this.school.cells.length);
-    this.drawn = new Map(); // where each dot was last drawn, for smooth motion
+    this.crowd = new CrowdView(this.school);
   }
 
   // Use the largest size that fits the space around the map.
-  resize() {
+  resize(ratio = window.devicePixelRatio || 1) {
     this.canvas.style.height = '0'; // so the old size doesn't affect the space we measure
     const space = this.canvas.parentElement.getBoundingClientRect();
     if (space.width === 0) return;
     const shape = this.fullWidth / this.fullHeight;
     const width = space.height > 0 ? Math.min(space.width, space.height * shape) : space.width;
-    const ratio = window.devicePixelRatio || 1;
     this.canvas.style.width = `${width}px`;
     this.canvas.style.height = `${width / shape}px`;
     this.canvas.width = Math.round(width * ratio);
@@ -127,23 +114,10 @@ export class Renderer {
   }
 
   // Trace the way from each reassigned room to its new exit.
-  setPlanChanges(changes) {
-    const { width, rooms, exits } = this.school;
-    const { neighbors, toExit } = getRoutes(this.school);
+  setPlanChanges(changes, routeSchool = this.school) {
     this.changes = changes;
-    this.paths = changes.map(({ room, to }) => {
-      const start = rooms.find((r) => r.name === room);
-      const distance = toExit.get(exits.find((e) => e.name === to).id);
-      let cell = Math.floor(start.y + start.h / 2) * width + Math.floor(start.x + start.w / 2);
-      const points = [];
-      while (distance[cell] > 0 && points.length < distance.length) {
-        points.push({ x: (cell % width) + 0.5, y: Math.floor(cell / width) + 0.5 });
-        const next = nextCell(neighbors, cell, distance);
-        if (next === cell) break;
-        cell = next;
-      }
-      return points;
-    });
+    this.paths = changes.map(({ room, to }) => walkingPath(routeSchool, room,
+      this.school.exits.find((exit) => exit.name === to).id));
   }
 
   draw(simulation, closedExits, simulatedSeconds, now) {
@@ -153,11 +127,13 @@ export class Renderer {
     c.setTransform(this.scale, 0, 0, this.scale, this.marginX * this.scale, this.marginY * this.scale);
 
     this.drawStrips((strip) => strip.color !== COLORS.wall);
-    this.updateHeat(simulation.waiting, simulatedSeconds);
-    this.drawHeat();
+    this.crowd.update(simulation, simulatedSeconds);
+    c.imageSmoothingQuality = 'high';
+    c.drawImage(this.crowd.heatPicture(), 0, 0, this.school.width, this.school.height);
     this.drawStrips((strip) => strip.color === COLORS.wall);
     this.drawPaths(simulation.seconds > 0 ? 0.35 : 1, now);
-    this.drawStudents(simulation.students, simulatedSeconds);
+    this.drawFire(now);
+    this.drawStudents(simulation.students);
     this.drawRoomNames();
     this.drawExits(closedExits);
   }
@@ -170,27 +146,13 @@ export class Renderer {
     }
   }
 
-  updateHeat(waiting, simulatedSeconds) {
-    const keep = Math.exp(-HEAT_FADE_PER_SECOND * simulatedSeconds);
-    for (let i = 0; i < waiting.length; i++) {
-      this.heat[i] = this.heat[i] * keep + waiting[i] - this.lastWaiting[i];
-      this.lastWaiting[i] = waiting[i];
+  drawFire(now) {
+    const c = this.context;
+    for (const cell of this.fire) {
+      const flicker = this.stillPictures ? 0.5 : 0.5 + 0.5 * Math.sin(now / 130 + cell * 1.7);
+      c.fillStyle = `rgb(255, ${Math.round(90 + flicker * 110)}, 30)`;
+      c.fillRect(cell % this.school.width, Math.floor(cell / this.school.width), 1.04, 1.04);
     }
-  }
-
-  // One pixel per cell, stretched over the map so the edges blur softly.
-  drawHeat() {
-    const { width, height } = this.school;
-    const small = this.heatPicture.getContext('2d');
-    const pixels = small.createImageData(width, height);
-    this.heat.forEach((value, i) => {
-      if (value < 0.1) return;
-      const strength = Math.min(value / HEAT_FULL, 1);
-      pixels.data.set([255 - 30 * strength, 150 - 105 * strength, 40, 60 + 170 * strength], i * 4);
-    });
-    small.putImageData(pixels, 0, 0);
-    this.context.imageSmoothingQuality = 'high';
-    this.context.drawImage(this.heatPicture, 0, 0, width, height);
   }
 
   drawPaths(strength, now) {
@@ -227,18 +189,11 @@ export class Renderer {
     }
   }
 
-  drawStudents(students, simulatedSeconds) {
-    const { width } = this.school;
+  drawStudents(students) {
     const c = this.context;
-    const glide = 1 - Math.exp(-5 * simulatedSeconds);
     for (const s of students) {
       if (s.status === 'safe') continue;
-      const x = (s.cell % width) + 0.5;
-      const y = Math.floor(s.cell / width) + 0.5;
-      const old = this.drawn.get(s.id) ?? { x, y };
-      const at = { x: old.x + (x - old.x) * glide, y: old.y + (y - old.y) * glide };
-      this.drawn.set(s.id, at);
-
+      const at = this.crowd.places.get(s.id);
       c.fillStyle = s.status === 'stranded' ? COLORS.blocked
         : s.wheelchair ? COLORS.chair : COLORS.walk;
       c.beginPath();
@@ -252,20 +207,32 @@ export class Renderer {
     }
   }
 
+  drawYouAreHere(room) {
+    const c = this.context;
+    const [x, y] = [room.x + room.w / 2, room.y + room.h / 2];
+    c.fillStyle = COLORS.chair;
+    c.strokeStyle = '#fff';
+    c.lineWidth = this.labelSize * 0.3;
+    c.beginPath();
+    c.arc(x, y, this.labelSize * 0.8, 0, Math.PI * 2);
+    c.fill();
+    c.stroke();
+    this.setFont(800, 1.15);
+    c.lineWidth = this.labelSize * 0.5;
+    c.strokeText('You are here', x, y + this.labelSize * 1.9);
+    c.fillText('You are here', x, y + this.labelSize * 1.9);
+  }
+
   drawExits(closedExits) {
     const c = this.context;
     const size = this.labelSize * SIGN;
     for (const exit of this.school.exits) {
       const blocked = closedExits.has(exit.id);
-      const color = blocked ? COLORS.blocked : COLORS.open;
-      c.fillStyle = color;
+      c.fillStyle = blocked ? COLORS.blocked : COLORS.open;
       c.fillRect(exit.x, exit.y, exit.w, exit.h);
 
       const sign = this.signPosition(exit);
-      c.beginPath();
-      c.roundRect(sign.x - size / 2, sign.y - size / 2, size, size, size * 0.12);
-      c.fill();
-      this.drawSymbol(sign, size, blocked, exit.side === 'left');
+      drawSign(c, { ...sign, size, blocked, facingLeft: exit.side === 'left' });
 
       const beside = exit.side === 'top' || exit.side === 'bottom';
       const label = beside
@@ -277,27 +244,6 @@ export class Renderer {
       if (beside) c.fillText(text, label.x, label.y);
       else c.fillText(text, label.x, label.y, label.width);
     }
-  }
-
-  drawSymbol(center, size, blocked, facingLeft) {
-    const c = this.context;
-    const unit = size / 24;
-    c.save();
-    c.translate(center.x, center.y);
-    c.scale(facingLeft ? -unit : unit, unit);
-    c.translate(-12, -12);
-    c.strokeStyle = '#fff';
-    c.fillStyle = '#fff';
-    c.lineCap = 'round';
-    c.lineJoin = 'round';
-    c.lineWidth = blocked ? 3.4 : 2.4;
-    c.stroke(blocked ? CROSS : RUNNER);
-    if (!blocked) {
-      c.beginPath();
-      c.arc(14.8, 4.6, 2.1, 0, Math.PI * 2);
-      c.fill();
-    }
-    c.restore();
   }
 
   setFont(weight, size) {

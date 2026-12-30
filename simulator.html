@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Simulator | ClearPath</title>
+  <meta name="description" content="Block an exit, sound the alarm, and see how a school gets out.">
+  <link rel="icon" href="samples/icon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800;900&display=swap">
+  <link rel="stylesheet" href="site.css">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="editor.css">
+</head>
+<body>
+  <svg class="visually-hidden" aria-hidden="true">
+    <symbol id="runner" viewBox="0 0 24 24">
+      <circle cx="14.8" cy="4.6" r="2.1" fill="currentColor"/>
+      <path d="M13.4 8.2 11 13.6l3.7 2.6-1 4.6M11 13.6 9 17.4l-4.6.5M13.4 8.2l3.4 3.2 3.4-1M13.4 8.2 9 8.6 7.4 12.2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="cross" viewBox="0 0 24 24">
+      <path d="M6.5 6.5l11 11M17.5 6.5l-11 11" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/>
+    </symbol>
+  </svg>
+
+  <header>
+    <a class="home-link" href="index.html" aria-label="ClearPath home">
+      <svg class="logo" aria-hidden="true"><use href="#runner"/></svg><span class="wordmark">ClearPath</span>
+    </a>
+    <p id="tagline"></p>
+    <nav aria-label="Pages">
+      <a href="simulator.html" aria-current="page">Simulator</a>
+      <a href="report.html">Safety report</a>
+      <a href="posters.html">Room posters</a>
+      <a href="how-it-works.html">How it works</a>
+    </nav>
+    <div class="tools">
+      <button id="back-to-sample" type="button" hidden>Sample school</button>
+      <button id="open-editor" type="button">Use your own floor plan</button>
+    </div>
+  </header>
+  <h1 class="visually-hidden">ClearPath simulator</h1>
+
+  <main id="simulator">
+    <section class="stage" aria-label="School map">
+      <div class="readout">
+        <span id="clock">0:00</span>
+        <dl>
+          <div><dt>inside</dt><dd id="inside">0</dd></div>
+          <div class="safe"><dt>safe</dt><dd id="safe">0</dd></div>
+          <div id="stranded-box" hidden><dt>no way out</dt><dd id="stranded">0</dd></div>
+        </dl>
+        <ul class="legend">
+          <li><i class="dot walk"></i>Student</li>
+          <li><i class="dot chair"></i>Wheelchair user</li>
+          <li><i class="heat"></i>Crowd stuck</li>
+        </ul>
+        <fieldset class="switch view-switch" id="view-switch">
+          <legend class="visually-hidden">Map view</legend>
+          <label><input type="radio" name="view" value="3d"><span>3D</span></label>
+          <label><input type="radio" name="view" value="flat" checked><span>Flat</span></label>
+        </fieldset>
+      </div>
+
+      <div class="map-space flat" id="map-space">
+        <canvas id="map3d" aria-hidden="true"></canvas>
+        <canvas id="labels3d" role="img" aria-label="3D school with students moving to the exits. Drag to turn it."></canvas>
+        <canvas id="map" role="img" aria-label="Floor plan with students moving to the exits. Use the exit switches to block an exit."></canvas>
+      </div>
+
+      <div class="dock">
+        <button id="play" class="alarm" type="button">Sound the alarm</button>
+        <button id="reset" type="button">Reset</button>
+        <figure>
+          <svg viewBox="0 0 600 100" preserveAspectRatio="none" role="img" aria-label="Chart of how many people are safe over time">
+            <path id="curve-fill"/><path id="curve-before"/><path id="curve-now"/>
+          </svg>
+          <figcaption>
+            <span>People safe over time</span>
+            <span id="curve-before-key" hidden><i></i>run before</span>
+            <span id="curve-end">60 s</span>
+          </figcaption>
+        </figure>
+        <fieldset class="switch" id="speed">
+          <legend class="visually-hidden">Playback speed</legend>
+          <label><input type="radio" name="speed" value="1"><span>1×</span></label>
+          <label><input type="radio" name="speed" value="4" checked><span>4×</span></label>
+          <label><input type="radio" name="speed" value="12"><span>12×</span></label>
+        </fieldset>
+      </div>
+    </section>
+
+    <aside>
+      <section>
+        <h2>Block an exit</h2>
+        <p class="hint">Try it before the alarm, or while everyone is moving.</p>
+        <div id="exits"></div>
+        <label class="fire-row" for="fire">Fire blocking a hallway
+          <select id="fire"></select>
+        </label>
+        <label class="stepper" for="wheelchairs"><span>Wheelchair users</span><output id="wheelchairs-value">4</output></label>
+        <input id="wheelchairs" type="range" min="0" max="12" value="4">
+      </section>
+
+      <section>
+        <h2>Find a faster plan</h2>
+        <p class="hint" id="plan-status" role="status"></p>
+        <div id="plan-result" hidden>
+          <p class="saving"><b id="saved-time"></b> faster</p>
+          <fieldset class="versus">
+            <legend class="visually-hidden">Plan to use</legend>
+            <label>
+              <input type="radio" name="plan" id="use-nearest">
+              <span>Nearest exit</span><b id="before-time"></b><i class="bar"></i>
+            </label>
+            <label class="better">
+              <input type="radio" name="plan" id="use-clearpath" checked>
+              <span>ClearPath plan</span><b id="after-time"></b><i class="bar" id="after-bar"></i>
+            </label>
+          </fieldset>
+          <ul id="plan-changes"></ul>
+          <p class="hint">Everyone else uses their nearest exit. Wheelchair users always get a step-free one.</p>
+        </div>
+        <button id="find-plan" class="primary" type="button">Find a faster plan</button>
+      </section>
+
+      <section id="results-box" aria-live="polite" hidden>
+        <h2>Your runs</h2>
+        <ol id="results"></ol>
+      </section>
+
+      <section>
+        <h2>Use it at school</h2>
+        <p class="next-links">
+          <a href="report.html">Test every exit and get a report</a>
+          <a href="posters.html">Print a poster for each room</a>
+        </p>
+      </section>
+
+      <p class="disclaimer">A planning aid. It is not certified safety software.</p>
+    </aside>
+  </main>
+
+  <main id="editor" hidden>
+    <section class="stage" aria-label="Map editor">
+      <div id="toolbar" class="toolbar" role="toolbar" aria-label="Drawing tools" hidden>
+        <button type="button" data-pick-tool="select"><svg viewBox="0 0 20 20"><path d="M5 3l10 7-4.5 1L8 15.5z"/></svg>Select</button>
+        <button type="button" data-pick-tool="room"><svg viewBox="0 0 20 20"><path d="M3 4h14v12H3z"/></svg>Room</button>
+        <button type="button" data-pick-tool="hallway"><svg viewBox="0 0 20 20"><path d="M2 7h16M2 13h16"/></svg>Hallway</button>
+        <button type="button" data-pick-tool="door"><svg viewBox="0 0 20 20"><path d="M2 15h4M14 15h4M6 15V6a9 9 0 0 1 8 9"/></svg>Door</button>
+        <button type="button" data-pick-tool="exit"><svg viewBox="0 0 24 24" class="solid"><use href="#runner"/></svg>Exit</button>
+        <button type="button" id="undo"><svg viewBox="0 0 20 20"><path d="M7 4L3 8l4 4M3 8h9a4 4 0 0 1 0 8H8"/></svg>Undo</button>
+      </div>
+      <div id="editor-start" class="start">
+        <div>
+          <h2>Test your own school</h2>
+          <p>Add a picture of one floor. ClearPath finds the rooms, doors and exits, and you fix anything it gets wrong.</p>
+          <label class="drop" for="picture-file"><strong>Choose a picture</strong><span>or drop one here</span></label>
+          <p class="hint">Straight, printed plans work best. The picture is read on this computer, not uploaded.</p>
+        </div>
+        <button id="use-sample" type="button" class="thumbnail">
+          <img src="samples/floor-plan.svg" alt="">
+          <span>No picture? Try this one</span>
+        </button>
+      </div>
+      <div class="map-space"><svg id="drawing" data-tool="select" hidden></svg></div>
+    </section>
+
+    <aside id="editor-panel" hidden>
+      <section>
+        <h2>Read the picture</h2>
+        <p id="read-status" role="status"></p>
+        <div id="unsure-box" hidden>
+          <h3>Please check</h3>
+          <ul id="unsure"></ul>
+        </div>
+        <button id="read-plan" class="primary" type="button">Find the rooms</button>
+        <p class="links">
+          <label for="picture-file">Use another picture</label>
+          <button id="read-with-claude" type="button" hidden>Send to Claude instead (paid)</button>
+        </p>
+        <input id="picture-file" class="visually-hidden" type="file" accept="image/png,image/jpeg,image/webp">
+      </section>
+
+      <div id="map-details">
+        <form id="item-form" onsubmit="return false" hidden>
+          <h2 id="item-title"></h2>
+          <label id="name-row" class="field">Name <input id="item-name" type="text" maxlength="40"></label>
+          <label id="kind-row" class="field">Type
+            <select id="item-kind">
+              <option value="classroom">Classroom</option>
+              <option value="shared">Large shared room</option>
+              <option value="small">Small room</option>
+              <option value="hallway">Hallway</option>
+            </select>
+          </label>
+          <label id="students-row" class="field">Students <input id="item-students" type="number" min="0" max="500"></label>
+          <label id="double-row" class="check"><input id="item-double" type="checkbox"> Double door</label>
+          <label id="step-free-row" class="check"><input id="item-step-free" type="checkbox"> Step-free (no stairs)</label>
+          <button id="delete-item" type="button">Delete</button>
+        </form>
+        <section>
+          <h2>Check the map</h2>
+          <label class="field">Building width in meters <input id="building-width" type="number" min="10" max="250"></label>
+          <ul id="problems"></ul>
+          <p id="no-problems" class="ready">Everyone has a way out.</p>
+          <button id="run-school" class="primary" type="button">Run this school</button>
+        </section>
+      </div>
+    </aside>
+  </main>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

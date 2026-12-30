@@ -86,12 +86,16 @@ export class EditorPanel {
     $('read-plan').addEventListener('click', () => this.read(readPicture));
     $('read-with-claude').addEventListener('click', () => this.read(readWithClaude));
     $('undo').addEventListener('click', () => this.editor.undo());
-    $('run-school').addEventListener('click', () => this.onRun(this.school));
+    $('run-school').addEventListener('click', () => this.onRun(this.school, this.editor.blueprint));
     $('delete-item').addEventListener('click', () => this.editor.deleteSelected());
     document.querySelectorAll('[data-pick-tool]').forEach((button) =>
       button.addEventListener('click', () => this.editor.setTool(button.dataset.pickTool)));
     this.listenToForm();
     this.checkConnection();
+  }
+
+  get hasPicture() {
+    return Boolean(this.editor.picture);
   }
 
   listenToForm() {

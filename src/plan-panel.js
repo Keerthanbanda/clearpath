@@ -84,7 +84,7 @@ export class PlanPanel {
     this.setStatus(`Averages from ${found.testCrowds} new crowds, after testing ${found.simulations} evacuations.`);
     this.showResult();
     $('use-clearpath').checked = true;
-    this.onPlanFound();
+    this.onPlanFound(found.plan);
   }
 
   showResult() {

@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How it works | ClearPath</title>
+  <meta name="description" content="The ideas behind ClearPath, the numbers it uses, and what it can't do.">
+  <link rel="icon" href="samples/icon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800;900&display=swap">
+  <link rel="stylesheet" href="site.css">
+  <link rel="stylesheet" href="pages.css">
+</head>
+<body>
+  <svg class="visually-hidden" aria-hidden="true">
+    <symbol id="runner" viewBox="0 0 24 24">
+      <circle cx="14.8" cy="4.6" r="2.1" fill="currentColor"/>
+      <path d="M13.4 8.2 11 13.6l3.7 2.6-1 4.6M11 13.6 9 17.4l-4.6.5M13.4 8.2l3.4 3.2 3.4-1M13.4 8.2 9 8.6 7.4 12.2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="cross" viewBox="0 0 24 24">
+      <path d="M6.5 6.5l11 11M17.5 6.5l-11 11" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/>
+    </symbol>
+  </svg>
+
+  <header>
+    <a class="home-link" href="index.html" aria-label="ClearPath home">
+      <svg class="logo" aria-hidden="true"><use href="#runner"/></svg><span class="wordmark">ClearPath</span>
+    </a>
+    <nav aria-label="Pages">
+      <a href="simulator.html">Simulator</a>
+      <a href="report.html">Safety report</a>
+      <a href="posters.html">Room posters</a>
+      <a href="how-it-works.html" aria-current="page">How it works</a>
+    </nav>
+  </header>
+
+  <main class="page how">
+    <h1>How it works</h1>
+
+    <section class="split">
+      <div>
+        <h2>Every spot knows the way out</h2>
+        <p class="lead">The school is a grid of half-meter squares. ClearPath starts at the exits and works backward, writing the walking distance on every square. To leave, a student just steps to a lower number.</p>
+        <p>Darker green is closer to an exit. Block one and watch the distances change.</p>
+        <div id="distance-exits" class="toggles"></div>
+      </div>
+      <div class="distance-map"><canvas id="distance" role="img" aria-label="The school colored by walking distance to the nearest open exit"></canvas></div>
+    </section>
+
+    <section class="split">
+      <div>
+        <h2>Doors make the crowds</h2>
+        <p class="lead">Two people can’t stand on the same square, and a door only lets so many through each second. That’s all it takes for lines to form.</p>
+      </div>
+      <div>
+        <h2>The planner learns by trying</h2>
+        <p class="lead">It finds the exit that finishes last and tries sending each of its rooms somewhere else. Every try is a full evacuation. The winner has to prove itself on 20 crowds it has never seen.</p>
+      </div>
+    </section>
+
+    <section class="split">
+      <div>
+        <h2>Reading a floor plan</h2>
+        <p class="lead">ClearPath straightens the picture, removes shadows and follows the long dark lines. Closed-in spaces are rooms. Gaps in the lines are doors.</p>
+      </div>
+      <div>
+        <h2>Where the AI is</h2>
+        <p class="lead">Tesseract, a free neural network, reads the room names inside your browser. The simulation and planner are regular algorithms. Claude Code, an AI coding assistant, wrote the code.</p>
+      </div>
+    </section>
+
+    <section>
+      <h2>The numbers behind it</h2>
+      <table>
+        <thead><tr><th scope="col">What</th><th scope="col">ClearPath uses</th><th scope="col">What research says</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Walking speed</th><td>1.0 to 1.4 m/s</td><td>1.19 m/s is the usual engineering value. <a href="https://files.thunderheadeng.com/support/files/verification_validation_2018_4.pdf">Pathfinder validation, 2018</a></td></tr>
+          <tr><th scope="row">People through a door</th><td>1.3 per second for each meter</td><td>1.32 is the engineering maximum. <a href="https://files.thunderheadeng.com/support/files/verification_validation_2018_4.pdf">Pathfinder validation, 2018</a>. Young children in two drills averaged 1.0 to 1.2. <a href="https://www.open-access.bcu.ac.uk/16624/1/s10694-025-01793-z.pdf">Hashempour and others, 2025</a></td></tr>
+          <tr><th scope="row">Time before walking</th><td>4 to 16 seconds</td><td>4 to 166 seconds for ages 6 to 16 in a Spanish school, so real drills can start much slower. <a href="https://www.open-access.bcu.ac.uk/16624/1/s10694-025-01793-z.pdf">Reported in Hashempour and others, 2025</a></td></tr>
+          <tr><th scope="row">Wheelchair speed</th><td>0.8 m/s</td><td>Our estimate. We haven’t found a source we could check.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section>
+      <h2>What it can’t do</h2>
+      <ul class="limits">
+        <li>It handles one floor. There are no stairs between floors.</li>
+        <li>Everyone stays calm and follows the plan. Real people stop, turn back and look for friends.</li>
+        <li>A fire blocks a hallway, but it doesn’t spread or make smoke.</li>
+        <li>The floor plan reader was tested on made-up plans. It can’t read curved or diagonal walls.</li>
+        <li>The planner finds good plans, not always the best one possible.</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer>
+    <span>ClearPath is a planning aid. It is not certified safety software.</span>
+    <span>Built for Cosmo Hacks 2026. <a href="https://github.com/Keerthanbanda/clearpath">See the code</a></span>
+  </footer>
+
+  <script type="module" src="src/how-page.js"></script>
+</body>
+</html>

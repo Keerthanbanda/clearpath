@@ -63,3 +63,20 @@ export function nearestRoute(school, exits) {
   return Float64Array.from(school.cells, (_, cell) =>
     Math.min(Infinity, ...routes.map((route) => route[cell])));
 }
+
+// The way from the middle of a room to an exit, as a list of points.
+export function walkingPath(school, roomName, exitId) {
+  const { neighbors, toExit } = getRoutes(school);
+  const room = school.rooms.find((r) => r.name === roomName);
+  const distance = toExit.get(exitId);
+  let cell = Math.floor(room.y + room.h / 2) * school.width + Math.floor(room.x + room.w / 2);
+  if (!Number.isFinite(distance[cell])) return [];
+
+  const points = [];
+  while (distance[cell] > 0) {
+    points.push({ x: (cell % school.width) + 0.5, y: Math.floor(cell / school.width) + 0.5 });
+    cell = neighbors[cell].reduce((best, next) =>
+      (distance[next.cell] < distance[best] ? next.cell : best), cell);
+  }
+  return [...points, { x: (cell % school.width) + 0.5, y: Math.floor(cell / school.width) + 0.5 }];
+}

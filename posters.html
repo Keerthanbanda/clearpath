@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Room posters | ClearPath</title>
+  <meta name="description" content="Print an evacuation map for every room in your school.">
+  <link rel="icon" href="samples/icon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800;900&display=swap">
+  <link rel="stylesheet" href="site.css">
+  <link rel="stylesheet" href="pages.css">
+</head>
+<body>
+  <svg class="visually-hidden" aria-hidden="true">
+    <symbol id="runner" viewBox="0 0 24 24">
+      <circle cx="14.8" cy="4.6" r="2.1" fill="currentColor"/>
+      <path d="M13.4 8.2 11 13.6l3.7 2.6-1 4.6M11 13.6 9 17.4l-4.6.5M13.4 8.2l3.4 3.2 3.4-1M13.4 8.2 9 8.6 7.4 12.2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="cross" viewBox="0 0 24 24">
+      <path d="M6.5 6.5l11 11M17.5 6.5l-11 11" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/>
+    </symbol>
+  </svg>
+
+  <header>
+    <a class="home-link" href="index.html" aria-label="ClearPath home">
+      <svg class="logo" aria-hidden="true"><use href="#runner"/></svg><span class="wordmark">ClearPath</span>
+    </a>
+    <nav aria-label="Pages">
+      <a href="simulator.html">Simulator</a>
+      <a href="report.html">Safety report</a>
+      <a href="posters.html" aria-current="page">Room posters</a>
+      <a href="how-it-works.html">How it works</a>
+    </nav>
+  </header>
+
+  <main class="page">
+    <div class="page-head no-print">
+      <div>
+        <h1>Room posters</h1>
+        <p class="lead" id="posters-note"></p>
+      </div>
+      <div class="page-actions">
+        <label>Show <select id="which-room"></select></label>
+        <button class="button go" id="print" type="button">Print posters</button>
+      </div>
+    </div>
+    <div id="posters"></div>
+  </main>
+
+  <footer>
+    <span>ClearPath is a planning aid. It is not certified safety software.</span>
+    <span>Built for Cosmo Hacks 2026. <a href="https://github.com/Keerthanbanda/clearpath">See the code</a></span>
+  </footer>
+
+  <script type="module" src="src/posters-page.js"></script>
+</body>
+</html>
