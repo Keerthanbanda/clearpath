@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Settings | ClearPath</title>
+  <meta name="description" content="Choose how much ClearPath moves, how sharp it looks and how big the text is.">
+  <meta name="theme-color" content="#122f21">
+  <link rel="icon" href="samples/icon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Figtree:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="site.css">
+  <link rel="stylesheet" href="motion.css">
+  <link rel="stylesheet" href="pages.css">
+  <script src="src/shell.js"></script>
+</head>
+<body>
+  <site-header page="settings"></site-header>
+  <main id="content" class="wrap settings-page">
+    <div class="page-top"><h1 data-words>Make it comfortable</h1><p class="lead">Saved in this browser. Changes happen right away.</p></div>
+    <div class="settings-layout">
+      <div>
+        <section><h2>Reading</h2>
+          <fieldset class="choice-row" data-choice><legend>Text size</legend><div class="switch"><label><input type="radio" name="textSize" value="0.9"><span>Small</span></label><label><input type="radio" name="textSize" value="1"><span>Normal</span></label><label><input type="radio" name="textSize" value="1.12"><span>Large</span></label><label><input type="radio" name="textSize" value="1.25"><span>Largest</span></label></div></fieldset>
+          <label class="toggle-row"><span><b>Stronger contrast</b><small>Darker text and clearer outlines.</small></span><input type="checkbox" class="toggle" role="switch" data-effect="contrast"></label>
+          <label class="toggle-row"><span><b>Sounds</b><small>Quiet clicks, and two soft notes when a drill ends. Never an alarm.</small></span><input type="checkbox" class="toggle" role="switch" id="sound"></label>
+        </section>
+        <section><h2>Motion</h2>
+          <label class="toggle-row"><span><b>Reduce motion</b><small>Turns off everything below.</small></span><input type="checkbox" class="toggle" role="switch" id="still"></label>
+          <p class="hint" id="still-note" hidden>Your computer asks for less motion, so this stays on.</p>
+          <label class="toggle-row"><span><b>Glass cursor</b><small>A drop of glass that follows the mouse.</small></span><input type="checkbox" class="toggle" role="switch" data-effect="cursor"></label>
+          <label class="toggle-row"><span><b>Cursor sparks</b><small>Small specks behind a fast mouse.</small></span><input type="checkbox" class="toggle" role="switch" data-effect="trail"></label>
+          <label class="toggle-row"><span><b>Breaking into pieces</b><small>Pictures come apart and heal when you touch them.</small></span><input type="checkbox" class="toggle" role="switch" data-effect="particles"></label>
+          <label class="toggle-row"><span><b>Magnetic buttons</b><small>Buttons lean toward the mouse.</small></span><input type="checkbox" class="toggle" role="switch" data-effect="magnetic"></label>
+          <label class="toggle-row"><span><b>Tilting pictures</b><small>Pictures turn a little in 3D.</small></span><input type="checkbox" class="toggle" role="switch" data-effect="tilt"></label>
+          <label class="toggle-row"><span><b>Scrolling effects</b><small>Parts of the page open as you scroll.</small></span><input type="checkbox" class="toggle" role="switch" data-effect="scroll"></label>
+          <label class="toggle-row"><span><b>Page transitions</b><small>A curtain between pages.</small></span><input type="checkbox" class="toggle" role="switch" data-effect="pages"></label>
+          <label class="toggle-row"><span><b>Background motion</b><small>Leaves, light and slow turning.</small></span><input type="checkbox" class="toggle" role="switch" data-effect="ambient"></label>
+          <label class="slider intensity">Strength of effects <output id="intensity-text"></output><input type="range" id="intensity" min="0.3" max="1.5" step="0.1"></label>
+        </section>
+        <section><h2>3D graphics</h2>
+          <fieldset class="choice-row" data-choice><legend>Quality</legend><div class="switch"><label><input type="radio" name="quality" value="auto"><span>Automatic</span></label><label><input type="radio" name="quality" value="low"><span>Low</span></label><label><input type="radio" name="quality" value="medium"><span>Medium</span></label><label><input type="radio" name="quality" value="high"><span>High</span></label></div></fieldset>
+          <p class="hint">Lower quality helps older computers and saves battery.</p>
+        </section>
+        <p class="run-row"><button type="button" id="reset">Reset every setting</button><span id="reset-note" role="status"></span></p>
+      </div>
+      <aside class="preview" aria-label="Try your settings">
+        <h2>Try it</h2>
+        <button type="button" class="button go preview-button" data-liquid><span>Move near me</span><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+        <div class="preview-card" data-tilt><img src="samples/floor-plan.svg" alt="A made-up floor plan" width="1400" height="1000" id="break-picture" data-pieces-on></div>
+        <button type="button" id="break">Break the picture</button>
+        <p class="hint" id="break-note" hidden>Pieces are turned off.</p>
+      </aside>
+    </div>
+  </main>
+
+  <site-footer></site-footer>
+  <script type="module" src="src/motion.js"></script>
+  <script type="module" src="src/settings-page.js"></script>
+</body>
+</html>
