@@ -4,7 +4,7 @@ import { betaZodOutputFormat } from '@anthropic-ai/sdk/helpers/beta/zod';
 import { z } from 'zod';
 import { fitsClaude } from '../src/image-size.js';
 
-const MODEL = process.env.CLEARPATH_MODEL || 'claude-opus-5-6';
+const MODEL = process.env.CLEARPATH_MODEL || 'claude-sonnet-5-6';
 const TIMEOUT_MS = 240_000;
 const JPEG_START = '/9j/'; // every JPEG file begins this way in base64
 const MOST_BASE64_CHARACTERS = 9_000_000;
