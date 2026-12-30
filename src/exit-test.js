@@ -3,7 +3,7 @@
 // share a crowd, so exits are never ranked.
 import { Simulation } from './simulation.js';
 
-const CROWDS = [301, 302, 303, 304, 305, 306];
+export const CROWDS = [301, 302, 303, 304, 305, 306];
 const mean = (numbers) => numbers.reduce((sum, n) => sum + n, 0) / numbers.length;
 
 export function testEveryExit({ school, wheelchairCount = 0, onProgress = () => {} }) {

@@ -2,29 +2,46 @@
 
 **The nearest exit isn't always the fastest way out.**
 
-ClearPath is an interactive lab for learning about evacuation drills. Build a made-up
-school, sound the alarm, and see how its doors, exits and crowds change the result.
+ClearPath helps students see how a building shapes the way people leave it. Draw a made-up
+school, stand it up in 3D, run a practice drill, change one thing and run it again.
 
-Built for Cosmo Hacks 2026 (theme: Tech for Student & Community Life).
+Built for Cosmo Hacks 2026, High School division (theme: Tech for Student & Community Life).
+
+![The ClearPath home page, with a miniature of a made-up school](docs/home.jpg)
+
+## The problem
+
+Students practice drills every year, but a drill doesn't show why a line forms at one door and
+not another, or what happens to someone who can't use the stairs. You can't close an exit in a
+real school just to find out. In a made-up one you can.
+
+## See it in three minutes
+
+Run it (below) and press **Explore the demo** on the home page. The demo works the real pages in
+ten steps. Nothing in it is recorded.
 
 ## What you can do
 
-1. **Start** with one of three sample buildings, or a drawing of your own made-up plan
-2. **Review** what ClearPath found in the drawing, and fix it in the studio
-3. **Explore** the building in 3D, as a flat plan, or by walking through it
-4. **Run the drill** with every student in the building. Close exits or block a hallway while they move
-5. **Learn** in the Learning Lab: make a prediction, then let the simulation check it
-6. **Compare** two setups side by side in TwinView, with one timeline and one camera
-7. **Look at accessibility**: how much farther is the walk to an exit without steps?
-8. **Report** what the building's design does, save the numbers, and print a worksheet, a class guide or practice posters
-9. **Look around** any building in the Model Explorer in seven styles: studio, blueprint, clay, transparent, cutaway, exploded and top-down
+| | |
+|---|---|
+| **Blueprint Studio** | Go from a drawing to a building in eight steps. Anything the reader guessed at gets a question mark until you've looked at it. Undo, redo, zoom, grid, and full keyboard control |
+| **Simulation Lab** | Run a drill, close exits or block a hallway, change what the model assumes, jump to any moment |
+| **TwinView** | Two setups with one crowd, one clock and one camera, each side in its own style, with observations worked out from the results |
+| **Model Explorer** | Four sample buildings, your own models and the campus, in seven styles: studio, blueprint, clay, transparent, cutaway, exploded and top-down |
+| **Learning Lab** | Ten short lessons, with an optional quiz before and after |
+| **Accessibility Explorer** | How much farther is the walk to an exit without steps? And what else do people need? |
+| **Reports** | Close every exit once, see what changed, and print the result with its assumptions and questions to discuss |
+| **Classroom Hub** | A class guide, a symbol sheet, vocabulary, a chart exercise, a worksheet and posters, for teachers or students |
+| **Technology Lab** | A diagram of every part, with a link to its code |
+| **Help** | Answers questions by searching its own topics. It isn't a chatbot, and it won't give emergency directions |
 
-Press ⌘K or Ctrl K anywhere to search. The Settings page controls motion, text size, contrast and 3D quality.
+| | |
+|---|---|
+| ![Checking a guess in the studio](docs/studio.jpg) | ![Two drills side by side](docs/twin.jpg) |
+| ![The campus cut open](docs/explorer.jpg) | ![A drill report](docs/report.jpg) |
 
-Models and reports are saved in your browser. There are no accounts and nothing is uploaded.
-
-With all exits open and 4 wheelchair users, the planner cuts the average evacuation of
-the sample school from 101 to 83 seconds by sending just two classrooms to a different exit.
+Models, reports and lessons are saved in your browser. There are no accounts and nothing is
+uploaded. After the first visit it also works offline.
 
 ## Use made-up buildings only
 
@@ -76,6 +93,22 @@ normally 5), `CLEARPATH_MODEL` (normally `claude-sonnet-5-6`) and `PORT`.
 
 ## How it works
 
+```mermaid
+flowchart LR
+  P[Picture of a plan] --> C[Clean it up] --> T[Follow the walls]
+  O[Tesseract reads the names] --> T
+  T --> H{{A person checks the guesses}} --> G[Half-meter grid]
+  G --> S[Drill simulation]
+  S --> R[3D and flat views]
+  S --> M[Averages over several crowds]
+  M --> K[Reports, TwinView and lessons]
+  G --> B[(Saved in the browser)]
+  K --> B
+```
+
+Plain JavaScript modules, HTML and CSS. There's no framework, no build step and no 3D library.
+The server is Node.js and only hands out files (plus the optional Claude reader).
+
 - `src/school.js` describes the school as a grid of half-meter cells.
 - `src/routes.js` works out the walking distance from every cell to the nearest usable exit.
 - `src/simulation.js` moves each student one cell at a time. Doors only let people through at a limited rate, which is what creates crowds.
@@ -100,6 +133,11 @@ normally 5), `CLEARPATH_MODEL` (normally `claude-sonnet-5-6`) and `PORT`.
 - `src/recording.js` can jump to any moment of a drill. It runs the drill again from the start, which
   takes a few hundredths of a second and always gives the same result. `src/playback.js` is the timeline.
 - `src/twin-view.js` runs two recordings with one clock and one camera.
+- `src/studio-steps.js` and `src/studio-panels.js` are the studio's eight steps, and `src/editor-view.js` is its zoom.
+- `src/observations.js` writes the sentences under a comparison from its numbers.
+- `src/activities.js` and `src/activity-tools.js` are the six basics lessons, `src/quiz.js` is the quiz, and `src/handouts.js` the class pages.
+- `src/demo-steps.js` is the guided demo. Each step presses the real buttons and waits for the real result.
+- `src/ask.js` finds the help topic that fits a question. `sw.js` keeps the offline copy.
 - `src/view-styles.js` describes the seven viewing styles.
 - `src/main.js` and `src/plan-panel.js` run the simulator's controls.
 - `src/fire.js` turns burning cells into walls before a run.
@@ -120,6 +158,21 @@ normally 5), `CLEARPATH_MODEL` (normally `claude-sonnet-5-6`) and `PORT`.
   the effects: glass cursor, magnetic buttons, pictures that break into pieces and heal, tilting, water and moving type.
   `src/motion-setting.js` decides what may move. Reduced motion always wins.
 
+## Testing
+
+`npm test` runs 109 automatic tests: the simulation, planner, plan reader, saving, undo and redo,
+lessons, quiz, help, comparisons, the server and links between pages.
+
+We also ran the app in Chromium and checked:
+
+- every page at 320, 390, 768, 1024 and 1440 pixels wide, for anything cut off or without a label
+- the guided demo from start to finish
+- the main pages with WebGL turned off and reduced motion on
+- offline, by stopping the server and then opening pages, reading a plan and making a report
+- printed reports, comparisons and class pages
+
+Not checked yet: Safari, Firefox, real phones, a screen reader, or a real class.
+
 ## Limits
 
 Walking speed and door flow are close to common engineering values. People in the simulation
@@ -130,13 +183,20 @@ always the best possible one. ClearPath is for learning. It is not certified saf
 
 ## Use of AI
 
-This project is being built with Claude Code, an AI coding assistant, which wrote
-the code so far.
+This project was built with Claude Code, an AI coding assistant. Claude Code wrote the code,
+the text and the script that makes the campus model. A student chose the idea and directed the work.
 
 Inside the app, [Tesseract](https://github.com/tesseract-ocr/tesseract), a free neural network
 for reading text, reads the names on a floor plan. It runs in the browser. Finding the walls,
 rooms and doors, the simulation, and the planner are regular algorithms, not AI. A person
 checks the map before running it.
+
+## How it grew
+
+The commit history shows each step. It began as a simulation with exits you could block, then
+gained a planner and a plan reader. The first reader used a paid AI, so it was replaced with one that
+runs free in the browser. After that came the 3D view, saved models, lessons, reports, TwinView
+and the guided demo. Two early designs were thrown out because they were hard to read.
 
 ## Credits
 

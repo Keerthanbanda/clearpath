@@ -1,5 +1,5 @@
 // The report center: makes a drill report for a model and keeps the old ones.
-import { lessonsFrom } from './exit-test.js';
+import { CROWDS, lessonsFrom } from './exit-test.js';
 import { recordDrill } from './drill.js';
 import { downloadText } from './download.js';
 import { element, formatTime } from './format.js';
@@ -40,6 +40,13 @@ function resultRow(label, result, slowest, open) {
   return row;
 }
 
+// One crowd can be much slower than the next, so draw the one closest to the average.
+function typicalDrill(average) {
+  const drills = CROWDS.map((seed) => recordDrill({ school, wheelchairCount: WHEELCHAIRS, seed }));
+  const distance = ({ seconds }) => Math.abs(seconds - average);
+  return drills.reduce((best, drill) => (distance(drill) < distance(best) ? drill : best));
+}
+
 function showExits(exits) {
   const { open, blocked } = exits;
   const slowest = Math.max(open.seconds, ...blocked.map((b) => b.seconds));
@@ -47,8 +54,8 @@ function showExits(exits) {
   $('exit-rows').replaceChildren(resultRow('All exits open', open, slowest, open),
     ...blocked.map((result) => resultRow(`${result.exit} closed`, result, slowest, open)));
   $('lessons').replaceChildren(...lessonsFrom(exits).map((text) => element('li', text)));
-  const { points, people } = recordDrill({ school, wheelchairCount: WHEELCHAIRS });
-  $('chart').replaceChildren(lineChart([{ name: '', points, people }]));
+  const { points, people } = typicalDrill(open.seconds);
+  $('chart').replaceChildren(lineChart([{ name: '', points, people }]), element('p', `One of the ${CROWDS.length} crowds, the closest to the average.`, 'hint'));
   $('exit-results').hidden = false;
 }
 
