@@ -37,7 +37,7 @@ const FURNITURE_SPEED = 2.5;
 const LEAST_ZOOM = 0.7;
 const MOST_ZOOM = 3;
 const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
-const COLORS = {
+export const COLORS = {
   wall: '#fbf4e9', room: '#f6ebda', hallway: '#d3dcc6', ground: '#ebe0cf', facade: '#e6d9c3', panel: '#7f9c86',
   table: '#c69a63', walk: '#1c4a39', chair: '#b27d1e', clay: '#d6c0a4', paper: '#fff9f0',
 };
@@ -58,11 +58,18 @@ const part = (t, from, to) => clamp((t - from) / (to - from));
 export class Renderer3D {
   // `canvas` shows the building. `labels` sits on top and shows signs and names.
   constructor(canvas, labels, school, { turn = -0.46, tilt = 0.88, zoom = 1, showNames = true, signs = true, frame = [-0.96, 0.96, -0.76, 0.94], flatFrame = frame } = {}) {
-    const gl = canvas.getContext('webgl2', { antialias: true, alpha: true });
-    if (!gl) throw new Error('3D view: this browser has no WebGL2');
     this.startView = { turn, tilt, zoom };
-    Object.assign(this, { canvas, labels, gl, showNames, signs, frame, flatFrame, flat: 0, build: 1, furniture: 1, look: lookOf('studio'), lookGoal: lookOf('studio'), light: morning, lightGoal: morning });
+    Object.assign(this, { canvas, labels, showNames, signs, frame, flatFrame, flat: 0, build: 1, furniture: 1, look: lookOf('studio'), lookGoal: lookOf('studio'), light: morning, lightGoal: morning });
     this.context = labels.getContext('2d');
+    this.openGraphics();
+    this.setSchool(school);
+  }
+
+  // The parts that need a graphics card. SoftRenderer3D replaces these.
+  openGraphics() {
+    const gl = this.canvas.getContext('webgl2', { antialias: true, alpha: true });
+    if (!gl) throw new Error('3D view: this browser has no WebGL2');
+    this.gl = gl;
     this.setSolid = createSetter(gl, createProgram(gl, SOLID_VERTEX, SOLID_FRAGMENT));
     this.setFloor = createSetter(gl, createProgram(gl, FLOOR_VERTEX, FLOOR_FRAGMENT));
     this.setDepth = createSetter(gl, createProgram(gl, DEPTH_VERTEX, DEPTH_FRAGMENT));
@@ -78,7 +85,6 @@ export class Renderer3D {
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW);
     gl.enableVertexAttribArray(0);
     gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-    this.setSchool(school);
   }
 
   get stillPictures() {
@@ -294,11 +300,16 @@ export class Renderer3D {
     if (this.walker?.student.status === 'safe') this.walkWith(null);
     if (this.walker) this.updateWalkingCamera(elapsed);
     else this.updateCamera();
-    const { gl } = this;
     const { base, shell } = this.buildingItems(closedExits);
-    fillItems(gl, this.boxes, [...base, ...this.fireItems(now)]);
+    this.paint({ base: [...base, ...this.fireItems(now)], shell, people: this.peopleItems(simulation.students) });
+    this.drawLabels(closedExits, simulation.seconds > 0 ? 0.45 : 1, now);
+  }
+
+  paint({ base, shell, people }) {
+    const { gl } = this;
+    fillItems(gl, this.boxes, base);
     fillItems(gl, this.shell, shell);
-    fillItems(gl, this.people, this.peopleItems(simulation.students));
+    fillItems(gl, this.people, people);
     gl.enable(gl.DEPTH_TEST);
     this.drawShadows();
     gl.viewport(0, 0, this.canvas.width, this.canvas.height);
@@ -307,7 +318,6 @@ export class Renderer3D {
     this.drawSolids();
     this.drawFloor();
     this.drawShell();
-    this.drawLabels(closedExits, simulation.seconds > 0 ? 0.45 : 1, now);
   }
 
   // Desks sink into the floor during a drill, because the crowd can't see them.

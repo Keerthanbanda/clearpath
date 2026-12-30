@@ -50,3 +50,4 @@
   .explorer .styles { position: static; transform: none; flex-wrap: nowrap; overflow-x: auto; margin: 10px; }
   .explorer > :is(.gallery-panel, .details) { position: static; width: auto; max-height: none; margin: 10px; }
 }
+.poster { background: url(models/pavilion/poster.webp) 80% / cover; }

@@ -3,7 +3,7 @@ import { element, formatTime } from './format.js';
 import { Playback } from './playback.js';
 import { Recording } from './recording.js';
 import { Renderer } from './renderer.js';
-import { Renderer3D } from './renderer3d.js';
+import { openRenderer3D } from './renderer3d-soft.js';
 import { TICK_SECONDS } from './simulation.js';
 import { turnByDragging } from './stage.js';
 import { isStill } from './motion-setting.js';
@@ -29,7 +29,8 @@ function createLane(letter) {
 }
 
 export class TwinView {
-  constructor(box, bar) {
+  // On a page that scrolls, `keys: false` leaves the space bar alone.
+  constructor(box, bar, { keys = true } = {}) {
     this.lanes = ['A', 'B'].map(createLane);
     this.divider = element('button', '', 'divider');
     this.divider.type = 'button';
@@ -45,6 +46,7 @@ export class TwinView {
     this.last = performance.now();
     this.bar = new Playback(bar, {
       lines: ['a', 'b'],
+      keys,
       onPlay: () => (this.done ? this.replay() : this.toggle()),
       onReplay: () => this.replay(),
       onReset: () => this.seek(0),
@@ -55,12 +57,14 @@ export class TwinView {
     this.wake = () => { this.awakeUntil = performance.now() + AWAKE_MILLISECONDS; };
     ['pointermove', 'click', 'keydown', 'input', 'resize', 'clearpath-settings'].forEach((type) => window.addEventListener(type, this.wake, { passive: true }));
     this.wake();
+    this.onScreen = true;
+    new IntersectionObserver(([entry]) => { this.onScreen = entry.isIntersecting; this.wake(); }).observe(box);
     requestAnimationFrame((now) => this.frame(now));
   }
 
   createView(lane, school) {
     try {
-      const view = new Renderer3D(lane.canvas, lane.labels, school, { showNames: false, frame: FRAME });
+      const view = openRenderer3D(lane.canvas, lane.labels, school, { showNames: false, frame: FRAME });
       turnByDragging(lane.labels, view);
       lane.labels.addEventListener('pointermove', () => { this.leader = lane; });
       lane.labels.addEventListener('keydown', (e) => {
@@ -72,7 +76,7 @@ export class TwinView {
       });
       return view;
     } catch (error) {
-      console.warn(error.message); // no WebGL2: draw both as flat plans
+      console.warn(error.message); // draw both as flat plans
       lane.labels.hidden = true;
       return new Renderer(lane.canvas, school);
     }
@@ -178,7 +182,7 @@ export class TwinView {
   frame(now) {
     const elapsed = Math.min((now - this.last) / 1000, LONGEST_FRAME);
     this.last = now;
-    if (this.leader) this.play(elapsed, now);
+    if (this.leader && this.onScreen) this.play(elapsed, now);
     requestAnimationFrame((next) => this.frame(next));
   }
 

@@ -2,15 +2,19 @@
 // glide to wherever they are asked to go. Shared by the home page and Model Explorer.
 import { clamp, mix, pointer, start } from './fx.js';
 import { allows, hasFinePointer, isStill, quality } from './motion-setting.js';
+import { canUseWebGL2 } from './gl.js';
+import { PavilionPictures } from './pavilion-pictures.js';
 import { PavilionView } from './pavilion-view.js';
 import { STYLES, lookOf } from './view-styles.js';
 
 export const LIGHTS = {
-  morning: { name: 'Morning', light: { sun: 1, warmth: 0.5, sky: 1, lamps: 0.6, angle: 0, dapple: 1 } },
+  morning: { name: 'Morning', light: { sun: 1, warmth: 0.55, sky: 1, lamps: 0.95, angle: 0, dapple: 1.15 } },
   noon: { name: 'Midday', light: { sun: 1.15, warmth: 0.05, sky: 1.12, lamps: 0.25, angle: 0.75, dapple: 0.55 } },
-  evening: { name: 'Evening', light: { sun: 0.34, warmth: 1, sky: 0.38, lamps: 1.35, angle: -0.5, dapple: 1.1 } },
+  evening: { name: 'Evening', light: { sun: 0.2, warmth: 0.8, sky: 0.3, lamps: 3.4, angle: -0.5, dapple: 1.1 } },
 };
 const GLIDE = 3.4; // higher gets there faster
+const LED_GLIDE = 11; // the scroll position is already smooth, so stay close to it
+const RESTING = Object.freeze({ turn: 0, tilt: 0, zoom: 1, style: null, light: null });
 const CAMERA = ['turn', 'tilt', 'zoom'];
 const [LOWEST, HIGHEST] = [0.03, 1.36];
 const BUILD_SECONDS = 4.2;
@@ -20,7 +24,9 @@ export class PavilionStage {
   static async open(canvas, options = {}) {
     const stage = new PavilionStage();
     Object.assign(stage, { canvas, orbiting: false, painted: false, sway: options.sway ?? true, onFrame: options.onFrame });
-    stage.view = await PavilionView.open(canvas, options.onProgress);
+    Object.assign(stage, { led: false, paused: false, hand: RESTING, hold: 0, calm: 1 });
+    stage.view = await (canUseWebGL2() ? PavilionView : PavilionPictures).open(canvas, options.onProgress);
+    stage.view.onPicture = () => stage.wake(); // one more picture arrived
     stage.goal = { turn: -0.12, tilt: 0.12, zoom: 1, frame: [0, 0], fit: [0.94, 0.88], build: 1, style: 'studio', light: 'morning' };
     stage.applyQuality();
     stage.listen();
@@ -43,10 +49,35 @@ export class PavilionStage {
   }
 
   arrive() {
-    const { view, goal } = this;
-    Object.assign(view, { turn: goal.turn, tilt: this.goalTilt, zoom: goal.zoom, frame: [...goal.frame], fit: [...goal.fit], build: goal.build });
-    view.look = lookOf(goal.style);
-    view.light = { ...LIGHTS[goal.light].light };
+    this.pose(this.wanted());
+    this.rebuilding = false;
+    this.calm = 0;
+  }
+
+  pose({ turn, tilt, zoom, frame, fit, build, look, light }) {
+    Object.assign(this.view, { turn, tilt, zoom, frame: [...frame], fit: [...fit], build, look: { ...look }, light: { ...light } });
+  }
+
+  // The goal, plus whatever the visitor changed by hand. `hold` fades the hand out.
+  wanted(goal = this.goal, hold = this.hold) {
+    const { hand } = this;
+    const byHand = hold > 0.5;
+    const style = (byHand && hand.style) || goal.style;
+    return {
+      ...goal,
+      turn: goal.turn + hand.turn * hold,
+      tilt: clamp(STYLES[style].tilt ?? goal.tilt + hand.tilt * hold, LOWEST, HIGHEST),
+      zoom: goal.zoom * hand.zoom ** hold,
+      look: byHand && hand.style ? STYLES[hand.style].look : goal.look ?? lookOf(goal.style),
+      light: LIGHTS[byHand && hand.light]?.light ?? goal.glow ?? LIGHTS[goal.light].light,
+    };
+  }
+
+  letGo() {
+    this.orbiting = false;
+    this.hand = RESTING;
+    this.view.pan = [0, 0];
+    this.wake();
   }
 
   get goalTilt() {
@@ -55,6 +86,7 @@ export class PavilionStage {
 
   rebuild() {
     if (!isStill()) this.view.build = 0;
+    this.rebuilding = true;
     this.go({ build: 1 });
   }
 
@@ -65,29 +97,32 @@ export class PavilionStage {
   }
 
   step(elapsed, now) {
-    if (!this.canvas.isConnected) return false;
-    const { view, goal } = this;
-    const share = 1 - Math.exp(-GLIDE * elapsed);
+    if (!this.canvas.isConnected || this.paused) return false;
+    const { view } = this;
+    if (this.orbiting && !isStill()) this.turnFor(elapsed * 0.32);
+    const goal = this.wanted();
+    const share = 1 - Math.exp(-(this.led ? LED_GLIDE : GLIDE) * elapsed);
     let gap = 0;
     const glide = (from, to) => { gap = Math.max(gap, Math.abs(to - from)); return Math.abs(to - from) < 0.0005 ? to : mix(from, to, share); };
-    if (this.orbiting && !isStill()) this.goal.turn += elapsed * 0.32;
-    CAMERA.forEach((name) => { view[name] = glide(view[name], name === 'tilt' ? this.goalTilt : goal[name]); });
+    CAMERA.forEach((name) => { view[name] = glide(view[name], goal[name]); });
     ['frame', 'fit'].forEach((name) => { view[name] = view[name].map((v, i) => glide(v, goal[name][i])); });
-    view.look = Object.fromEntries(Object.entries(view.look).map(([name, v]) => [name, glide(v, STYLES[goal.style].look[name])]));
-    view.light = Object.fromEntries(Object.entries(view.light).map(([name, v]) => [name, glide(v, LIGHTS[goal.light].light[name])]));
-    if (view.build !== goal.build) {
+    view.look = Object.fromEntries(Object.entries(view.look).map(([name, v]) => [name, glide(v, goal.look[name])]));
+    view.light = Object.fromEntries(Object.entries(view.light).map(([name, v]) => [name, glide(v, goal.light[name])]));
+    if (this.led && !this.rebuilding) view.build = glide(view.build, goal.build);
+    else if (view.build !== goal.build) {
       const most = elapsed / BUILD_SECONDS;
       view.build += clamp(goal.build - view.build, -most * 2, goal.build === 1 ? most : most * 2);
       gap = 1;
-    }
+    } else this.rebuilding = false;
     const alive = allows('ambient') && quality() !== 'low';
     // The camera drifts a little on its own, and a little with the pointer.
     const { turn, tilt } = view;
+    this.calm = mix(this.calm, 1, share * 0.25); // the drift comes back slowly after a cut
     if (alive && this.sway) {
       const inside = pointer.mouse ? [(pointer.x / innerWidth - 0.5), (pointer.y / innerHeight - 0.5)] : [0, 0];
       this.follow = (this.follow ?? [0, 0]).map((v, i) => mix(v, inside[i], share * 0.6));
-      view.turn += Math.sin(now / 5200) * 0.012 + this.follow[0] * 0.06;
-      view.tilt = clamp(view.tilt + Math.sin(now / 7300) * 0.006 + this.follow[1] * 0.03, LOWEST, HIGHEST);
+      view.turn += (Math.sin(now / 5200) * 0.012 + this.follow[0] * 0.06) * this.calm;
+      view.tilt = clamp(view.tilt + (Math.sin(now / 7300) * 0.006 + this.follow[1] * 0.03) * this.calm, LOWEST, HIGHEST);
     }
     this.lightFollowsPointer(share);
     view.draw(allows('ambient') ? now : 0);
@@ -110,11 +145,24 @@ export class PavilionStage {
     spot.power = mix(spot.power, over ? 0.85 : 0, share);
   }
 
+  turnFor(angle) {
+    if (this.led) this.hand = { ...this.hand, turn: this.hand.turn + angle };
+    else this.goal = { ...this.goal, turn: this.goal.turn + angle };
+  }
+
   zoomBy(times) {
-    this.go({ zoom: clamp(this.goal.zoom * times, 0.6, 4) });
+    if (this.led) {
+      this.hand = { ...this.hand, zoom: clamp(this.hand.zoom * times, 0.6, 3) };
+      this.wake();
+    } else this.go({ zoom: clamp(this.goal.zoom * times, 0.6, 4) });
   }
 
   turnBy(dx, dy) {
+    if (this.led) {
+      this.hand = { ...this.hand, turn: this.hand.turn - dx * 0.006, tilt: clamp(this.hand.tilt + dy * 0.004, -0.4, 1.1) };
+      this.wake();
+      return;
+    }
     const tilt = clamp(this.goalTilt + dy * 0.004, LOWEST, HIGHEST);
     // Dragging out of the top view returns to a normal camera.
     this.go({ turn: this.goal.turn - dx * 0.006, tilt, style: this.goal.style === 'top' && dy !== 0 ? 'studio' : this.goal.style });
@@ -152,6 +200,7 @@ export class PavilionStage {
       const turn = { ArrowLeft: [40, 0], ArrowRight: [-40, 0], ArrowUp: [0, 25], ArrowDown: [0, -25] }[e.key];
       const zoom = { '+': 1.2, '=': 1.2, '-': 1 / 1.2 }[e.key];
       if (!turn && !zoom) return;
+      if (this.led && turn?.[0] === 0) return; // up and down keep scrolling the page
       e.preventDefault();
       e.stopPropagation(); // the arrow keys also change chapters elsewhere on the page
       if (turn) this.turnBy(...turn);
@@ -168,14 +217,17 @@ export class PavilionStage {
     this.wake();
   }
 
-  // A copy of just the building, without the room behind it.
-  picture() {
+  // A copy of just the building, without the room, as it would look at some goal.
+  pictureAt(goal) {
     const { view } = this;
-    view.room = false;
-    view.draw(performance.now());
+    const { turn, tilt, zoom, frame, fit, build, look, light, hidden, spot } = view;
+    this.pose(this.wanted({ ...this.goal, ...goal }, 0));
+    Object.assign(view, { room: false, hidden: false, spot: { ...spot, power: 0 } });
+    view.draw(allows('ambient') ? performance.now() : 0);
     const copy = new OffscreenCanvas(this.canvas.width, this.canvas.height);
     copy.getContext('2d').drawImage(this.canvas, 0, 0);
-    view.room = true;
+    Object.assign(view, { turn, tilt, zoom, frame, fit, build, look, light, hidden, spot, room: true });
+    this.wake();
     return copy;
   }
 }

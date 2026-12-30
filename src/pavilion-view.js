@@ -3,17 +3,14 @@
 // floor plan and has nothing to do with the simulation.
 import { createProgram, createSetter, createShadowMap, createTarget, createTexture } from './gl.js';
 import * as shaders from './pavilion-shaders.js';
-import { lookAt, multiply, orthographic, perspective, project, slide } from './view3d-math.js';
+import { DEGREES, MIDDLE, cameraFor } from './pavilion-camera.js';
+import { lookAt, multiply, orthographic, project } from './view3d-math.js';
 
 const MODEL = new URL('../models/pavilion.bin.gz', import.meta.url);
 const [HEADER, BYTES] = [20, 16];
-const DEGREES = 24;
-const MIDDLE = [0.2, 3, -0.8];
-const [HALF_WIDTH, HALF_HEIGHT] = [12.3, 5.9]; // meters that must fit in the picture
 const SUN_REACH = 14.5;
-const [NEAR, FAR] = [4, 120];
 const hex = (color) => [1, 3, 5].map((i) => parseInt(color.slice(i, i + 2), 16) / 255);
-const COLORS = ['#efe4d6', '#dcc09a', '#cfa476', '#1f4633', '#8fa78a', '#4b4526', '#a99f92', '#ffe2b0',
+const COLORS = ['#ece0d2', '#dcc09a', '#cfa476', '#1f4633', '#8fa78a', '#4b4526', '#a99f92', '#ffe2b0',
   '#5f7f69', '#6f8d6f', '#fbf7ee', '#51463a', '#e6dac8', '#cbb089', '#9a6a42', '#e6dcc8'].flatMap(hex);
 
 // Soft leaf shadows, painted once. White means shade.
@@ -155,20 +152,8 @@ export class PavilionView {
   }
 
   placeCamera() {
-    const { canvas: { width, height }, look, zoom, pan } = this;
-    const aspect = width / height;
-    const reach = Math.tan((DEGREES * Math.PI) / 360);
-    const tall = HALF_HEIGHT + look.explode * 2.9;
-    const fromAbove = Math.max(this.tilt - 0.3, 0) * 2.6; // looking down, the base needs more height
-    const away = Math.max(HALF_WIDTH / (reach * aspect * this.fit[0]), (tall + fromAbove) / (reach * this.fit[1])) / zoom;
-    const { turn, tilt } = this;
-    const middle = [MIDDLE[0], MIDDLE[1] + look.explode * 2.5, MIDDLE[2]];
-    const direction = [Math.sin(turn) * Math.cos(tilt), Math.sin(tilt), Math.cos(turn) * Math.cos(tilt)];
-    this.eye = direction.map((d, i) => middle[i] + d * away);
-    this.camera = slide(multiply(perspective(DEGREES, aspect, Math.max(away - 24, 1), away + 40), lookAt(this.eye, middle)),
-      this.frame[0] + pan[0], this.frame[1] + pan[1]);
-    this.depthRange = [Math.max(away - 24, 1), away + 40];
-    this.away = away;
+    const { canvas: { width, height }, look } = this;
+    Object.assign(this, cameraFor({ ...this, aspect: width / height, explode: look.explode }));
   }
 
   // Where a point of the model lands on the page, from 0 to 1.
@@ -238,8 +223,8 @@ export class PavilionView {
     const warm = light.warmth;
     const shared = {
       camera: this.camera, sun: this.sun, toSun: this.toSun, eye: this.eye, time, build: this.build, explode: look.explode,
-      sunColor: [2.15, 2.15 * (0.95 - 0.2 * warm), 2.15 * (0.86 - 0.5 * warm)].map((v) => v * light.sun),
-      skyTint: [1, 0.985 - 0.02 * warm, 0.97 - 0.06 * warm].map((v) => v * light.sky * 0.62),
+      sunColor: [2.45, 2.45 * (0.94 - 0.2 * warm), 2.45 * (0.83 - 0.5 * warm)].map((v) => v * light.sun),
+      skyTint: [1, 0.965 - 0.03 * warm, 0.93 - 0.08 * warm].map((v) => v * light.sky * 0.56),
       lampPower: light.lamps * 1.7, dapple: light.dapple * 0.62 * (1 - look.paper), clay: look.clay, paper: look.paper, clear: look.clear,
       paperColor: [0.996, 0.973, 0.937], colors: COLORS, bigger: this.leafShare < 1 ? 1.35 : 1,
       spotlight: this.spotPlace(), spotPower: this.spot.power, shadows: 0, foliage: 1, forShadow: 0,
@@ -281,10 +266,11 @@ export class PavilionView {
 
   drawRoom(time) {
     const { canvas, light, spot } = this;
-    const night = 1 - Math.min(light.sky, 1);
-    const tone = (color) => color.map((v, i) => v * (1 - night * [0.42, 0.40, 0.34][i]));
+    const night = Math.min((1 - Math.min(light.sky, 1)) / 0.7, 1);
+    const toward = (color, dusk) => color.map((v, i) => v + (dusk[i] - v) * night);
     this.setRoom({
-      foliage: 1, high: tone([0.955, 0.918, 0.866]), low: tone([0.925, 0.868, 0.796]), time,
+      night, behind: [(this.frame[0] + this.pan[0] + 1) / 2, (this.frame[1] + this.pan[1] + 0.9) / 2],
+      foliage: 1, high: toward([0.957, 0.918, 0.866], [0.055, 0.135, 0.095]), low: toward([0.925, 0.866, 0.792], [0.105, 0.185, 0.130]), time,
       shape: [canvas.width / canvas.height, 1], dapple: light.dapple * light.sun * (1 - this.look.paper * 0.8), light: [spot.x, 1 - spot.y], glow: spot.power,
     });
     this.drawPage(false);

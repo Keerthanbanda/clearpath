@@ -1,7 +1,7 @@
 // Still pictures of a model, made with the real 3D view. One hidden view draws
 // them all, because browsers only allow a few 3D canvases on a page.
 import { Renderer } from './renderer.js';
-import { Renderer3D } from './renderer3d.js';
+import { openRenderer3D } from './renderer3d-soft.js';
 import { Simulation } from './simulation.js';
 
 const SHARPNESS = 2;
@@ -21,7 +21,7 @@ function flatPicture(school, width, height) {
 
 export function pictureOf(school, { width = 640, height = 420, people = false } = {}) {
   try {
-    shared ??= new Renderer3D(document.createElement('canvas'), document.createElement('canvas'), school,
+    shared ??= openRenderer3D(document.createElement('canvas'), document.createElement('canvas'), school,
       { showNames: false, signs: false, frame: [-0.95, 0.95, -0.93, 0.93] });
     shared.setSchool(school);
     shared.setSize(width, height, SHARPNESS);
@@ -30,7 +30,7 @@ export function pictureOf(school, { width = 640, height = 420, people = false } 
     shared.draw(simulation, new Set(), 0, 0);
     return shared.canvas.toDataURL();
   } catch (error) {
-    console.warn(error.message); // no WebGL2
+    console.warn(error.message);
     return flatPicture(school, width, height);
   }
 }

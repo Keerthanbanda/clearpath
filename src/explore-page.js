@@ -117,9 +117,12 @@ async function openPavilion() {
     });
     pavilion.go(VIEW, { now: true });
     $('loader').hidden = true;
+    if (pavilion.view.isPictures) PAVILION.about += ' This browser can’t draw it live, so you’re turning pictures of the model taken ahead of time.';
   } catch (error) {
     console.warn(error.message);
-    $('loader-text').textContent = 'This browser can’t show this model. The other buildings still work.';
+    $('loader').hidden = true;
+    $('viewport').classList.add('poster');
+    PAVILION.about += ' This is a still picture: the model couldn’t be loaded.';
   }
 }
 
@@ -136,7 +139,6 @@ async function open(id, { build = true } = {}) {
   current = models.find((model) => model.id === id) ?? PAVILION;
   history.replaceState(null, '', `#${current.id}`);
   $('name').textContent = current.name;
-  $('about').textContent = current.about;
   $('open').hidden = onPavilion();
   $('open').href = `simulator.html?${current.href}&build`;
   $('models').querySelectorAll('button').forEach((node) => node.setAttribute('aria-pressed', String(node.dataset.id === current.id)));
@@ -145,6 +147,7 @@ async function open(id, { build = true } = {}) {
   $('loader').hidden = true;
   if (onPavilion()) await openPavilion();
   else openSchool(current.school);
+  $('about').textContent = current.about;
   features = onPavilion() ? (pavilion ? PAVILION_FEATURES : []) : featuresOf(current.school);
   showFeatures();
   applyStyle();

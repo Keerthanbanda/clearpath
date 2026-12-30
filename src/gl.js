@@ -114,3 +114,17 @@ export function createTarget(gl) {
     },
   };
 }
+
+let hasGraphics = null;
+// One quick question, asked once per page. Lost and blocked graphics both count as no.
+export function canUseWebGL2() {
+  if (hasGraphics !== null) return hasGraphics;
+  try {
+    const gl = document.createElement('canvas').getContext('webgl2');
+    hasGraphics = Boolean(gl);
+    gl?.getExtension('WEBGL_lose_context')?.loseContext();
+  } catch {
+    hasGraphics = false;
+  }
+  return hasGraphics;
+}

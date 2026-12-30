@@ -12,17 +12,16 @@ const reader = ({ width, height, cells }) => {
   return { isSpace, isWall, isOutside: (x, y) => !isSpace(x, y) && !isWall(x, y) };
 };
 
-// Turn wall cells into as few long boxes as possible.
-export function findWalls(school) {
-  const { isWall } = reader(school);
+// Turn cells into as few long boxes as possible.
+export function mergeCells(width, height, wanted) {
   const open = new Map(); // boxes that could still grow downward
   const done = [];
-  for (let y = 0; y < school.height; y++) {
+  for (let y = 0; y < height; y++) {
     const row = new Set();
-    for (let x = 0; x < school.width; x++) {
-      if (!isWall(x, y)) continue;
+    for (let x = 0; x < width; x++) {
+      if (!wanted(x, y)) continue;
       const start = x;
-      while (x + 1 < school.width && isWall(x + 1, y)) x++;
+      while (x + 1 < width && wanted(x + 1, y)) x++;
       const key = `${start}-${x}`;
       row.add(key);
       if (open.has(key)) open.get(key).h += 1;
@@ -34,6 +33,10 @@ export function findWalls(school) {
     });
   }
   return [...done, ...open.values()];
+}
+
+export function findWalls(school) {
+  return mergeCells(school.width, school.height, reader(school).isWall);
 }
 
 // Thin strips on the outside of the building, plus the window panels on them.

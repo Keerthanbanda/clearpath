@@ -66,7 +66,9 @@ float leafShade(vec2 at) {
   float sway = sin(time * 0.35) * 0.006;
   float a = texture(foliage, at * 0.055 + vec2(sway, sway * 0.6)).r;
   float b = texture(foliage, at * 0.034 + vec2(0.37 - sway, 0.21)).r;
-  return 1.0 - dapple * clamp(a * 0.75 + b * 0.55, 0.0, 1.0);
+  // Big soft gaps between the branches leave warm patches of sun.
+  float gaps = smoothstep(0.12, 0.75, a * 0.7 + b * 0.75);
+  return 1.0 - dapple * gaps;
 }
 float sunlight(vec3 at, vec3 n) {
   vec4 seen = sun * vec4(at + n * 0.045, 1.0);
@@ -78,7 +80,11 @@ float sunlight(vec3 at, vec3 n) {
   for (int i = 0; i < 12; i++) sum += texture(shadows, vec3(spot.xy + spin * SPOTS[i] * 0.0021, spot.z - 0.0006));
   return sum / 12.0;
 }
-vec3 film(vec3 x) { x *= 0.84; x = (x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14); return pow(clamp(x, 0.0, 1.0), vec3(1.0 / 2.2)); }
+vec3 film(vec3 x) {
+  x *= 0.86; x = (x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14);
+  x = pow(clamp(x, 0.0, 1.0), vec3(1.0 / 2.2));
+  return clamp(mix(vec3(dot(x, vec3(0.3, 0.6, 0.1))), x, 1.14), 0.0, 1.0); // slightly richer color
+}
 vec3 nearLight(vec3 at, vec3 n) {
   vec3 d = spotlight - at; float far = length(d);
   return vec3(1.0, 0.86, 0.62) * spotPower * (0.35 + 0.65 * max(dot(n, d / far), 0.0)) * smoothstep(5.2, 0.0, far);
@@ -119,19 +125,26 @@ void main() {
   float shade = direct > 0.0 ? sunlight(world, n) * leafShade(world.xz + world.y * vec2(0.6, -0.5)) : 0.0;
   float on = smoothstep(0.62, 0.95, build);
   vec3 sky = light.rgb * 1.6 * skyTint * mix(0.75, 1.0, on);
-  vec3 lamp = vec3(1.0, 0.70, 0.38) * light.a * 2.0 * lampPower * on;
+  // Sunlight that lands on the warm floor comes back up onto ceilings and walls.
+  vec3 bounce = vec3(0.34, 0.21, 0.11) * (0.55 - 0.45 * n.y) * light.g * smoothstep(9.0, 0.0, world.y) * clamp(sunColor.r * 0.5, 0.0, 1.0);
+  vec3 lamp = vec3(1.0, 0.68, 0.36) * (light.a * 2.3 + light.a * light.a * 1.6) * lampPower * on;
   vec3 shine = sunColor * pow(max(dot(n, normalize(toSun + toEye)), 0.0), 40.0) * gloss * shade;
-  vec3 lit = paint * (sky + sunColor * direct * shade + lamp + nearLight(world, n)) + shine;
+  vec3 lit = paint * (sky + bounce + sunColor * direct * shade + lamp + nearLight(world, n)) + shine;
+  // A soft sheen where polished concrete meets the light at a low angle.
+  if (material == 0 || material == 12) lit += (sunColor * 0.10 * shade + vec3(0.05, 0.045, 0.035)) * pow(1.0 - max(dot(n, toEye), 0.0), 3.0) * (1.0 - clay);
   float solid = 1.0;
   if (material == 7) lit = vec3(1.0, 0.80, 0.52) * mix(0.75, 2.4, min(lampPower, 1.0) * on);
   if (material == 4) {
     // Sage glass: mostly clear, with the ivory room reflected toward its edges.
     float streak = smoothstep(0.45, 0.75, noise(vec3(world.x * 0.9 + world.y * 0.45, world.z * 0.9, 3.0)));
     vec3 seen = reflect(-toEye, n);
-    vec3 room = mix(vec3(0.62, 0.60, 0.54), vec3(1.0, 0.97, 0.90), smoothstep(-0.3, 0.7, seen.y));
-    float back = clamp(0.10 + 0.55 * edge + 0.10 * streak, 0.0, 0.8);
-    lit = mix(vec3(0.16, 0.36, 0.23), room, back * 0.7) * (0.75 + 0.5 * shade * direct) + nearLight(world, n) * 0.25;
-    solid = (0.2 + 0.62 * edge + 0.10 * streak) * (1.0 - 0.75 * paper) * mix(1.0, 0.5, clay);
+    // The garden shows green low in the glass, and the bright room shows high in it.
+    vec3 garden = mix(vec3(0.07, 0.17, 0.08), vec3(0.20, 0.33, 0.13), noise(seen * 5.0 + world * 0.7));
+    vec3 room = mix(garden, vec3(1.1, 1.03, 0.90), smoothstep(-0.05, 0.42, seen.y + 0.12 * streak)) * clamp(skyTint.r * 1.8, 0.0, 1.0);
+    float back = clamp(0.12 + 0.75 * edge + 0.16 * streak, 0.0, 0.9);
+    float glint = pow(max(dot(seen, toSun), 0.0), 90.0);
+    lit = mix(vec3(0.075, 0.26, 0.155) * clamp(0.35 + skyTint.r * 1.2, 0.0, 1.0), room, back * 0.75) * (0.8 + 0.4 * shade * direct) + sunColor * glint * 0.9 + nearLight(world, n) * 0.25;
+    solid = (0.17 + 0.60 * edge + 0.13 * streak + glint * 0.5) * (1.0 - 0.75 * paper) * mix(1.0, 0.5, clay);
   }
   vec3 color = film(lit);
   // The cut edge glows softly while the walls are rising.
@@ -182,7 +195,7 @@ void main() {
   vec3 n = normalize(facing);
   if (dot(n, eye - world) < 0.0) n = -n;
   float tint = light.b;
-  vec3 paint = mix(vec3(0.085, 0.17, 0.035), vec3(0.36, 0.44, 0.07), tint * tint * 0.9 + 0.06) * (0.8 + 0.35 * along);
+  vec3 paint = mix(vec3(0.050, 0.105, 0.022), vec3(0.345, 0.385, 0.060), tint * tint * 0.85 + 0.05) * (0.8 + 0.35 * along);
   paint = mix(paint, vec3(0.80, 0.73, 0.65), clay);
   float open = light.g * 1.6;
   float direct = max(dot(n, toSun), 0.0);
@@ -222,7 +235,7 @@ void main() {
 }`;
 
 export const ROOM_FRAGMENT = `${HEAD}
-in vec2 at; uniform sampler2D foliage; uniform vec3 high; uniform vec3 low; uniform vec2 shape; uniform float dapple; uniform float time; uniform vec2 light; uniform float glow; out vec4 result;
+in vec2 at; uniform sampler2D foliage; uniform vec3 high; uniform vec3 low; uniform vec2 shape; uniform float dapple; uniform float time; uniform vec2 light; uniform float glow; uniform float night; uniform vec2 behind; out vec4 result;
 void main() {
   vec2 p = (at - 0.5) * shape;
   vec3 color = mix(low, high, smoothstep(0.0, 0.85, at.y));
@@ -231,6 +244,8 @@ void main() {
   float b = texture(foliage, p * vec2(0.4, 0.5) + vec2(0.62, 0.05 - sway)).r;
   float where = smoothstep(0.95, 0.25, at.y) * 0.45 + smoothstep(0.55, 0.0, at.x) * 0.75;
   color *= 1.0 - vec3(0.55, 0.66, 0.80) * dapple * 0.27 * where * clamp(a + b * 0.8, 0.0, 1.0);
+  // At dusk the lit rooms warm the air around the building.
+  color += vec3(0.30, 0.19, 0.08) * night * exp(-dot((at - behind) * vec2(shape.x / shape.y, 1.5), (at - behind) * vec2(shape.x / shape.y, 1.5)) * 3.2);
   color += vec3(0.05, 0.04, 0.02) * glow * smoothstep(0.55, 0.0, length((at - light) * vec2(shape.x / shape.y, 1.0)));
   result = vec4(color, 1.0);
 }`;
@@ -245,6 +260,8 @@ void main() {
   float k = length(world.xz / vec2(12.0, 7.44) - vec2(0.02, -0.09));
   float close = exp(-max(k - 1.0, 0.0) * 9.0) * 0.55 + exp(-max(k - 1.0, 0.0) * 2.4) * 0.22;
   float shadow = (1.0 - sunlight(world, vec3(0.0, 1.0, 0.0))) * 0.42 * clamp(length(sunColor), 0.0, 1.0);
-  float dark = (1.0 - (1.0 - close) * (1.0 - shadow)) * here * (1.0 - 0.75 * paper) * smoothstep(2.6, 1.6, k);
+  // Leaf shadows also fall across the floor of the room.
+  shadow = max(shadow, (1.0 - leafShade(world.xz)) * 0.10 * clamp(length(sunColor), 0.0, 1.0) * (1.0 - paper));
+  float dark = (1.0 - (1.0 - close) * (1.0 - shadow)) * here * (1.0 - 0.75 * paper) * smoothstep(2.9, 1.5, k);
   result = vec4(vec3(0.26, 0.18, 0.10) * dark, dark);
 }`;

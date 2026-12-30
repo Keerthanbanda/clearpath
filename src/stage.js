@@ -2,7 +2,7 @@
 // flat plan, so switching never rebuilds anything or interrupts a drill.
 import { isStill } from './motion-setting.js';
 import { Renderer } from './renderer.js';
-import { Renderer3D } from './renderer3d.js';
+import { openRenderer3D } from './renderer3d-soft.js';
 
 const DRAG_PIXELS = 5; // less movement than this is a click
 const SWITCH_SECONDS = 0.9;
@@ -17,10 +17,10 @@ export class Stage {
     this.wantsFlat = false;
     this.last = null;
     try {
-      this.view = new Renderer3D($('map3d'), $('labels3d'), school, { frame, flatFrame });
+      this.view = openRenderer3D($('map3d'), $('labels3d'), school, { frame, flatFrame });
       this.solid = this.view;
     } catch (error) {
-      // Older browsers without WebGL2 still get the flat plan.
+      // Not even a 2D canvas for the 3D view: show the flat plan.
       console.warn(error.message);
       this.view = new Renderer($('map'), school);
       this.solid = null;

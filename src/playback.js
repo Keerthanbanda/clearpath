@@ -12,7 +12,7 @@ export function curvePath(points, longest, people) {
 }
 
 export class Playback {
-  constructor(box, { lines, onPlay, onReplay, onReset, onSeek }) {
+  constructor(box, { lines, keys = true, onPlay, onReplay, onReset, onSeek }) {
     box.classList.add('playback');
     box.innerHTML = `<button id="play" class="play-button magnetic" type="button">${icon('play')}<span></span></button>
       <button id="replay" class="tool" type="button" title="Watch it again from the start">${icon('back')}<span>From the start</span></button>
@@ -39,7 +39,7 @@ export class Playback {
       if (wanted === null) requestAnimationFrame(() => { onSeek(wanted); wanted = null; });
       wanted = Number(this.timeline.value);
     });
-    window.addEventListener('keydown', (e) => {
+    if (keys) window.addEventListener('keydown', (e) => {
       if (e.key !== ' ' || e.target.closest?.('button, a, input:not([type=range]), select, textarea, summary, dialog')) return;
       e.preventDefault();
       onPlay();
