@@ -1,5 +1,6 @@
 // The drawing area: shows the picture with the rooms, doors and exits on top,
 // and lets you add, move, resize and delete them.
+import { WHOLE, panBy, viewBoxOf, zoomAt } from './editor-view.js';
 import { bounds, defaultStudents, isHallway } from './blueprint.js';
 
 const SVG = 'http://www.w3.org/2000/svg';
@@ -8,6 +9,9 @@ const SNAP_SCREEN_PIXELS = 8;
 const SMALLEST_DRAG_SCREEN_PIXELS = 10;
 const LETTER_SHAPE = 0.6; // a letter is about this wide compared with its height
 const ARROW_METERS = 0.5;
+const GRID_METERS = 0.5; // the same squares the simulation uses
+const GRID_LINE_EVERY = 10; // squares
+const WHEEL_ZOOM = 0.0022;
 const LISTS = ['spaces', 'doors', 'exits'];
 const ARROWS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
 const CORNERS = [['left', 'top'], ['right', 'top'], ['left', 'bottom'], ['right', 'bottom']];
@@ -28,6 +32,8 @@ export class Editor {
     this.tool = 'select';
     this.nextId = 0;
     this.pictureOpacity = 0.45;
+    this.hasGrid = false;
+    svg.addEventListener('wheel', (e) => this.wheel(e), { passive: false });
     svg.addEventListener('pointerdown', (e) => this.pointerDown(e));
     svg.addEventListener('pointermove', (e) => this.pointerMove(e));
     svg.addEventListener('pointerup', () => this.pointerUp());
@@ -43,16 +49,17 @@ export class Editor {
     this.picture = picture;
     this.blueprint = blueprint;
     this.history = [];
+    this.undone = [];
     this.selectedId = null;
     this.drag = null;
-    this.svg.setAttribute('viewBox', `0 0 ${picture.width} ${picture.height}`);
-    this.render();
+    this.look(WHOLE);
     this.onChange();
   }
 
   // Blueprints are never edited in place, so undo just goes back to an old one.
   commit(blueprint, previous = this.blueprint) {
     this.history = [...this.history, previous].slice(-MOST_UNDOS);
+    this.undone = [];
     this.blueprint = blueprint;
     this.render();
     this.onChange();
@@ -60,9 +67,54 @@ export class Editor {
 
   undo() {
     if (this.history.length === 0) return;
+    this.undone = [...this.undone, this.blueprint];
     this.blueprint = this.history.at(-1);
     this.history = this.history.slice(0, -1);
     this.select(null);
+  }
+
+  redo() {
+    if (this.undone.length === 0) return;
+    this.history = [...this.history, this.blueprint];
+    this.blueprint = this.undone.at(-1);
+    this.undone = this.undone.slice(0, -1);
+    this.select(null);
+  }
+
+  // Show another part of the drawing.
+  look(view) {
+    this.view = view;
+    this.svg.setAttribute('viewBox', viewBoxOf(view, this.picture));
+    this.render();
+  }
+
+  zoom(times, point = { x: this.view.x + this.picture.width / this.view.scale / 2, y: this.view.y + this.picture.height / this.view.scale / 2 }) {
+    this.look(zoomAt(this.view, this.picture, times, point));
+    this.onChange();
+  }
+
+  showAll() {
+    this.look(WHOLE);
+    this.onChange();
+  }
+
+  // Pinch, or Ctrl and the wheel, zooms. A plain wheel moves a drawing that's zoomed
+  // in, and otherwise scrolls the page as usual.
+  wheel(event) {
+    if (!this.picture || (!event.ctrlKey && !event.metaKey && this.view.scale === 1)) return;
+    event.preventDefault();
+    if (event.ctrlKey || event.metaKey) this.zoom(Math.exp(-event.deltaY * WHEEL_ZOOM * (event.ctrlKey ? 3 : 1)), this.pointAt(event));
+    else this.look(panBy(this.view, this.picture, event.deltaX * this.unit, event.deltaY * this.unit));
+  }
+
+  toggleGrid() {
+    this.hasGrid = !this.hasGrid;
+    this.render();
+    this.onChange();
+  }
+
+  get gridSize() {
+    return GRID_METERS / this.blueprint.metersPerPixel;
   }
 
   select(id) {
@@ -94,7 +146,8 @@ export class Editor {
 
   updateSelected(changes) {
     const { list, item } = this.selected;
-    this.commit(this.withItem(list, { ...item, ...changes }));
+    const { check, ...checked } = item; // a person has looked at it now
+    this.commit(this.withItem(list, { ...checked, ...changes }));
   }
 
   deleteSelected() {
@@ -115,30 +168,40 @@ export class Editor {
 
   // How many picture pixels one screen pixel covers.
   get unit() {
-    return this.picture.width / (this.svg.getBoundingClientRect().width || this.picture.width);
+    return this.picture.width / this.view.scale / (this.svg.getBoundingClientRect().width || this.picture.width);
   }
 
   pointAt(event) {
     const box = this.svg.getBoundingClientRect();
     const fit = (value, most) => Math.min(Math.max(value, 0), most);
     return {
-      x: fit((event.clientX - box.left) * this.unit, this.picture.width),
-      y: fit((event.clientY - box.top) * this.unit, this.picture.height),
+      x: fit(this.view.x + (event.clientX - box.left) * this.unit, this.picture.width),
+      y: fit(this.view.y + (event.clientY - box.top) * this.unit, this.picture.height),
     };
   }
 
-  // Pull an edge onto a nearby wall so rooms line up.
+  // Pull an edge onto a nearby wall so rooms line up, or onto the grid when it's on.
   snap(value, axis, ignoreId) {
     const names = axis === 'x' ? ['left', 'right'] : ['top', 'bottom'];
     const edges = this.blueprint.spaces.filter((s) => s.id !== ignoreId)
       .flatMap((s) => names.map((name) => s[name]));
     const nearest = edges.sort((a, b) => Math.abs(a - value) - Math.abs(b - value))[0];
-    return Math.abs(nearest - value) < SNAP_SCREEN_PIXELS * this.unit ? nearest : value;
+    if (Math.abs(nearest - value) < SNAP_SCREEN_PIXELS * this.unit) return nearest;
+    return this.toGrid(value);
+  }
+
+  toGrid(value) {
+    return this.hasGrid ? Math.round(value / this.gridSize) * this.gridSize : value;
   }
 
   pointerDown(event) {
     if (!this.picture || event.button !== 0) return;
     const start = this.pointAt(event);
+    if (this.tool === 'hand') {
+      this.svg.setPointerCapture(event.pointerId);
+      this.drag = { mode: 'hand', from: [event.clientX, event.clientY] };
+      return undefined;
+    }
     if (this.tool === 'door') return this.add('doors', { ...start, meters: 1 });
     if (this.tool === 'exit') {
       const name = `Exit ${this.blueprint.exits.length + 1}`;
@@ -164,6 +227,12 @@ export class Editor {
 
   pointerMove(event) {
     if (!this.drag) return;
+    if (this.drag.mode === 'hand') {
+      const [x, y] = this.drag.from;
+      this.drag = { ...this.drag, from: [event.clientX, event.clientY] };
+      this.look(panBy(this.view, this.picture, (x - event.clientX) * this.unit, (y - event.clientY) * this.unit));
+      return;
+    }
     const point = this.pointAt(event);
     const { mode, start, item, list, corner } = this.drag;
     if (mode === 'draw') {
@@ -184,7 +253,7 @@ export class Editor {
       const top = this.snap(item.top + dy, 'y', item.id);
       next = moveSpace(item, left - item.left, top - item.top);
     } else {
-      next = { ...item, x: item.x + dx, y: item.y + dy };
+      next = { ...item, x: this.toGrid(item.x + dx), y: this.toGrid(item.y + dy) };
     }
     this.blueprint = this.withItem(list, next);
     this.render();
@@ -193,7 +262,7 @@ export class Editor {
   pointerUp() {
     const { drag } = this;
     this.drag = null;
-    if (!drag) return;
+    if (!drag || drag.mode === 'hand') return;
     if (drag.mode === 'draw') {
       this.finishDrawing(drag);
       return;
@@ -246,19 +315,45 @@ export class Editor {
     const hallwaysFirst = [...spaces].sort((a, b) => isHallway(b) - isHallway(a));
     this.svg.replaceChildren(
       shape('image', { href: this.picture.url, width: this.picture.width, height: this.picture.height, opacity: this.pictureOpacity }),
+      ...this.drawGrid(),
       ...hallwaysFirst.map((s) => this.drawSpace(s)),
       ...doors.map((d) => this.drawPoint(d, 'door', 'Door')),
       ...exits.map((e) => this.drawPoint(e, 'exit-mark', e.name)),
+      ...this.drawChecks(),
       ...this.drawHandles(),
       ...this.drawDraft(),
     );
     if (keepFocus) this.svg.querySelector(`[data-id="${this.selectedId}"]`)?.focus();
   }
 
+  drawGrid() {
+    if (!this.hasGrid) return [];
+    const step = this.gridSize * GRID_LINE_EVERY;
+    const { width, height } = this.picture;
+    const lines = [];
+    for (let x = step; x < width; x += step) lines.push(`M${x} 0V${height}`);
+    for (let y = step; y < height; y += step) lines.push(`M0 ${y}H${width}`);
+    return [shape('path', { class: 'grid-lines', d: lines.join('') })];
+  }
+
+  // A question mark on everything the reader guessed at.
+  drawChecks() {
+    const { spaces, exits } = this.blueprint;
+    const size = 9 * this.unit;
+    return [...spaces.map((s) => ({ ...s, x: s.right - size * 1.6, y: s.top + size * 1.6 })), ...exits.map((e) => ({ ...e, x: e.x + size * 2.2, y: e.y }))]
+      .filter(({ check }) => check).map(({ id, x, y }) => {
+        const mark = shape('g', { class: 'guess', 'data-id': id });
+        const text = shape('text', { x, y, 'font-size': size * 1.4 });
+        text.textContent = '?';
+        mark.append(shape('circle', { cx: x, cy: y, r: size }), text);
+        return mark;
+      });
+  }
+
   itemAttributes(item, className, label) {
     return {
-      'data-id': item.id, tabindex: 0, role: 'button', 'aria-label': label,
-      class: `${className}${item.id === this.selectedId ? ' selected' : ''}`,
+      'data-id': item.id, tabindex: 0, role: 'button', 'aria-label': item.check ? `${label}. Please check: ${item.check}` : label,
+      class: `${className}${item.id === this.selectedId ? ' selected' : ''}${item.check ? ' unsure' : ''}`,
     };
   }
 

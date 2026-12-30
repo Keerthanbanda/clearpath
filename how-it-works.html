@@ -19,7 +19,12 @@
   <site-header page="how"></site-header>
 
   <main id="content" class="wrap how">
-    <div class="page-top"><h1 data-words>How it works</h1></div>
+    <div class="page-top"><h1 data-words>Technology Lab</h1><p class="lead">How a picture turns into a drill, one step at a time. Pick a step to see what it does and read its code.</p></div>
+
+    <section id="pipeline" class="pipeline" aria-label="From picture to report">
+      <ol id="stages" class="stage-list"></ol>
+      <div id="stage-detail" class="stage-detail" role="status"></div>
+    </section>
 
     <section data-scroll="rise" class="split">
       <div>
@@ -49,7 +54,8 @@
       </div>
       <div>
         <h2>Where the AI is</h2>
-        <p class="lead">Tesseract, a free neural network, reads the room names inside your browser. The simulation and planner are regular algorithms. Claude Code, an AI coding assistant, wrote the code.</p>
+        <p class="lead">In the app: Tesseract, a free neural network, reads the room names inside your browser. Everything else is ordinary code. The simulation and planner follow fixed rules, and Help is a search.</p>
+        <p>In the making: Claude Code, an AI coding assistant, wrote the code with a student directing it. The campus model on the home page is made by a script, not by an image generator.</p>
       </div>
     </section>
 
@@ -64,6 +70,16 @@
           <tr><th scope="row">Wheelchair speed</th><td>0.8 m/s</td><td>Our estimate. We haven’t found a source we could check.</td></tr>
         </tbody>
       </table>
+    </section>
+
+    <section data-scroll="rise">
+      <h2>How we check it</h2>
+      <ul class="points">
+        <li>Automatic tests cover the simulation, the plan reader, saving, the lessons and every page’s links. <a href="https://github.com/Keerthanbanda/clearpath/blob/main/tests">Read the tests</a></li>
+        <li>The plan reader is measured on made-up plans whose right answer is known. The README lists what it missed.</li>
+        <li>Each lesson’s right answer comes from the simulation, and a test makes sure only one choice fits.</li>
+        <li>We haven’t compared it with a real evacuation, and we haven’t tried it in a classroom yet.</li>
+      </ul>
     </section>
 
     <section data-scroll="rise">

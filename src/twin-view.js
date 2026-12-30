@@ -7,6 +7,7 @@ import { openRenderer3D } from './renderer3d-soft.js';
 import { TICK_SECONDS } from './simulation.js';
 import { turnByDragging } from './stage.js';
 import { isStill } from './motion-setting.js';
+import { STYLES } from './view-styles.js';
 
 const LONGEST_FRAME = 0.1;
 const FLAT_SECONDS = 0.8;
@@ -25,13 +26,24 @@ function createLane(letter) {
   labels.setAttribute('aria-label', `Setup ${letter} in 3D. Drag or use the arrow keys to turn both buildings.`);
   space.append(canvas, labels);
   figure.append(caption, space);
-  return { figure, space, canvas, labels, clock, out };
+  return { figure, space, canvas, labels, clock, out, flatGoal: 0 };
+}
+
+// Each side can be drawn its own way. The drill is the same whatever the style.
+function stylePicker(letter, onPick) {
+  const label = element('label', '', 'lane-style');
+  const select = element('select');
+  select.append(...Object.entries(STYLES).map(([id, { name }]) => new Option(name, id)));
+  select.addEventListener('change', () => onPick(select.value));
+  label.append(element('span', `View ${letter} as`), select);
+  return label;
 }
 
 export class TwinView {
   // On a page that scrolls, `keys: false` leaves the space bar alone.
-  constructor(box, bar, { keys = true } = {}) {
+  constructor(box, bar, { keys = true, pickStyles = false } = {}) {
     this.lanes = ['A', 'B'].map(createLane);
+    if (pickStyles) this.lanes.forEach((lane, i) => lane.figure.append(stylePicker('AB'[i], (style) => this.setStyle(style, [lane]))));
     this.divider = element('button', '', 'divider');
     this.divider.type = 'button';
     this.divider.setAttribute('role', 'separator');
@@ -41,7 +53,6 @@ export class TwinView {
     this.box = box;
     box.replaceChildren(this.lanes[0].figure, this.divider, this.lanes[1].figure);
     this.playing = false;
-    this.flatGoal = 0;
     this.leftover = 0;
     this.last = performance.now();
     this.bar = new Playback(bar, {
@@ -136,9 +147,12 @@ export class TwinView {
     this.show();
   }
 
-  setStyle(style) {
-    this.flatGoal = style === 'top' ? 1 : 0;
-    this.lanes.forEach(({ view }) => view.setStyle?.(style));
+  setStyle(style, lanes = this.lanes) {
+    lanes.forEach((lane) => {
+      lane.flatGoal = style === 'top' ? 1 : 0;
+      lane.view.setStyle?.(style);
+    });
+    this.wake();
   }
 
   resetCamera() {
@@ -198,12 +212,12 @@ export class TwinView {
     if (this.playing && this.done) this.playing = false;
     if (this.playing || simulated > 0 || looking.length) this.show();
     const step = isStill() ? 1 : elapsed / FLAT_SECONDS;
-    const moving = this.lanes.some(({ view }) => view.moving || (view.flat !== undefined && view.flat !== this.flatGoal));
+    const moving = this.lanes.some(({ view, flatGoal }) => view.moving || (view.flat !== undefined && view.flat !== flatGoal));
     if (!this.playing && simulated === 0 && !moving && now > this.awakeUntil) return;
-    this.lanes.forEach(({ view, recording }) => {
+    this.lanes.forEach(({ view, recording, flatGoal }) => {
       if (view.follow) {
         if (view !== this.leader.view) view.follow(this.leader.view);
-        view.flat = Math.min(Math.max(this.flatGoal, view.flat - step), view.flat + step);
+        view.flat = Math.min(Math.max(flatGoal, view.flat - step), view.flat + step);
       }
       view.draw(recording.simulation, recording.closedExits, simulated, now);
     });

@@ -2,7 +2,7 @@
 .home { --head: 68px; --bar: 76px; padding-bottom: var(--bar); background: #f0e6d8; }
 .home site-header { position: sticky; top: 0; z-index: 6; }
 .home main { position: relative; z-index: 1; pointer-events: none; }
-.home main :is(a, button, input, select, label, fieldset, .quiz, .samples-strip, .access-chapter, .compare-chapter) { pointer-events: auto; }
+.home main :is(a, button, input, select, label, fieldset, .quiz, .samples-strip, .access-chapter, .compare-chapter, .report-chapter) { pointer-events: auto; }
 .home site-footer { position: relative; z-index: 2; }
 .scene { position: fixed; inset: var(--head) 0 var(--bar); z-index: 0; overflow: hidden; }
 .scene :is(canvas, .poster), .paper, .school { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -152,6 +152,27 @@
 [data-dusk] .fact b { color: #e3c07c; }
 #discover h1, #discover .lead, #title-learn, #title-begin { transition: color .4s; }
 
+/* A real report on a sheet of paper */
+.report-chapter { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); align-items: center; gap: 40px clamp(36px, 7vw, 130px); padding: 11vh var(--gutter); background: var(--sand); overflow: hidden; }
+.report-words h2 { max-width: 9em; font-size: clamp(40px, min(4.6vw, 9vh), 84px); color: var(--forest); }
+.report-words p { max-width: 32em; margin: 22px 0 28px; font-size: 19px; }
+.report-paper { padding: clamp(22px, 2.6vw, 42px); background: var(--porcelain); box-shadow: 0 50px 80px -46px #3b2c18b0; transform: rotate(calc(1.4deg + (1 - var(--seen, 1)) * 7deg)) translateY(calc((1 - var(--seen, 1)) * 60px)); }
+.report-paper header { display: grid; grid-template-columns: 1fr 40%; align-items: center; height: auto; padding: 0; background: none; view-transition-name: none; }
+.report-paper header p { font-weight: 700; color: var(--second); }
+.report-paper h3 { font: 400 clamp(28px, 2.6vw, 46px)/1 var(--serif); }
+.report-paper img { display: block; width: 100%; height: auto; }
+.paper-time { display: flex; align-items: end; gap: 16px; margin: 8px 0 18px; }
+.paper-time b { font: 400 clamp(58px, 6vw, 104px)/.8 var(--serif); color: var(--forest); }
+#paper-bars { min-height: 150px; }
+#paper-bars li { display: grid; grid-template-columns: 10.5em 1fr 3.2em; align-items: center; gap: 12px; padding: 7px 0; border-top: 1px solid var(--line); font-size: 16px; }
+#paper-bars i { height: 11px; background: var(--forest); transform: scaleX(var(--share)); transform-origin: left; }
+#paper-bars b { text-align: right; font-variant-numeric: tabular-nums; }
+.report-paper .hint { margin-top: 10px; }
+@media (max-width: 860px) {
+  .report-chapter { grid-template-columns: minmax(0, 1fr); padding-block: 60px; }
+  #paper-bars li { grid-template-columns: 8.5em 1fr 3em; font-size: 15px; }
+}
+
 /* The last view, and the sample buildings under it */
 #begin { min-height: calc(var(--tall) * 1.25); }
 #begin h2 { max-width: 6em; font-size: clamp(46px, min(6vw, 12vh), 116px); }
@@ -160,7 +181,7 @@
 #begin .button:not(.go) { border-color: #ffffff80; background: #0c231899; color: var(--porcelain); }
 .samples-strip { position: relative; padding: 48px var(--gutter) 60px; background: var(--ivory); }
 .samples-strip h3 { font: 400 clamp(26px, 2.4vw, 38px)/1.1 var(--serif); color: var(--forest); }
-#samples { display: grid; grid-template-columns: 1.25fr 1fr 1fr; align-items: end; gap: 20px clamp(20px, 4vw, 70px); min-height: 230px; margin-top: 20px; }
+#samples { display: grid; grid-template-columns: 1.2fr 1fr 1fr 1fr; align-items: end; gap: 20px clamp(20px, 3vw, 56px); min-height: 230px; margin-top: 20px; }
 #samples a { color: inherit; text-decoration: none; }
 #samples img { display: block; width: 100%; height: auto; }
 #samples b { display: block; margin-top: 8px; font-size: 19px; }
@@ -257,6 +278,7 @@
   .compare-chapter .twin figcaption { padding: 8px 12px; }
   .compare-chapter .twin figcaption b { font-size: 34px; }
   .compare-chapter .playback .play-button { min-width: 140px; }
+  .compare-chapter .playback .switch { display: none; }
   .view-pill > button:not(#more) span { display: none; }
   .view-pill > button { padding: 0 12px; }
   .scene-note { inset: auto 0 calc(50% + 4px); padding: 0 var(--gutter); text-align: center; font-size: 12px; line-height: 1.3; }

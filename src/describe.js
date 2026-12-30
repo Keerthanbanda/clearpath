@@ -5,6 +5,7 @@ const METERS_PER_FOOT = 0.3048;
 const NARROWEST_HALL_METERS = 2;
 const DOUBLE_DOOR_METERS = 1.5;
 const SURE = 50; // the text reader's confidence, out of 100
+const VERY_SURE = 75; // names below this are marked for a person to check
 const LONGEST_SCALE_BAR = 0.6; // of the picture's width: anything longer is a page frame
 const DOOR_SWING = 1.2; // times the door's width
 const LONGEST_FAKE_WORD = 3; // letters a door swing can be mistaken for
@@ -133,10 +134,11 @@ function findExits(trace, words, spaceName) {
     const [dx, dy] = [exit.x - box.x, exit.y - box.y];
     const side = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'East' : 'West') : (dy > 0 ? 'South' : 'North');
     const room = spaceName.get(exit.inside);
+    const steps = stepFree(wordsNear(words, exit, reach));
     return {
       name: room ? `${room} exit` : `${side} exit`,
-      x: exit.x, y: exit.y,
-      step_free: stepFree(wordsNear(words, exit, reach)),
+      x: exit.x, y: exit.y, step_free: steps,
+      check: steps === 'unknown' ? 'The plan doesn’t say if it has steps.' : null,
     };
   });
 }
@@ -160,15 +162,18 @@ export function describePlan(trace, allWords) {
     const read = nameFor(space, words);
     const kind = kindFor(space, read, typicalArea);
     const name = read || (kind === 'hallway' ? `Hallway ${++hallways}` : `Unnamed room ${++unnamed}`);
-    if (kind !== 'hallway' && space.rectangles.length > 1) {
+    const isShaky = words.some((w) => w.region === space.id && w.confidence < VERY_SURE);
+    const oddShape = kind !== 'hallway' && space.rectangles.length > 1;
+    const check = !read && kind !== 'hallway' ? 'Its name couldn’t be read.' : isShaky ? 'The name was hard to read.' : oddShape ? 'It isn’t a simple rectangle.' : null;
+    if (oddShape) {
       notes.push(`${name} isn’t a simple rectangle, so only its largest part is shown.`);
     }
-    return { ...space, kind, name };
+    return { ...space, kind, name, check };
   });
   if (unnamed > 0) notes.push(`${unnamed} room name${unnamed === 1 ? '' : 's'} couldn’t be read.`);
 
-  const pieces = named.flatMap(({ name, kind, rectangles }) =>
-    (kind === 'hallway' ? rectangles : rectangles.slice(0, 1)).map((r) => ({ name, kind, ...r })));
+  const pieces = named.flatMap(({ name, kind, check, rectangles }) =>
+    (kind === 'hallway' ? rectangles : rectangles.slice(0, 1)).map((r) => ({ name, kind, check, ...r })));
   const width = Math.max(...pieces.map((s) => s.right)) - Math.min(...pieces.map((s) => s.left));
   const scale = printedScale(trace, words);
   const metersPerPixel = scale ?? TYPICAL_ROOM_METERS / Math.sqrt(typicalArea);

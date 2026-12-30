@@ -42,7 +42,7 @@ const gap = (x, y, size, color) => (sideways(x, y)
   ? `<rect x="${x - 5}" y="${y - size / 2}" width="10" height="${size}" fill="${color}"/>`
   : `<rect x="${x - size / 2}" y="${y - 5}" width="${size}" height="10" fill="${color}"/>`);
 const exitLabel = { 'West exit': [50, 420], 'East exit': [1350, 420], 'South exit': [490, 935], 'Gym exit': [1150, 105] };
-const steps = (name) => (name === 'South exit' || name === 'Gym exit' ? 'stairs' : 'ramp');
+const steps = (name) => (name === 'South exit' || name ? 'stairs' : 'ramp');
 
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="1000" viewBox="0 0 1400 1000" font-family="Helvetica, Arial, sans-serif">
 <rect width="1400" height="1000" fill="#fff"/>
@@ -52,7 +52,7 @@ ${spaces.map((s) => `<rect x="${s.left}" y="${s.top}" width="${s.right - s.left}
 ${doors.map((d) => gap(d.x, d.y, d.double ? 40 : 20, '#eee')).join('\n')}
 ${exits.map((e) => gap(e.x, e.y, 40, '#d22')).join('\n')}
 ${spaces.map((s) => `<text x="${(s.left + s.right) / 2}" y="${(s.top + s.bottom) / 2 + 6}" font-size="${s.name === 'South hall' ? 14 : 20}" text-anchor="middle"${s.name === 'South hall' ? ` transform="rotate(-90 490 680)"` : ''}>${s.name}</text>`).join('\n')}
-${exits.map((e) => { const [x, y] = exitLabel[e.name]; return `<text x="${x}" y="${y}" font-size="16" font-weight="bold" fill="#d22" text-anchor="middle">EXIT<tspan x="${x}" dy="18">(${steps(e.name)})</tspan></text>`; }).join('\n')}
+${exits.map((e) => { const [x, y] = exitLabel[e.name]; return `<text x="${x}" y="${y}" font-size="16" font-weight="bold" fill="#d22" text-anchor="middle">EXIT<tspan x="${x}" dy="18">${steps(e.name)}</tspan></text>`; }).join('\n')}
 <path d="M1000 900 v-10 h200 v10" fill="none" stroke="#111" stroke-width="3"/>
 <text x="1100" y="925" font-size="18" text-anchor="middle">10 meters</text>
 </svg>

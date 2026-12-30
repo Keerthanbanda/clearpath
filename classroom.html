@@ -18,18 +18,19 @@
 <body>
   <site-header page="classroom"></site-header>
   <main id="content" class="wrap classroom">
-    <div class="page-top no-print"><h1 data-words>Teach a class with it</h1><p class="lead">Pick the lessons. You get a guide with questions to ask, and you can print it.</p></div>
+    <div class="page-top no-print with-picker"><div><h1 data-words>Classroom Hub</h1><p class="lead" id="hub-lead"></p></div>
+      <fieldset class="switch" id="role"><legend class="visually-hidden">Who are you?</legend><label><input type="radio" name="role" value="teacher" checked><span>Teacher</span></label><label><input type="radio" name="role" value="student"><span>Student</span></label></fieldset></div>
     <div class="class-layout">
       <aside class="no-print">
-        <h2>Your class</h2>
-        <fieldset id="picks"><legend class="visually-hidden">Lessons</legend></fieldset>
-        <label class="toggle-row"><span><b>Teacher’s notes</b><small>Shows why each thing happens.</small></span><input type="checkbox" class="toggle" role="switch" id="notes" checked></label>
-        <p id="guide-length" class="hint" role="status"></p>
-        <button class="button go" id="print" type="button"><span>Print the guide</span><svg aria-hidden="true"><use href="#arrow"/></svg></button>
-        <h2>To hand out</h2>
-        <ul class="handouts"><li><a href="worksheet.html">Class worksheet</a><span>A map and questions, with an answer key</span></li><li><a href="posters.html">Practice posters</a><span>One for each room of a made-up building</span></li><li><a href="report.html">Drill report</a><span>What happens when each exit closes</span></li></ul>
+        <h2>Pages</h2>
+        <fieldset id="pages" class="page-picks"><legend class="visually-hidden">Page to show</legend></fieldset>
+        <div id="for-guide"><h2>Lessons in the guide</h2><fieldset id="picks"><legend class="visually-hidden">Lessons</legend></fieldset><p id="guide-length" class="hint" role="status"></p></div>
+        <label class="toggle-row" id="notes-row"><span><b>Teacher’s notes</b><small>Answers, and why things happen.</small></span><input type="checkbox" class="toggle" role="switch" id="notes" checked></label>
+        <button class="button go" id="print" type="button"><span>Print this page</span><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+        <h2 id="more-title"></h2>
+        <ul class="handouts" id="more"></ul>
       </aside>
-      <article class="sheet" id="guide"><h2>How crowds leave a building</h2><p>A class guide from ClearPath. Every building in it is made up.</p><ol id="guide-steps"></ol></article>
+      <article class="sheet" id="guide"><h2 id="sheet-name"></h2><p id="sheet-intro"></p><div id="sheet-body"></div><footer>Made with ClearPath. For learning only. In a real emergency, follow your school’s plan.</footer></article>
     </div>
   </main>
 

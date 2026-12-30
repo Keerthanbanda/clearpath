@@ -23,7 +23,7 @@
   <div class="scene" id="scene">
     <img class="poster" src="models/miniature/poster.webp" width="1920" height="1080" alt="A miniature of a made-up school: a glass library under a sloping roof, a bell tower, classrooms and a gym around planted courtyards." fetchpriority="high">
     <canvas id="miniature" tabindex="0" role="img" aria-label="Miniature of a made-up school. Drag it, or use the left and right arrow keys, to turn it. It is decoration, not a simulation."></canvas>
-    <div class="paper" id="paper" aria-hidden="true"></div>
+    <div class="report-paper" id="paper" aria-hidden="true"></div>
     <div class="school" id="school" hidden>
       <canvas id="school-canvas"></canvas>
       <canvas id="school-labels" tabindex="0" role="img" aria-label="3D model of a made-up practice school. Drag it, or use the left and right arrow keys, to turn it. Click an exit sign to close that exit."></canvas>
@@ -111,9 +111,23 @@
       <div class="compare-foot"><p>One crowd, one made-up school. It shows how this simple model behaves, not which plan is best for a real building.</p><a class="button go" href="compare.html"><svg aria-hidden="true"><use href="#i-twin"/></svg><span>Open TwinView</span></a></div>
     </section>
 
+    <section class="report-chapter" id="reports" aria-labelledby="title-reports">
+      <div class="report-words">
+        <h2 id="title-reports" data-rise data-scroll>Finish with a page you can hand out</h2>
+        <p>A report closes each exit once, runs the drill again and writes down what changed. It also says what the model assumes and gives your class questions to argue about.</p>
+        <a class="button go" href="report.html"><span>Make a report</span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
+      </div>
+      <article class="report-paper" data-scroll="paper">
+        <header><div><p>Drill report</p><h3 id="paper-name"></h3></div><img id="paper-picture" alt="" width="640" height="420"></header>
+        <p class="paper-time"><b id="paper-time">–:––</b><span>until everyone is out, with every exit open</span></p>
+        <ul id="paper-bars"></ul>
+        <p class="hint" id="paper-note" role="status">Running the drills…</p>
+      </article>
+    </section>
+
     <section class="chapter long" id="learn" aria-labelledby="title-learn">
       <nav class="layers" id="layers" aria-label="Learning resources">
-        <a class="layer" id="layer-lessons" href="learn.html"><b>Start learning</b><span>Four short lessons. Make a guess, run the drill, find out.</span></a>
+        <a class="layer" id="layer-lessons" href="learn.html"><b>Start learning</b><span>Ten short lessons. Make a guess, run the drill, find out.</span></a>
         <a class="layer" id="layer-classroom" href="classroom.html"><b>Teach a class</b><span>Lesson plans, questions and a worksheet to print.</span></a>
         <a class="layer" id="layer-reports" href="report.html"><b>View reports</b><span>Turn any practice drill into pages you can share.</span></a>
       </nav>

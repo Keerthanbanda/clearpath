@@ -153,6 +153,7 @@ footer .built { grid-column: 1 / -1; padding-top: 18px; border-top: 1px solid #f
   .main-nav a { flex: 1 1 auto; padding-inline: 4px; font-size: 15px; }
   .inside a { padding-inline: 12px; }
   .feature-dock { position: static; display: flex; justify-content: space-between; padding: 4px 8px; border: 0; border-radius: 0; box-shadow: none; transform: none; }
+  .feature-dock a { flex: 1; justify-content: center; width: auto; max-width: 60px; padding: 0; }
   .feature-dock span { display: none; }
   .feature-dock a[aria-current]::before { display: none; }
   footer { grid-template-columns: 1fr 1fr; }
@@ -230,4 +231,11 @@ footer .built { grid-column: 1 / -1; padding-top: 18px; border-top: 1px solid #f
 .walk-bar.step-free i { background: var(--second); }
 .walk-bar small { min-width: 3.4em; text-align: right; font: 500 13px var(--mono); }
 .walk-bar.none small { color: var(--red); font-weight: 700; }
+@media print {
+  html, body { background: #fff; }
+  site-header, site-footer, .no-print { display: none !important; }
+  main.wrap { width: auto; padding: 0; }
+  h2, h3 { break-after: avoid; }
+  tr, figure { break-inside: avoid; }
+}
 @media print { .feature-dock, .glass-drop, .fx-layer, .fx-pieces { display: none !important; } }

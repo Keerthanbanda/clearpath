@@ -40,6 +40,7 @@
     <div id="report" hidden>
       <p id="outdated" class="outdated" hidden>The map has changed since this report was made. Run the drills again to update it.</p>
       <section id="exit-results">
+        <p id="scenario" class="report-scenario"></p>
         <div class="report-lead"><p class="report-time"><b id="open-time"></b><span>until everyone is out, with every exit open</span></p><div id="chart"></div></div>
         <h2>What if an exit is closed?</h2>
         <table><thead><tr><th scope="col">Drill</th><th scope="col">Time to empty the building</th><th scope="col">Change</th></tr></thead><tbody id="exit-rows"></tbody></table>
@@ -48,6 +49,8 @@
         <div><h2>What this shows</h2><ul id="lessons" class="points"></ul></div>
         <div id="plan-box"><h2 id="plan-headline"></h2><p id="plan-note"></p><ul id="plan-list"></ul></div>
       </section>
+      <section class="split" id="report-access"><div><h2>Who has farther to go?</h2><p id="access-text"></p><p>Steps are only one part of access. Heavy doors, noise and alarms you can only hear matter too, and this model leaves them out. <a class="no-print" href="access.html">Look at every room</a></p></div><div id="access-bars"></div></section>
+      <section><h2>What this report assumes</h2><ul id="assumptions" class="points"></ul></section>
       <section><h2>Talk about it</h2><ol class="points numbers"><li>Which result surprised you, and why?</li><li>What would you change about this building? Try it in the studio and run the report again.</li><li>What do real people do that this model leaves out?</li></ol></section>
       <p class="hint">Times are averages over simulated crowds in a made-up building. They assume people start walking 4 to 16 seconds after the alarm, which is quicker than many real drills. They don’t predict a real evacuation or show that a building is safe.</p>
       <div class="actions no-print"><a class="button go" href="worksheet.html"><span>Make a worksheet</span><svg aria-hidden="true"><use href="#arrow"/></svg></a><button class="button" type="button" data-make><span>Run the drills again</span></button></div>

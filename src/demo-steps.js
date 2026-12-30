@@ -17,10 +17,10 @@ async function openPractice({ click, until }) {
 async function readPractice(tools) {
   const { click, until, say } = tools;
   await openPractice(tools);
-  if (isShown('#build-box')) return;
+  if (isShown('#step-buttons')) return;
   say('Following the walls, finding the gaps, reading the names…');
   await click('#read-plan');
-  await until(() => isShown('#build-box') && !$('#read-plan').disabled, LONG);
+  await until(() => isShown('#step-buttons'), LONG);
 }
 
 export const DEMO_STEPS = [
@@ -58,14 +58,14 @@ export const DEMO_STEPS = [
     text: 'Our own image code finds walls, doors and exits. A small neural network reads the room names. All of it runs in this browser.',
     async act(tools) {
       await readPractice(tools);
-      const note = $('#unsure li button, #problems button');
-      tools.say(note ? 'It lists what it isn’t sure about, so a person decides.' : 'Every room, door and exit can be changed by hand.');
-      if (note) await tools.click('#unsure li button, #problems button');
+      const guess = isShown('#unsure button');
+      tools.say(guess ? 'Gold question marks are guesses. A person has to look at each one.' : 'It was sure about everything here, and you can still change any of it.');
+      if (guess) await tools.click('#unsure button');
       else tools.point('#drawing');
     },
     leave() {
       const build = $('#run-school');
-      if (!build || build.disabled || !isShown('#run-school')) return false;
+      if (!build || build.disabled) return false;
       build.click(); // saves the plan and opens it in the simulator
       return true;
     },

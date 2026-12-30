@@ -116,7 +116,7 @@ function sortThings(box, { groups, items, visual }, done) {
 function slider(label, { min, max, step, value, text }, onChange) {
   const row = element('label', label, 'slider');
   const output = element('output', text(value));
-  const input = Object.assign(document.createElement('input'), { type: 'range', min, max, step });
+  const input = Object.assign(document.createElement('input'), { type: 'range', min, max, step, ariaLabel: label }); // the label itself would name the number
   input.value = value;
   input.addEventListener('input', () => { output.textContent = text(Number(input.value)); });
   input.addEventListener('change', onChange);

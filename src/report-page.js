@@ -5,11 +5,16 @@ import { downloadText } from './download.js';
 import { element, formatTime } from './format.js';
 import { lineChart } from './line-chart.js';
 import { countTo } from './motion.js';
+import { assumptionsOf } from './observations.js';
 import { DONE, play as playSound } from './sound.js';
 import { fillModelPicker, openCurrent, projects } from './store.js';
 import { pictureOf } from './thumbnail.js';
+import { walkBars, walkKey } from './walk-bars.js';
+import { walksFrom } from './walks.js';
 
 const WHEELCHAIRS = 4;
+const FARTHEST_SHOWN = 5; // rooms
+const SAME_WALK = 1; // meters
 const USUAL_SIMULATIONS = 200; // about how many the planner runs, for the progress bar
 const EXIT_SHARE = 0.25; // of the progress bar
 const $ = (id) => document.getElementById(id);
@@ -65,6 +70,21 @@ function showPlan(found) {
   }));
 }
 
+function showAccess() {
+  const walks = walksFrom(school);
+  const longer = walks.filter(({ extra }) => extra > SAME_WALK);
+  const noWay = walks.some(({ stepFree }) => !Number.isFinite(stepFree));
+  $('access-text').textContent = noWay ? 'This building has no exit without steps, so a wheelchair user can’t leave by themselves in this model.'
+    : longer.length === 0 ? 'Every room has the same walk to an exit with or without steps.'
+      : `From ${longer.length} of ${walks.length} rooms, the nearest exit without steps is farther than the nearest exit.${longer.length > FARTHEST_SHOWN ? ` These ${FARTHEST_SHOWN} have the biggest difference.` : ''}`;
+  $('access-bars').replaceChildren(walkKey(), walkBars([...walks].sort((a, b) => b.extra - a.extra).slice(0, FARTHEST_SHOWN)));
+}
+
+function showScenario({ crowds, blocked }) {
+  const drills = crowds * (blocked.length + 1);
+  $('scenario').textContent = `The scenario: an alarm sounds while every room is full. Everyone walks to the nearest exit they can use. The drill ran ${drills} times, with ${crowds} different crowds for each setup.`;
+}
+
 // The same numbers as the table, for a spreadsheet.
 function toSpreadsheet({ open, blocked }) {
   const quote = (text) => `"${text.replaceAll('"', '""').replace(/^[=+@-]/, "'$&")}"`;
@@ -83,7 +103,10 @@ function showReport(report) {
   $('made').textContent = `Made ${new Date(report.createdAt).toLocaleDateString('en-US', { dateStyle: 'long' })}`;
   // The map may have been edited since. The old numbers would then be about a different building.
   $('outdated').hidden = report.mapVersion === undefined || report.mapVersion === JSON.stringify(project.blueprint).length;
+  showScenario(report.exits);
   showExits(report.exits);
+  showAccess();
+  $('assumptions').replaceChildren(...assumptionsOf().map((text) => element('li', text)));
   showPlan(report.plan);
   showList(report.id);
 }
@@ -96,7 +119,15 @@ function showList(current) {
     const link = element('a', new Date(report.createdAt).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' }));
     link.href = `?project=${project.id}&report=${report.id}`;
     if (report.id === current) link.setAttribute('aria-current', 'true');
-    item.append(link, element('span', formatTime(report.exits.open.seconds)));
+    const remove = element('button', 'Delete');
+    remove.type = 'button';
+    remove.setAttribute('aria-label', `Delete the report from ${link.textContent}`);
+    remove.addEventListener('click', () => {
+      projects.removeReport(project.id, report.id);
+      if (report.id === current) location.search = `?project=${project.id}`;
+      else showList(current);
+    });
+    item.append(link, element('span', `Everyone out in ${formatTime(report.exits.open.seconds)}`), remove);
     return item;
   }));
 }

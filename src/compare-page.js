@@ -4,23 +4,24 @@ import { addFire } from './fire.js';
 import { element, formatTime } from './format.js';
 import { lineChart } from './line-chart.js';
 import { measure } from './measure.js';
+import { assumptionsOf, describeSetup, observe } from './observations.js';
 import { registerCommands } from './palette.js';
 import { USUAL_ASSUMPTIONS } from './simulation.js';
 import { fillModelPicker, openCurrent } from './store.js';
 import { TwinView } from './twin-view.js';
-import { fillStylePicker } from './view-styles.js';
 
 const WHEELCHAIRS = 4;
 const NOTICEABLE = 3; // seconds; less than this could just be the crowd
 const $ = (id) => document.getElementById(id);
 const { project, school, plan } = openCurrent();
-const twin = new TwinView($('twin'), $('playback'));
+const twin = new TwinView($('twin'), $('playback'), { pickStyles: true });
 const sides = ['a', 'b'].map((id) => createSide($(`side-${id}`), id));
 let request = 0;
 let lastResults = null;
 
 function slider(id, label, { min, max, step, value, text }) {
   const row = element('label', label, 'slider');
+  row.htmlFor = id; // or the label would belong to the number beside it
   const output = element('output', text(value));
   const input = Object.assign(document.createElement('input'), { type: 'range', id, min, max, step });
   input.value = value;
@@ -99,6 +100,20 @@ function showTable(results) {
   }));
 }
 
+const listOf = (texts) => texts.map((text) => element('li', text));
+
+function showNotes(setups, results) {
+  $('compared').textContent = `${project.name}, ${results[0].people} people. Made up for practice.`;
+  $('setups').replaceChildren(...setups.map((setup, i) => {
+    const item = element('li');
+    item.append(element('b', `Setup ${'AB'[i]}: `), `${describeSetup(setup, school)}.`);
+    return item;
+  }));
+  $('observations').replaceChildren(...listOf(observe(setups, results, school)));
+  // The two settings that can differ are listed with each setup above.
+  $('assumptions').replaceChildren(...listOf([assumptionsOf()[0], ...assumptionsOf().slice(3)]));
+}
+
 async function run() {
   prepare();
   const mine = request;
@@ -115,6 +130,7 @@ async function run() {
     $('difference').textContent = Math.abs(change) < NOTICEABLE ? 'On average, both setups take about the same time.'
       : `On average, setup ${change > 0 ? 'A' : 'B'} empties the building ${Math.abs(change)} seconds sooner.`;
     showTable(results);
+    showNotes(setups, results);
     $('chart').replaceChildren(lineChart(results.map(({ points, people }, i) => ({ name: `Setup ${'AB'[i]}`, points, people }))));
   } catch (error) {
     $('status').textContent = error.message;
@@ -126,7 +142,6 @@ $('sides').addEventListener('change', prepare);
 $('run').addEventListener('click', run);
 $('print').addEventListener('click', () => window.print());
 $('save').addEventListener('click', () => downloadText('clearpath-comparison.csv', toSpreadsheet(lastResults)));
-fillStylePicker($('styles'), 'view', (style) => twin.setStyle(style));
 $('layout').addEventListener('change', (e) => twin.share({ both: 50, a: 100, b: 0 }[e.target.value]));
 $('zoom-in').addEventListener('click', () => twin.zoom(1.25));
 $('zoom-out').addEventListener('click', () => twin.zoom(0.8));

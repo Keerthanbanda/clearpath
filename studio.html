@@ -19,9 +19,7 @@
   <site-header page="studio"></site-header>
 
   <main id="content" class="studio">
-    <ol class="steps" id="steps" aria-label="Steps">
-      <li data-step="add">Add a plan</li><li data-step="read">Read it</li><li data-step="review">Review</li><li data-step="build">Build in 3D</li>
-    </ol>
+    <ol class="steps" id="steps" aria-label="Steps"></ol>
 
     <section id="studio-start" class="start grid-paper">
       <div class="start-words">
@@ -49,31 +47,47 @@
           <button type="button" data-pick-tool="hallway"><svg viewBox="0 0 20 20"><path d="M2 7h16M2 13h16"/></svg>Hallway</button>
           <button type="button" data-pick-tool="door"><svg viewBox="0 0 20 20"><path d="M2 15h4M14 15h4M6 15V6a9 9 0 0 1 8 9"/></svg>Door</button>
           <button type="button" data-pick-tool="exit"><svg viewBox="0 0 24 24" class="solid"><use href="#runner"/></svg>Exit</button>
+          <button type="button" data-pick-tool="hand"><svg viewBox="0 0 20 20"><path d="M10 2v16M2 10h16M10 2L7.5 4.5M10 2l2.5 2.5M10 18l-2.5-2.5M10 18l2.5-2.5M2 10l2.5-2.5M2 10l2.5 2.5M18 10l-2.5-2.5M18 10l-2.5 2.5"/></svg>Move view</button>
           <button type="button" id="undo"><svg viewBox="0 0 20 20"><path d="M7 4L3 8l4 4M3 8h9a4 4 0 0 1 0 8H8"/></svg>Undo</button>
+          <button type="button" id="redo"><svg viewBox="0 0 20 20"><path d="M13 4l4 4-4 4M17 8H8a4 4 0 0 0 0 8h4"/></svg>Redo</button>
         </div>
         <div class="drawing-space" id="drawing-space">
           <svg id="drawing" data-tool="select" aria-label="Your floor plan"></svg>
           <canvas id="overlay" aria-hidden="true"></canvas>
           <i class="scan-line" aria-hidden="true"></i>
         </div>
-        <label class="fade-picture" id="fade-row">Original picture <input id="fade" type="range" min="0" max="1" step="0.05" value="0.45"></label>
+        <div class="drawing-foot"><div class="zoom-tools" id="zoom-tools" role="group" aria-label="View"><button type="button" id="zoom-out" aria-label="Zoom out">−</button><output id="zoom-text">100%</output><button type="button" id="zoom-in" aria-label="Zoom in">+</button><button type="button" id="zoom-all">Fit</button><button type="button" id="grid" aria-pressed="false">Grid</button></div>
+        <label class="fade-picture" id="fade-row">Original picture <input id="fade" type="range" min="0" max="1" step="0.05" value="0.45"></label></div>
       </div>
 
-      <aside aria-label="Review">
+      <aside aria-label="This step">
         <section>
+          <p class="label" id="step-count"></p>
           <h1 id="studio-title"></h1>
-          <label class="field">Model name <input id="project-name" type="text" maxlength="60" autocomplete="off"></label>
-          <div id="reading-box">
+          <p id="step-help"></p>
+          <p id="read-status" role="status"></p>
+          <div data-on="look read">
+            <label class="field">Model name <input id="project-name" type="text" maxlength="60" autocomplete="off"></label>
             <ol id="stages" aria-live="polite"></ol>
-            <p id="read-status" role="status"></p>
-            <div id="unsure-box" hidden><h3>Please check</h3><ul id="unsure"></ul></div>
             <button id="read-plan" class="primary" type="button">Read this plan</button>
             <p class="links"><label for="picture-file">Use another picture</label><button id="read-with-claude" type="button" hidden>Send to Claude instead (paid)</button></p>
           </div>
+          <div data-on="check"><p id="unsure-left" role="status"></p><ul id="unsure"></ul><ul id="unsure-notes"></ul></div>
+          <ul data-on="people" id="people"></ul>
+          <div data-on="test" id="build-box">
+            <label class="field">Building width in meters <input id="building-width" type="number" min="10" max="250"></label>
+            <ul id="problems"></ul>
+            <p id="no-problems" class="ready">Everyone has a way out.</p>
+          </div>
+          <div data-on="build"><img id="built" alt="Your building in 3D" width="640" height="420"><dl id="tally"></dl><p id="not-ready" class="left-behind">The map still has a problem. Go back to Test the map to see it.</p>
+            <button id="run-school" class="button go" type="button"><span>Build it in 3D</span><svg aria-hidden="true"><use href="#arrow"/></svg></button></div>
+          <div class="step-buttons" id="step-buttons"><button type="button" id="step-back">Back</button><button type="button" id="step-next" class="primary"></button></div>
         </section>
 
         <form id="item-form" onsubmit="return false" hidden>
           <h2 id="item-title"></h2>
+          <p id="item-size" class="hint"></p>
+          <p id="check-row" class="check-row"><span id="check-text"></span><button type="button" id="looks-right">Looks right</button></p>
           <label id="name-row" class="field">Name <input id="item-name" type="text" maxlength="40"></label>
           <label id="kind-row" class="field">Type
             <select id="item-kind">
@@ -88,15 +102,6 @@
           <label id="step-free-row" class="check"><input id="item-step-free" type="checkbox"> Step-free (no stairs)</label>
           <button id="delete-item" type="button">Delete</button>
         </form>
-
-        <section id="build-box">
-          <h2>Ready to build?</h2>
-          <dl id="tally"></dl>
-          <label class="field">Building width in meters <input id="building-width" type="number" min="10" max="250"></label>
-          <ul id="problems"></ul>
-          <p id="no-problems" class="ready">Everyone has a way out.</p>
-          <button id="run-school" class="button go" type="button"><span>Build it in 3D</span><svg aria-hidden="true"><use href="#arrow"/></svg></button>
-        </section>
       </aside>
     </section>
     <input id="picture-file" class="visually-hidden" type="file" accept="image/png,image/jpeg,image/webp" tabindex="-1">

@@ -1,4 +1,11 @@
 /* TwinView */
+.lane-style { position: absolute; z-index: 2; left: 20px; bottom: 14px; display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 600; }
+.lane-style select { width: auto; min-height: 44px; padding-block: 4px; }
+.setups { display: grid; gap: 4px; margin: 10px 0 26px; }
+.comparison h3 { margin-top: 34px; font: 400 28px/1.1 var(--serif); }
+.comparison .points { display: grid; gap: 12px; margin-top: 14px; }
+.comparison .points li { padding-left: 16px; border-left: 4px solid var(--mint); }
+.comparison > .hint { margin-top: 28px; }
 .twin-stage { display: flex; flex-direction: column; height: calc(100dvh - 117px); min-height: 560px; }
 .twin-top { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; padding: 12px 24px; }
 .twin-top h1 { margin-right: auto; font-size: 38px; }

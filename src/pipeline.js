@@ -1,0 +1,32 @@
+// The nine parts of ClearPath, for the diagram in the Technology Lab. `short` is for
+// everyone. `more` is for people who want the details.
+export const SOURCE = 'https://github.com/Keerthanbanda/clearpath/blob/main/';
+export const PIPELINE = [
+  { id: 'picture', name: 'Clean the picture', art: 'M10 12H54V48H10ZM10 40L24 28L34 37L42 31L54 41M42 20h.1',
+    short: 'A photo is often tilted, with shadows. The browser straightens it and turns it into pure black and white.',
+    more: 'It tries small rotations and keeps the one where the dark lines pile up best into rows and columns. Each pixel is compared with the light around it, so a shadow doesn’t turn into a wall.', files: ['src/clean-picture.js', 'src/image-size.js'] },
+  { id: 'trace', name: 'Follow the walls', art: 'M10 12H54V48H10ZM32 12V26M32 36V48M10 32H22M42 32H54',
+    short: 'Long dark lines are walls. Spaces that are closed in are rooms. Gaps are doors and exits. The AI’s only job is reading the names.',
+    more: 'Gaps in the walls are closed first, then each empty area is filled with its own number. Tesseract reads the text, and each name goes to the area it sits in.', files: ['src/trace.js', 'src/describe.js', 'src/read-picture.js'] },
+  { id: 'review', name: 'A person checks', art: 'M10 12H42V48H10ZM17 21H34M17 29H28M36 40L43 47L56 30',
+    short: 'Guesses get a question mark on the drawing. You fix them, and nothing is built until the map makes sense.',
+    more: 'Names the reader is less than 75% sure of, odd shapes, and exits that don’t say if they have steps are all marked. A mark goes away only when a person has looked at that part.', files: ['src/studio-steps.js', 'src/editor.js', 'src/blueprint.js'] },
+  { id: 'geometry', name: 'Turn it into a grid', art: 'M10 12H54V48H10ZM21 12V48M32 12V48M43 12V48M10 24H54M10 36H54',
+    short: 'The map becomes half-meter squares. Each one is a wall, a floor, a door or an exit.',
+    more: 'Starting at the exits, it writes the walking distance on every square. That one table gives everybody their way out, so nobody needs a route of their own.', files: ['src/school.js', 'src/routes.js'] },
+  { id: 'simulation', name: 'Run the drill', art: 'M12 46h8v-9h8v-9h8v-9h14M46 12L54 19L46 26M14 24a4 4 0 1 0 .1 0',
+    short: 'Five times a second, each person steps to a square closer to an exit, if it’s empty. Doors only let so many through.',
+    more: 'The random choices come from a numbered seed, so the same setup always gives the same drill. That’s how the timeline can jump to any moment: it runs the drill again up to that point.', files: ['src/simulation.js', 'src/recording.js', 'src/planner.js'] },
+  { id: 'rendering', name: 'Draw it in 3D', art: 'M32 9L54 21V43L32 55L10 43V21ZM10 21L32 33L54 21M32 33V55',
+    short: 'Our own 3D code draws the walls, light and shadows on the graphics chip. No game engine.',
+    more: 'It uses WebGL2. If the browser doesn’t have it, a second renderer sorts the shapes from back to front and paints them on a normal canvas. The seven styles only change the drawing, never the drill.', files: ['src/renderer3d.js', 'src/renderer3d-soft.js', 'src/shaders.js', 'src/view-styles.js'] },
+  { id: 'charts', name: 'Measure and chart', art: 'M12 10V50H54M16 44C28 43 28 20 40 18L52 17',
+    short: 'One crowd can be lucky, so ClearPath runs several and takes the average.',
+    more: 'Comparisons use five crowds and reports use six. The runs happen in a background worker, so the page doesn’t freeze.', files: ['src/drill.js', 'src/exit-test.js', 'src/observations.js', 'src/line-chart.js'] },
+  { id: 'storage', name: 'Keep it on your computer', art: 'M12 18C12 10 52 10 52 18V46C52 54 12 54 12 46ZM12 18C12 26 52 26 52 18M12 32C12 40 52 40 52 32',
+    short: 'Models, reports and lessons are saved in this browser. No account and no upload.',
+    more: 'Saved data is checked when it’s read back, so a damaged entry can’t break the page. A service worker keeps a copy of the site for when there’s no connection.', files: ['src/projects.js', 'sw.js'] },
+  { id: 'access', name: 'Make it work for everyone', art: 'M32 8a4 4 0 1 0 .1 0M16 24H48M32 24V36M32 36L22 54M32 36L42 54',
+    short: 'Everything works with a keyboard. Color is never the only sign, and motion can be turned off.',
+    more: 'Exits show an icon as well as a color, charts can be read with the arrow keys, and results are written as text for screen readers. Text size and contrast are in Settings.', files: ['src/motion-setting.js', 'src/walks.js'] },
+];

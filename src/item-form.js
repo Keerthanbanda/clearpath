@@ -3,6 +3,12 @@ const MOST_STUDENTS_IN_ROOM = 500;
 const TITLES = { spaces: 'Selected space', doors: 'Selected door', exits: 'Selected exit' };
 const $ = (id) => document.getElementById(id);
 
+function sizeOf({ list, item }, metersPerPixel) {
+  const meters = (pixels) => (Math.abs(pixels) * metersPerPixel).toFixed(1);
+  if (list === 'spaces') return `${meters(item.right - item.left)} by ${meters(item.bottom - item.top)} meters`;
+  return `${item.meters} ${item.meters === 1 ? 'meter' : 'meters'} wide`;
+}
+
 export class ItemForm {
   constructor(editor) {
     this.editor = editor;
@@ -16,6 +22,7 @@ export class ItemForm {
     }));
     update('item-double', (input) => ({ meters: input.checked ? 2 : 1 }));
     update('item-step-free', (input) => ({ stepFree: input.checked }));
+    $('looks-right').addEventListener('click', () => editor.updateSelected({}));
     $('delete-item').addEventListener('click', () => editor.deleteSelected());
   }
 
@@ -25,6 +32,9 @@ export class ItemForm {
     if (!selected) return;
     const { list, item } = selected;
     $('item-title').textContent = TITLES[list];
+    $('check-row').hidden = !item.check;
+    $('check-text').textContent = item.check ?? '';
+    $('item-size').textContent = sizeOf(selected, this.editor.blueprint.metersPerPixel);
     $('name-row').hidden = list === 'doors';
     $('kind-row').hidden = list !== 'spaces';
     $('students-row').hidden = list !== 'spaces' || item.kind === 'hallway';

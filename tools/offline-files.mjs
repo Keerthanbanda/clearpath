@@ -8,7 +8,7 @@ const filesIn = async (folder, ending) => (await readdir(new URL(folder, ROOT)))
 
 export async function offlineFiles() {
   return {
-    pages: [...await filesIn('', /\.(html|css)$/), ...await filesIn('src/', /\.js$/), ...await filesIn('samples/', /\.svg$/), 'models/miniature/poster.webp'],
+    pages: [...await filesIn('', /\.(html|css)$/), ...await filesIn('src/', /\.js$/), ...await filesIn('samples/', /\.svg$/), 'models/miniature/poster.webp', 'models/miniature/studio-10.webp'],
     large: ['models/miniature.bin.gz', ...await filesIn('vendor/tesseract/', /\.(js|gz)$/)],
   };
 }

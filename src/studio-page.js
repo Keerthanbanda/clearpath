@@ -11,9 +11,13 @@ import { readPicture } from './read-picture.js';
 import { readWithClaude } from './read-with-claude.js';
 import { DONE, play } from './sound.js';
 import { projects } from './store.js';
+import { showChecks, showPeople, showSteps } from './studio-panels.js';
+import { canVisit, neighbor } from './studio-steps.js';
+import { pictureOf } from './thumbnail.js';
 
 const DEFAULT_BUILDING_METERS = 60;
 const BLANK_SIZE = { width: 1400, height: 1000 };
+const ZOOM = 1.3;
 const SAMPLE = 'samples/floor-plan.svg';
 const $ = (id) => document.getElementById(id);
 
@@ -24,6 +28,7 @@ let step = 'add';
 let reading = false;
 let connected = false;
 let school = null;
+let drawnMap = null; // the map in the picture on the last step
 const editor = new Editor($('drawing'), show);
 const itemForm = new ItemForm(editor);
 const readingView = new ReadingView(editor);
@@ -42,6 +47,7 @@ function showProblems() {
   const result = buildSchool(editor.blueprint);
   school = result.school;
   $('run-school').disabled = !school || reading;
+  $('not-ready').hidden = Boolean(school);
   $('no-problems').hidden = result.problems.length > 0;
   $('problems').replaceChildren(...result.problems.map(({ level, text, id }) => {
     const item = element('li', '', level);
@@ -67,23 +73,23 @@ function showTally() {
   }));
 }
 
-function show() {
-  const open = Boolean(editor.picture);
-  $('studio-start').hidden = open;
-  $('studio-work').hidden = !open;
-  const order = ['add', 'read', 'review', 'build'];
-  document.querySelectorAll('#steps li').forEach((item) => {
-    const place = order.indexOf(item.dataset.step) - order.indexOf(step);
-    item.className = place < 0 ? 'done' : place === 0 ? 'now' : '';
-    item.toggleAttribute('aria-current', place === 0);
-  });
-  if (!open) return;
-  save();
-  $('studio-title').textContent = reading ? 'Reading your plan' : step === 'read' ? 'Ready to read' : 'Review the map';
-  $('reading-box').hidden = !fromPicture;
-  $('build-box').hidden = step === 'read';
+function goTo(next) {
+  step = next;
+  editor.select(null);
+}
+
+// The 3D picture is only drawn on the last step, and only when the map has changed.
+function showBuilt() {
+  $('built').hidden = !school;
+  if (!school || drawnMap === editor.blueprint) return;
+  drawnMap = editor.blueprint;
+  $('built').src = pictureOf(school);
+}
+
+function showTools() {
   $('fade-row').hidden = !fromPicture;
-  $('toolbar').inert = reading;
+  $('toolbar').inert = reading || !canVisit(step, step);
+  $('zoom-tools').inert = reading;
   $('drawing').classList.toggle('busy', reading);
   $('read-plan').disabled = reading;
   $('read-with-claude').hidden = !connected;
@@ -91,11 +97,27 @@ function show() {
   document.querySelectorAll('[data-pick-tool]').forEach((button) =>
     button.setAttribute('aria-pressed', String(button.dataset.pickTool === editor.tool)));
   $('undo').disabled = editor.history.length === 0;
+  $('redo').disabled = editor.undone.length === 0;
+  $('grid').setAttribute('aria-pressed', String(editor.hasGrid));
+  $('zoom-text').textContent = `${Math.round(editor.view.scale * 100)}%`;
   $('building-width').value = Math.round(editor.buildingMeters ?? DEFAULT_BUILDING_METERS);
   $('building-width').disabled = editor.buildingMeters === null;
+}
+
+function show() {
+  const open = Boolean(editor.picture);
+  $('studio-start').hidden = open;
+  $('studio-work').hidden = !open;
+  showSteps(step, { hasGuesses: fromPicture, onPick: goTo });
+  if (!open) return;
+  save();
+  showTools();
   itemForm.show();
   showTally();
   showProblems();
+  if (step === 'check') showChecks(editor);
+  if (step === 'people') showPeople(editor);
+  if (step === 'build') showBuilt();
 }
 
 function openMap(picture, blueprint, nextStep) {
@@ -120,9 +142,8 @@ async function openPicture(url, name) {
     $('project-name').value = name;
     $('read-plan').textContent = 'Read this plan';
     $('read-plan').classList.add('primary');
-    $('unsure-box').hidden = true;
     setStatus('');
-    openMap(picture, emptyBlueprint(DEFAULT_BUILDING_METERS / picture.width), 'read');
+    openMap(picture, emptyBlueprint(DEFAULT_BUILDING_METERS / picture.width), 'look');
   } catch (error) {
     if (editor.picture) setStatus(error.message, true);
     else $('start-problem').textContent = error.message;
@@ -144,7 +165,7 @@ async function read(reader) {
   reading = true;
   step = 'read';
   setStatus('');
-  $('unsure-box').hidden = true;
+  editor.showAll();
   editor.select(null);
   readingView.start();
   show();
@@ -154,17 +175,17 @@ async function read(reader) {
       throw new Error('I couldn’t find rooms in that picture. Try a clearer one, or draw the map yourself.');
     }
     await readingView.finish();
-    step = 'review';
+    step = 'check';
     editor.commit(blueprintFromReading(result, picture));
     setStatus(result.width_source === 'printed_scale'
-      ? 'It used the scale printed on the plan.' : 'The building width is a guess, so check it below.');
-    $('unsure').replaceChildren(...result.unsure_about.map((note) => element('li', note)));
-    $('unsure-box').hidden = result.unsure_about.length === 0;
+      ? 'It used the scale printed on the plan.' : 'The building width is a guess, so check it in step 7.');
+    $('unsure-notes').replaceChildren(...result.unsure_about.map((note) => element('li', note)));
     $('read-plan').textContent = 'Read it again';
     $('read-plan').classList.remove('primary');
     play(DONE);
   } catch (error) {
     readingView.clear();
+    step = 'look';
     setStatus(error.message, true);
   } finally {
     reading = false;
@@ -178,6 +199,18 @@ function build() {
   projects.rename(project.id, $('project-name').value);
   projects.open(project.id);
   location.href = 'simulator.html?build';
+}
+
+function shortcut(event) {
+  if (!editor.picture || reading || document.querySelector('dialog[open]') || event.target.matches('input:not([type=range], [type=checkbox]), select')) return;
+  const key = event.key.toLowerCase();
+  const withCommand = event.metaKey || event.ctrlKey;
+  const actions = withCommand
+    ? { z: () => (event.shiftKey ? editor.redo() : editor.undo()), y: () => editor.redo() }
+    : { '+': () => editor.zoom(ZOOM), '=': () => editor.zoom(ZOOM), '-': () => editor.zoom(1 / ZOOM), 0: () => editor.showAll(), g: () => editor.toggleGrid() };
+  if (!actions[key]) return;
+  event.preventDefault();
+  actions[key]();
 }
 
 function listen() {
@@ -199,17 +232,20 @@ function listen() {
   });
   $('start-blank').addEventListener('click', () => {
     $('project-name').value = 'My practice model';
-    openMap(blankPicture(BLANK_SIZE), emptyBlueprint(DEFAULT_BUILDING_METERS / BLANK_SIZE.width), 'review');
+    openMap(blankPicture(BLANK_SIZE), emptyBlueprint(DEFAULT_BUILDING_METERS / BLANK_SIZE.width), 'fix');
     editor.setTool('room');
   });
   $('read-plan').addEventListener('click', () => read(readPicture));
   $('read-with-claude').addEventListener('click', () => read(readWithClaude));
   $('undo').addEventListener('click', () => editor.undo());
-  window.addEventListener('keydown', (e) => {
-    if (e.key.toLowerCase() !== 'z' || !(e.metaKey || e.ctrlKey) || e.shiftKey || e.target.matches('input, select')) return;
-    e.preventDefault();
-    editor.undo();
-  });
+  $('redo').addEventListener('click', () => editor.redo());
+  $('zoom-in').addEventListener('click', () => editor.zoom(ZOOM));
+  $('zoom-out').addEventListener('click', () => editor.zoom(1 / ZOOM));
+  $('zoom-all').addEventListener('click', () => editor.showAll());
+  $('grid').addEventListener('click', () => editor.toggleGrid());
+  $('step-back').addEventListener('click', () => goTo(neighbor(step, -1, fromPicture).id));
+  $('step-next').addEventListener('click', () => goTo(neighbor(step, 1, fromPicture).id));
+  window.addEventListener('keydown', shortcut);
   $('run-school').addEventListener('click', build);
   $('fade').addEventListener('input', (e) => {
     editor.pictureOpacity = Number(e.target.value);
@@ -239,6 +275,6 @@ listen();
 show();
 if (project) {
   $('project-name').value = project.name;
-  openMap(blankPicture(project.size), project.blueprint, 'review');
+  openMap(blankPicture(project.size), project.blueprint, 'fix');
 }
 checkConnection();

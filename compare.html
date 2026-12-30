@@ -25,7 +25,6 @@
         <h1>TwinView</h1>
         <fieldset class="switch" id="layout"><legend class="visually-hidden">Sides to show</legend>
           <label><input type="radio" name="layout" value="both" checked><span>Both</span></label><label><input type="radio" name="layout" value="a"><span>Only A</span></label><label><input type="radio" name="layout" value="b"><span>Only B</span></label></fieldset>
-        <fieldset class="styles" id="styles"><legend class="visually-hidden">Viewing style</legend></fieldset>
         <div class="twin-tools" role="toolbar" aria-label="Camera">
           <button id="zoom-out" type="button" aria-label="Zoom out"><svg class="icon" aria-hidden="true"><use href="#i-minus"/></svg></button><button id="zoom-in" type="button" aria-label="Zoom in"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></button><button id="face-forward" type="button" aria-label="Reset both cameras"><svg class="icon" aria-hidden="true"><use href="#i-reset"/></svg></button><button id="fullscreen" type="button" aria-label="Full screen"><svg class="icon" aria-hidden="true"><use href="#i-expand"/></svg></button></div>
       </div>
@@ -38,12 +37,15 @@
       <p class="run-row"><button id="run" class="button go" type="button"><span>Run both setups</span><svg aria-hidden="true"><use href="#arrow"/></svg></button><span id="status" role="status"></span></p>
       <section id="comparison" class="comparison" hidden>
         <h2 id="difference" role="status"></h2>
+        <p id="compared" class="lead"></p>
+        <ul id="setups" class="setups"></ul>
         <div class="split">
           <div id="chart"></div>
           <table><thead><tr><th scope="col">Average of 5 crowds</th><th scope="col">Setup A</th><th scope="col">Setup B</th></tr></thead><tbody id="rows"></tbody></table>
         </div>
+        <div class="split"><div><h3>What we can see</h3><ul id="observations" class="points"></ul></div><div><h3>What both drills assume</h3><ul id="assumptions" class="points"></ul></div></div>
         <p class="hint">These are averages of five crowds in a made-up building. The animation shows one of them, so its times can differ. They can show why a line forms. They can’t say which plan is best for a real school.</p>
-        <p class="run-row"><button id="print" type="button">Print this comparison</button><button id="save" type="button">Save the numbers (CSV)</button></p>
+        <p class="run-row"><button id="print" type="button">Print or save as PDF</button><button id="save" type="button">Save the numbers (CSV)</button></p>
       </section>
     </div>
   </main>

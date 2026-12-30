@@ -93,3 +93,10 @@ main.wrap { padding-bottom: clamp(56px, 7vw, 110px); }
   .access-map { padding: 14px 6px; }
   .access-bars .walk-bars { columns: 1; }
 }
+
+.needs { margin: 26px 0 10px; }
+.needs div { display: grid; grid-template-columns: 210px 1fr 1fr; gap: 8px 40px; padding: 20px 0; border-top: 1px solid var(--line); }
+.needs dt { font: 400 27px/1.1 var(--serif); }
+.needs dd { margin: 0; }
+.needs dd + dd { padding-left: 16px; border-left: 4px solid var(--mint); }
+@media (max-width: 760px) { .needs div { grid-template-columns: minmax(0, 1fr); } }

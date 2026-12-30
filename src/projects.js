@@ -135,6 +135,10 @@ export class Projects {
     const reports = [{ ...report, id: `r-${this.now().toString(36)}`, createdAt: this.now() }, ...this.get(id).reports];
     return this.update(id, { reports: reports.slice(0, MOST_REPORTS) });
   }
+
+  removeReport(id, reportId) {
+    return this.update(id, { reports: this.get(id).reports.filter((report) => report.id !== reportId) });
+  }
 }
 
 export const schoolOf = (project) => buildSchool(project.blueprint).school;

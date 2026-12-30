@@ -1,5 +1,7 @@
-// The distance map on the "How it works" page.
+// The Technology Lab: the diagram of every part, and the distance map.
 import { element } from './format.js';
+import { isStill } from './motion-setting.js';
+import { PIPELINE, SOURCE } from './pipeline.js';
 import { nearestRoute } from './routes.js';
 import { WALL, createSampleSchool } from './school.js';
 
@@ -43,3 +45,47 @@ $('distance-exits').replaceChildren(...school.exits.map((exit) => {
   return label;
 }));
 draw();
+
+const TOUR_SECONDS = 5;
+let touring = null;
+
+function drawingOf(path) {
+  const holder = document.createElement('template');
+  holder.innerHTML = `<svg viewBox="0 0 64 64" aria-hidden="true"><path pathLength="1" d="${path}"/></svg>`; // only the drawings in pipeline.js
+  return holder.content.firstChild;
+}
+
+function pickStage(i) {
+  const { name, short, more, files } = PIPELINE[i];
+  $('stages').querySelectorAll('button').forEach((button, k) => button.setAttribute('aria-pressed', String(k === i)));
+  const details = element('details');
+  details.append(element('summary', 'How exactly?'), element('p', more));
+  const source = element('p', 'Source: ', 'source');
+  files.forEach((file, k) => {
+    const link = element('a', file.split('/').at(-1));
+    link.href = SOURCE + file;
+    source.append(k > 0 ? ', ' : '', link);
+  });
+  $('stage-detail').replaceChildren(element('h2', name), element('p', short, 'lead'), details, source);
+}
+
+const stopTour = () => { clearInterval(touring); $('stages').classList.remove('touring'); $('stage-detail').setAttribute('role', 'status'); };
+
+$('stages').replaceChildren(...PIPELINE.map(({ name, art }, i) => {
+  const item = element('li');
+  const button = element('button');
+  button.type = 'button';
+  button.append(drawingOf(art), element('span', name));
+  button.addEventListener('click', () => { stopTour(); pickStage(i); });
+  item.append(button);
+  return item;
+}));
+pickStage(0);
+// It steps through the parts by itself until someone picks one.
+if (!isStill()) {
+  let at = 0;
+  $('stage-detail').removeAttribute('role'); // or a screen reader would read out every step
+  $('stages').classList.add('touring');
+  touring = setInterval(() => { at = (at + 1) % PIPELINE.length; pickStage(at); }, TOUR_SECONDS * 1000);
+  ['pointerenter', 'focusin'].forEach((type) => $('pipeline').addEventListener(type, stopTour, { once: true }));
+}

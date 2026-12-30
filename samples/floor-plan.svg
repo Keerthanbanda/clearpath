@@ -56,7 +56,7 @@
 <text x="50" y="420" font-size="16" font-weight="bold" fill="#d22" text-anchor="middle">EXIT<tspan x="50" dy="18">(ramp)</tspan></text>
 <text x="1350" y="420" font-size="16" font-weight="bold" fill="#d22" text-anchor="middle">EXIT<tspan x="1350" dy="18">(ramp)</tspan></text>
 <text x="490" y="935" font-size="16" font-weight="bold" fill="#d22" text-anchor="middle">EXIT<tspan x="490" dy="18">(stairs)</tspan></text>
-<text x="1150" y="105" font-size="16" font-weight="bold" fill="#d22" text-anchor="middle">EXIT<tspan x="1150" dy="18">(stairs)</tspan></text>
+<text x="1150" y="105" font-size="16" font-weight="bold" fill="#d22" text-anchor="middle">EXIT<tspan x="1150" dy="18"></tspan></text>
 <path d="M1000 900 v-10 h200 v10" fill="none" stroke="#111" stroke-width="3"/>
 <text x="1100" y="925" font-size="18" text-anchor="middle">10 meters</text>
 </svg>

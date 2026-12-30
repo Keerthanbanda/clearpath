@@ -7,6 +7,7 @@ import { startAccess } from './home-access.js';
 import { startCompare } from './home-compare.js';
 import { startFeatures } from './home-features.js';
 import { placeLayers, startQuiz } from './home-learn.js';
+import { startReport } from './home-report.js';
 import { HomeScene } from './home-scene.js';
 import { CHAPTERS, drawingToScroll } from './home-scroll.js';
 import { startDrill, startTools } from './home-tools.js';
@@ -104,6 +105,7 @@ startFeatures();
 startQuiz();
 startAccess();
 startCompare();
+startReport();
 let scene = null;
 scene = await HomeScene.open({
   box: sceneBox, miniature: $('miniature'), dissolve: $('dissolve'), school: $('school'), schoolCanvas: $('school-canvas'), schoolLabels: $('school-labels'),

@@ -83,10 +83,14 @@ function uniqueNames(items) {
 
 // Turn what the AI reported into a blueprint. Never trust it blindly: clean up
 // boxes that are backwards, outside the picture, or too small to be a room.
+// Something the reader guessed at. The studio marks it until a person has looked.
+const needsCheck = ({ check }) => (check ? { check } : {});
+
 export function blueprintFromReading(reading, image) {
   const boxes = reading.spaces.map((space) => ({
     name: space.name,
     kind: space.kind,
+    ...needsCheck(space),
     left: clamp(Math.min(space.left, space.right), 0, image.width),
     right: clamp(Math.max(space.left, space.right), 0, image.width),
     top: clamp(Math.min(space.top, space.bottom), 0, image.height),
@@ -114,6 +118,7 @@ export function blueprintFromReading(reading, image) {
       id: `exit-${i}`, name: exit.name, ...place(exit), meters: EXIT_METERS,
       // If the picture doesn't say, assume there are steps until someone checks.
       stepFree: exit.step_free === 'yes',
+      ...needsCheck(exit),
     })),
   };
 }

@@ -1,5 +1,6 @@
 // Every display choice in one place. Each one is saved in this browser.
 import { shatter } from './fx-particles.js';
+import { saveLargeFiles } from './offline.js';
 import { changeSettings, isStill, resetSettings, settings } from './motion-setting.js';
 
 const BURST = 320; // how hard the pieces fly
@@ -54,6 +55,22 @@ $('reset').addEventListener('click', () => {
   saveSwitch('motion', 'full');
   saveSwitch('sound', 'off');
   $('reset-note').textContent = 'Everything is back to normal.';
+});
+$('save-large').addEventListener('click', async () => {
+  $('save-large').disabled = true;
+  $('save-bar').hidden = false;
+  $('save-note').textContent = 'Saving…';
+  try {
+    await saveLargeFiles((done, total) => {
+      $('save-bar').value = done / total;
+      $('save-note').textContent = `${done} of ${total} files`;
+    });
+    $('save-note').textContent = 'Saved. ClearPath now works here without a connection.';
+  } catch (error) {
+    $('save-note').textContent = error.message;
+  }
+  $('save-bar').hidden = true;
+  $('save-large').disabled = false;
 });
 window.addEventListener('clearpath-settings', show);
 systemIsStill.addEventListener('change', show);
