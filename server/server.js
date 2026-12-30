@@ -7,7 +7,7 @@ import Anthropic from '@anthropic-ai/sdk';
 import { ReadingError, isConnected, notConnected, readPlan } from './read-plan.js';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
-const PUBLIC = /^((index|workspace|studio|simulator|learn|compare|access|report|worksheet|posters|how-it-works|about)\.html|(site|home|pages|styles|editor|learn|workspace)\.css|(src|samples)\/[\w-]+\.(js|svg)|vendor\/tesseract\/[\w.-]+\.(js|gz))$/;
+const PUBLIC = /^((index|workspace|studio|simulator|learn|compare|access|report|worksheet|posters|how-it-works|about|explore|classroom|help|settings)\.html|(site|home|pages|styles|editor|learn|workspace|motion|explore|twin)\.css|models\/pavilion\.bin\.gz|(src|samples)\/[\w-]+\.(js|svg)|vendor\/tesseract\/[\w.-]+\.(js|gz))$/;
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml',
@@ -58,7 +58,7 @@ async function sendFile(response, path) {
   if (!PUBLIC.test(file)) return sendJson(response, 404, { error: 'Not found' });
   try {
     const content = await readFile(join(ROOT, file));
-    response.writeHead(200, { 'content-type': TYPES[extname(file)], 'cache-control': 'no-cache' });
+    response.writeHead(200, { 'content-type': TYPES[extname(file)], 'cache-control': 'no-cache', 'content-length': content.length });
     return response.end(content);
   } catch {
     return sendJson(response, 404, { error: 'Not found' });

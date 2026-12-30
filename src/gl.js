@@ -68,3 +68,49 @@ export function drawItems(gl, items) {
   gl.bindVertexArray(items.array);
   gl.drawArraysInstanced(gl.TRIANGLES, 0, items.corners, items.count);
 }
+
+// Sets a program's inputs by name: set({ time: 2, sun: matrix }).
+export function createSetter(gl, program) {
+  const known = new Map();
+  for (let i = 0; i < gl.getProgramParameter(program, gl.ACTIVE_UNIFORMS); i++) {
+    const { name, type } = gl.getActiveUniform(program, i);
+    known.set(name.replace('[0]', ''), { type, place: gl.getUniformLocation(program, name) });
+  }
+  return (values) => {
+    gl.useProgram(program);
+    Object.entries(values).forEach(([name, value]) => {
+      const found = known.get(name);
+      if (!found) return; // the graphics card drops inputs a program never uses
+      const { type, place } = found;
+      if (type === gl.FLOAT_MAT4) gl.uniformMatrix4fv(place, false, value);
+      else if (type === gl.FLOAT_VEC4) gl.uniform4fv(place, value);
+      else if (type === gl.FLOAT_VEC3) gl.uniform3fv(place, value);
+      else if (type === gl.FLOAT_VEC2) gl.uniform2fv(place, value);
+      else if (type === gl.FLOAT) gl.uniform1f(place, value);
+      else gl.uniform1i(place, value);
+    });
+  };
+}
+
+// A picture to draw into, with depth. Used to find the edges for line drawings.
+export function createTarget(gl) {
+  const color = createTexture(gl, gl.LINEAR);
+  const depth = createTexture(gl, gl.NEAREST);
+  const frame = gl.createFramebuffer();
+  let size = '';
+  return {
+    color, depth, frame,
+    resize(width, height) {
+      if (size === `${width}x${height}`) return;
+      size = `${width}x${height}`;
+      gl.bindTexture(gl.TEXTURE_2D, color);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, width, height, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+      gl.bindTexture(gl.TEXTURE_2D, depth);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.DEPTH_COMPONENT24, width, height, 0, gl.DEPTH_COMPONENT, gl.UNSIGNED_INT, null);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, frame);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, color, 0);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, depth, 0);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    },
+  };
+}
