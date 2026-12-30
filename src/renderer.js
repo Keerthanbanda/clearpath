@@ -1,6 +1,6 @@
 import { WALL } from './school.js';
 
-const MARGIN = 4; // cells of space around the school, for exit labels
+const LABEL_SHARE = 60; // label height is this fraction of the map's width
 const HEAT_FADE_PER_SECOND = 0.35;
 const HEAT_FULL = 5; // person-seconds of waiting that turns a cell fully red
 const COLORS = {
@@ -13,7 +13,17 @@ export class Renderer {
   constructor(canvas, school) {
     this.canvas = canvas;
     this.context = canvas.getContext('2d');
+    this.setSchool(school);
+  }
+
+  setSchool(school) {
     this.school = school;
+    this.labelSize = Math.max(school.width, school.height) / LABEL_SHARE;
+    this.margin = this.labelSize * 1.8; // room around the school for exit names
+    this.canvas.style.aspectRatio =
+      `${school.width + this.margin * 2} / ${school.height + this.margin * 2}`;
+    // Keep tall buildings from running off the screen.
+    this.canvas.style.maxWidth = `${(78 * school.width) / school.height}vh`;
     this.reset();
     this.resize();
   }
@@ -29,15 +39,15 @@ export class Renderer {
     const { width, height } = this.canvas.getBoundingClientRect();
     this.canvas.width = Math.round(width * ratio);
     this.canvas.height = Math.round(height * ratio);
-    this.scale = this.canvas.width / (this.school.width + MARGIN * 2);
+    this.scale = this.canvas.width / (this.school.width + this.margin * 2);
   }
 
   exitAt(clientX, clientY) {
     const box = this.canvas.getBoundingClientRect();
-    const cellSize = box.width / (this.school.width + MARGIN * 2);
-    const x = (clientX - box.left) / cellSize - MARGIN;
-    const y = (clientY - box.top) / cellSize - MARGIN;
-    const reach = 4;
+    const cellSize = box.width / (this.school.width + this.margin * 2);
+    const x = (clientX - box.left) / cellSize - this.margin;
+    const y = (clientY - box.top) / cellSize - this.margin;
+    const reach = this.labelSize * 1.7;
     return this.school.exits.find((e) =>
       x >= e.x - reach && x <= e.x + e.w + reach && y >= e.y - reach && y <= e.y + e.h + reach);
   }
@@ -46,7 +56,7 @@ export class Renderer {
     const c = this.context;
     c.setTransform(1, 0, 0, 1, 0, 0);
     c.clearRect(0, 0, this.canvas.width, this.canvas.height);
-    c.setTransform(this.scale, 0, 0, this.scale, MARGIN * this.scale, MARGIN * this.scale);
+    c.setTransform(this.scale, 0, 0, this.scale, this.margin * this.scale, this.margin * this.scale);
 
     this.drawBuilding();
     this.updateHeat(simulation.waiting, simulatedSeconds);
@@ -92,19 +102,17 @@ export class Renderer {
 
   drawRoomNames(planChanges) {
     const c = this.context;
-    c.textAlign = 'center';
-    c.textBaseline = 'middle';
     for (const room of this.school.rooms) {
       const x = room.x + room.w / 2;
       const y = room.y + room.h / 2;
       c.fillStyle = COLORS.label;
-      c.font = '600 2.3px Overpass, sans-serif';
-      c.fillText(room.name, x, y);
+      this.setFont(600, 1);
+      c.fillText(room.name, x, y, room.w * 0.95);
       const change = planChanges.find((entry) => entry.room === room.name);
       if (!change) continue;
       c.fillStyle = COLORS.open;
-      c.font = '800 1.8px Overpass, sans-serif';
-      c.fillText(`to ${change.to}`, x, y + 2.8);
+      this.setFont(800, 0.8);
+      c.fillText(`to ${change.to}`, x, y + this.labelSize * 1.2, room.w * 0.95);
     }
   }
 
@@ -137,19 +145,23 @@ export class Renderer {
     const c = this.context;
     for (const exit of this.school.exits) {
       const blocked = closedExits.has(exit.id);
-      const sideways = exit.w < exit.h;
+      const long = Math.max(exit.w, exit.h);
+      const turn = { left: -Math.PI / 2, right: Math.PI / 2 }[exit.side] ?? 0;
       c.save();
       c.translate(exit.x + exit.w / 2, exit.y + exit.h / 2);
-      if (sideways) c.rotate(exit.x === 0 ? -Math.PI / 2 : Math.PI / 2);
-      const long = Math.max(exit.w, exit.h);
+      c.rotate(turn);
       c.fillStyle = blocked ? COLORS.blocked : COLORS.open;
       c.fillRect(-long / 2, -0.6, long, 1.2);
-      const labelSide = exit.y > 0 && !sideways ? 1 : -1;
-      c.font = '800 2.3px Overpass, sans-serif';
-      c.textAlign = 'center';
-      c.textBaseline = 'middle';
-      c.fillText(blocked ? `${exit.name}: blocked` : exit.name, 0, labelSide * 2.4);
+      this.setFont(800, 1);
+      const label = blocked ? `${exit.name}: blocked` : exit.name;
+      c.fillText(label, 0, (exit.side === 'bottom' ? 1.05 : -1.05) * this.labelSize);
       c.restore();
     }
+  }
+
+  setFont(weight, size) {
+    this.context.font = `${weight} ${this.labelSize * size}px Overpass, sans-serif`;
+    this.context.textAlign = 'center';
+    this.context.textBaseline = 'middle';
   }
 }

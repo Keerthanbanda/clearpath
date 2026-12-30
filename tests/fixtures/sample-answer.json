@@ -1,0 +1,239 @@
+{
+  "is_floor_plan": true,
+  "building_width_meters": 60,
+  "width_source": "printed_scale",
+  "spaces": [
+    {
+      "name": "Main hall",
+      "kind": "hallway",
+      "left": 100,
+      "top": 400,
+      "right": 1300,
+      "bottom": 460
+    },
+    {
+      "name": "South hall",
+      "kind": "hallway",
+      "left": 460,
+      "top": 460,
+      "right": 520,
+      "bottom": 900
+    },
+    {
+      "name": "Room 1",
+      "kind": "classroom",
+      "left": 100,
+      "top": 240,
+      "right": 280,
+      "bottom": 400
+    },
+    {
+      "name": "Room 2",
+      "kind": "classroom",
+      "left": 280,
+      "top": 240,
+      "right": 460,
+      "bottom": 400
+    },
+    {
+      "name": "Room 3",
+      "kind": "classroom",
+      "left": 460,
+      "top": 240,
+      "right": 640,
+      "bottom": 400
+    },
+    {
+      "name": "Library",
+      "kind": "shared",
+      "left": 640,
+      "top": 240,
+      "right": 820,
+      "bottom": 400
+    },
+    {
+      "name": "Room 4",
+      "kind": "classroom",
+      "left": 820,
+      "top": 240,
+      "right": 1000,
+      "bottom": 400
+    },
+    {
+      "name": "Gym",
+      "kind": "shared",
+      "left": 1000,
+      "top": 140,
+      "right": 1300,
+      "bottom": 400
+    },
+    {
+      "name": "Room 5",
+      "kind": "classroom",
+      "left": 100,
+      "top": 460,
+      "right": 280,
+      "bottom": 620
+    },
+    {
+      "name": "Room 6",
+      "kind": "classroom",
+      "left": 280,
+      "top": 460,
+      "right": 460,
+      "bottom": 620
+    },
+    {
+      "name": "Room 7",
+      "kind": "classroom",
+      "left": 280,
+      "top": 620,
+      "right": 460,
+      "bottom": 760
+    },
+    {
+      "name": "Room 8",
+      "kind": "classroom",
+      "left": 280,
+      "top": 760,
+      "right": 460,
+      "bottom": 900
+    },
+    {
+      "name": "Cafeteria",
+      "kind": "shared",
+      "left": 520,
+      "top": 460,
+      "right": 820,
+      "bottom": 660
+    },
+    {
+      "name": "Room 9",
+      "kind": "classroom",
+      "left": 520,
+      "top": 660,
+      "right": 700,
+      "bottom": 780
+    },
+    {
+      "name": "Room 10",
+      "kind": "classroom",
+      "left": 520,
+      "top": 780,
+      "right": 700,
+      "bottom": 900
+    },
+    {
+      "name": "Office",
+      "kind": "small",
+      "left": 820,
+      "top": 460,
+      "right": 1000,
+      "bottom": 600
+    }
+  ],
+  "doors": [
+    {
+      "x": 190,
+      "y": 400,
+      "double": false
+    },
+    {
+      "x": 370,
+      "y": 400,
+      "double": false
+    },
+    {
+      "x": 550,
+      "y": 400,
+      "double": false
+    },
+    {
+      "x": 730,
+      "y": 400,
+      "double": false
+    },
+    {
+      "x": 910,
+      "y": 400,
+      "double": false
+    },
+    {
+      "x": 1150,
+      "y": 400,
+      "double": true
+    },
+    {
+      "x": 190,
+      "y": 460,
+      "double": false
+    },
+    {
+      "x": 370,
+      "y": 460,
+      "double": false
+    },
+    {
+      "x": 460,
+      "y": 690,
+      "double": false
+    },
+    {
+      "x": 460,
+      "y": 830,
+      "double": false
+    },
+    {
+      "x": 670,
+      "y": 460,
+      "double": true
+    },
+    {
+      "x": 520,
+      "y": 560,
+      "double": false
+    },
+    {
+      "x": 520,
+      "y": 720,
+      "double": false
+    },
+    {
+      "x": 520,
+      "y": 840,
+      "double": false
+    },
+    {
+      "x": 910,
+      "y": 460,
+      "double": false
+    }
+  ],
+  "exits": [
+    {
+      "name": "West exit",
+      "x": 100,
+      "y": 430,
+      "step_free": "yes"
+    },
+    {
+      "name": "East exit",
+      "x": 1300,
+      "y": 430,
+      "step_free": "yes"
+    },
+    {
+      "name": "South exit",
+      "x": 490,
+      "y": 900,
+      "step_free": "no"
+    },
+    {
+      "name": "Gym exit",
+      "x": 1150,
+      "y": 140,
+      "step_free": "no"
+    }
+  ],
+  "unsure_about": []
+}

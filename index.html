@@ -13,10 +13,14 @@
 <body>
   <header>
     <h1>ClearPath</h1>
-    <p>Block an exit and see what happens to 620 students.</p>
+    <p id="tagline"></p>
+    <nav>
+      <button id="open-editor" type="button">Use your own floor plan</button>
+      <button id="back-to-sample" type="button" hidden>Sample school</button>
+    </nav>
   </header>
 
-  <main>
+  <main id="simulator">
     <section class="stage" aria-label="School map">
       <div class="readout">
         <div class="clock"><span id="clock">0:00</span><small>since the alarm</small></div>
@@ -88,7 +92,68 @@
     </aside>
   </main>
 
-  <footer>A planning aid with a made-up school. It is not certified safety software.</footer>
+  <main id="editor" hidden>
+    <section class="stage" aria-label="Map editor">
+      <div id="toolbar" class="toolbar" role="toolbar" aria-label="Drawing tools" hidden>
+        <button type="button" data-pick-tool="select">Select</button>
+        <button type="button" data-pick-tool="room">Room</button>
+        <button type="button" data-pick-tool="hallway">Hallway</button>
+        <button type="button" data-pick-tool="door">Door</button>
+        <button type="button" data-pick-tool="exit">Exit</button>
+        <button type="button" id="undo">Undo</button>
+      </div>
+      <div id="editor-start" class="empty">
+        <h2>Turn a floor plan into a simulation</h2>
+        <p>Choose a clear picture of one floor. You can fix anything that comes out wrong.</p>
+      </div>
+      <svg id="drawing" data-tool="select" hidden></svg>
+    </section>
+
+    <aside>
+      <section>
+        <h2>Floor plan</h2>
+        <div class="stack">
+          <label class="file-button" for="picture-file">Choose a picture</label>
+          <input id="picture-file" class="visually-hidden" type="file" accept="image/png,image/jpeg,image/webp">
+          <button id="use-sample" type="button">Try the sample picture</button>
+          <button id="read-plan" class="primary" type="button" hidden>Read it with AI</button>
+        </div>
+        <p id="ai-offline" class="notice" hidden>The AI isn’t connected, so draw the rooms on top of the picture yourself.</p>
+        <p id="read-status" role="status"></p>
+        <div id="unsure-box" hidden>
+          <h3>Please check</h3>
+          <ul id="unsure"></ul>
+        </div>
+        <p class="hint">Reading a picture sends it to Anthropic, the company behind Claude. Only use plans you have permission to share.</p>
+      </section>
+
+      <div id="map-details" hidden>
+        <form id="item-form" onsubmit="return false" hidden>
+          <h2 id="item-title"></h2>
+          <label id="name-row" class="field">Name <input id="item-name" type="text" maxlength="40"></label>
+          <label id="kind-row" class="field">Type
+            <select id="item-kind">
+              <option value="classroom">Classroom</option>
+              <option value="shared">Large shared room</option>
+              <option value="small">Small room</option>
+              <option value="hallway">Hallway</option>
+            </select>
+          </label>
+          <label id="students-row" class="field">Students <input id="item-students" type="number" min="0" max="500"></label>
+          <label id="double-row" class="check"><input id="item-double" type="checkbox"> Double door</label>
+          <label id="step-free-row" class="check"><input id="item-step-free" type="checkbox"> Step-free (no stairs)</label>
+          <button id="delete-item" type="button">Delete</button>
+        </form>
+        <h2>Map</h2>
+        <label class="field">Building width in meters <input id="building-width" type="number" min="10" max="250"></label>
+        <ul id="problems"></ul>
+        <p id="no-problems" class="hint">No problems found. Everyone has a way out.</p>
+        <button id="run-school" class="primary" type="button">Run this school</button>
+      </div>
+    </aside>
+  </main>
+
+  <footer>A planning aid. It is not certified safety software.</footer>
   <script type="module" src="src/main.js"></script>
 </body>
 </html>

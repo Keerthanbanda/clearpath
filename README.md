@@ -19,19 +19,34 @@ Built for Cosmo Hacks 2026 (theme: Tech for Student & Community Life).
 With all exits open and 4 wheelchair users, the planner cuts the average evacuation of
 the sample school from 101 to 83 seconds by sending just two classrooms to a different exit.
 
+- Your own school: choose a picture of a floor plan, let Claude find the rooms, doors and
+  exits, fix mistakes in the editor, and run the simulation on it
+- A map editor that also works without AI, by drawing on top of the picture
+
+The AI reading has been tested with a stand-in reply, not yet with real pictures.
+
 ## Planned
 
-- AI that turns a photo of a floor plan into a map, with an editor to fix mistakes
 - Emergencies described in plain words, such as "fire near the cafeteria"
 
 ## Run it
 
-You need Python 3 to serve the page, and Node.js to run the tests.
+You need [Node.js](https://nodejs.org) 22.9 or newer.
 
 ```bash
+npm install
 npm start   # then open http://localhost:4173
-npm test
+npm test    # free: uses a stand-in for the AI
 ```
+
+Reading pictures needs a Claude Console account, and each picture costs a little:
+
+```bash
+ant auth login   # or set ANTHROPIC_API_KEY, ant CLI: https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart
+```
+
+Optional settings, which can also go in a `.env` file: `DAILY_LIMIT` (pictures per day,
+normally 20), `CLEARPATH_MODEL` (normally `claude-opus-5-6`) and `PORT`.
 
 ## How it works
 
@@ -42,6 +57,12 @@ npm test
   repeats. Every try is a full simulated evacuation. The winner is scored on 20 crowds it
   never practiced on, and if it isn't faster there, the app says so.
 - `src/planner-worker.js` runs the planner in the background so the page stays smooth.
+- `server/server.js` serves the page and keeps the AI key where visitors can't see it.
+- `server/read-plan.js` sends the picture to Claude and gets back a list of rooms, doors and
+  exits with their positions.
+- `src/blueprint.js` cleans up that list, lines up the walls, turns it into the grid, and
+  reports problems such as a room with no way out.
+- `src/editor.js` and `src/editor-panel.js` are the map editor.
 - `src/renderer.js` draws the map, and `src/main.js` and `src/plan-panel.js`
   run the controls.
 
@@ -55,5 +76,8 @@ always the best possible one. ClearPath is a planning aid, not certified safety 
 ## Use of AI
 
 This project is being built with Claude Code, an AI coding assistant, which wrote
-the code so far. The app itself does not use AI yet: the planner is a regular search
-algorithm.
+the code so far.
+
+The app uses Claude, through the Anthropic API, for one job: reading a floor plan picture.
+A person checks the result before running it. The simulation and the planner are regular
+algorithms, not AI. Pictures are sent to Anthropic only when you press "Read it with AI".

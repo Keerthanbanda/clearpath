@@ -53,10 +53,10 @@ const ROOMS = [
 ];
 
 const EXITS = [
-  { id: 'main', name: 'Main entrance', x: 63, y: 0, w: 6, h: 1, stepFree: true },
-  { id: 'east', name: 'East exit', x: 131, y: 35, w: 1, h: 4, stepFree: true },
-  { id: 'south', name: 'South exit', x: 63, y: 73, w: 6, h: 1, stepFree: false },
-  { id: 'west', name: 'West exit', x: 0, y: 35, w: 1, h: 4, stepFree: false },
+  { id: 'main', name: 'Main entrance', x: 63, y: 0, w: 6, h: 1, side: 'top', stepFree: true },
+  { id: 'east', name: 'East exit', x: 131, y: 35, w: 1, h: 4, side: 'right', stepFree: true },
+  { id: 'south', name: 'South exit', x: 63, y: 73, w: 6, h: 1, side: 'bottom', stepFree: false },
+  { id: 'west', name: 'West exit', x: 0, y: 35, w: 1, h: 4, side: 'left', stepFree: false },
 ];
 
 export function cellsOf(rect, width) {
@@ -73,7 +73,9 @@ export function createSampleSchool() {
   ROOMS.forEach((room) => room.doors.forEach((door) => carve(door, DOOR)));
   EXITS.forEach((exit) => carve(exit, EXIT));
 
-  return { width: WIDTH, height: HEIGHT, cells, rooms: ROOMS, hallways: HALLWAYS, exits: EXITS };
+  return {
+    width: WIDTH, height: HEIGHT, cells, rooms: ROOMS, hallways: HALLWAYS, exits: EXITS,
+  };
 }
 
 const contains = (rect, x, y) =>

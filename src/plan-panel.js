@@ -39,6 +39,11 @@ export class PlanPanel {
       .map((room) => ({ room, to: exitName(plan[room]), from: exitName(nearest[room]) }));
   }
 
+  setSchool(school) {
+    this.school = school;
+    this.clear();
+  }
+
   // A plan only fits the setup it was made for.
   clear() {
     this.worker?.terminate();
@@ -63,7 +68,7 @@ export class PlanPanel {
       this.clear();
       this.setStatus('The planner stopped working. Please try again.');
     };
-    this.worker.postMessage(this.getSetup());
+    this.worker.postMessage({ school: this.school, ...this.getSetup() });
   }
 
   finish(found) {

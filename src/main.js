@@ -2,12 +2,14 @@ import { createSampleSchool, placeName } from './school.js';
 import { Simulation, TICK_SECONDS } from './simulation.js';
 import { Renderer } from './renderer.js';
 import { PlanPanel } from './plan-panel.js';
+import { EditorPanel } from './editor-panel.js';
 import { element, formatTime } from './format.js';
 
 const MAX_FRAME_SECONDS = 0.1; // stops a jump after the tab was hidden
 const $ = (id) => document.getElementById(id);
 
-const school = createSampleSchool();
+const sampleSchool = createSampleSchool();
+let school = sampleSchool;
 const renderer = new Renderer($('map'), school);
 
 let closedExits = new Set();
@@ -106,7 +108,7 @@ function showExits() {
 }
 
 function createExitButtons() {
-  $('exits').append(...school.exits.map((exit) => {
+  $('exits').replaceChildren(...school.exits.map((exit) => {
     const button = document.createElement('button');
     button.type = 'button';
     button.id = `exit-${exit.id}`;
@@ -180,7 +182,47 @@ $('map').addEventListener('pointermove', (event) => {
 });
 window.addEventListener('resize', () => renderer.resize());
 
-createExitButtons();
-resetRun();
-showExits();
+function loadSchool(newSchool) {
+  school = newSchool;
+  closedExits = new Set();
+  results = [];
+  renderer.setSchool(school);
+  planPanel.setSchool(school);
+  const students = school.rooms.reduce((sum, room) => sum + room.students, 0);
+  $('tagline').textContent = `Block an exit and see what happens to ${students} students.`;
+  $('back-to-sample').hidden = school === sampleSchool;
+  createExitButtons();
+  resetRun();
+  showExits();
+  showResults();
+}
+
+function showEditor(open) {
+  playing = false;
+  $('editor').hidden = !open;
+  $('simulator').hidden = open;
+  $('open-editor').textContent = open ? 'Back to the simulation'
+    : school === sampleSchool ? 'Use your own floor plan' : 'Edit the map';
+  if (open) {
+    editorPanel.editor.render();
+  } else {
+    renderer.resize();
+    updateReadout();
+  }
+}
+
+const editorPanel = new EditorPanel({
+  onRun: (newSchool) => {
+    loadSchool(newSchool);
+    showEditor(false);
+    window.scrollTo(0, 0);
+  },
+});
+$('open-editor').addEventListener('click', () => showEditor($('editor').hidden));
+$('back-to-sample').addEventListener('click', () => {
+  loadSchool(sampleSchool);
+  showEditor(false);
+});
+
+loadSchool(sampleSchool);
 requestAnimationFrame(frame);

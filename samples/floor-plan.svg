@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="1000" viewBox="0 0 1400 1000" font-family="Helvetica, Arial, sans-serif">
+<rect width="1400" height="1000" fill="#fff"/>
+<text x="100" y="70" font-size="30" font-weight="bold">Maple Middle School, floor 1 (made up)</text>
+<rect x="100" y="400" width="1200" height="60" fill="#eee" stroke="#111" stroke-width="6"/>
+<rect x="460" y="460" width="60" height="440" fill="#eee" stroke="#111" stroke-width="6"/>
+<rect x="100" y="240" width="180" height="160" fill="#fff" stroke="#111" stroke-width="6"/>
+<rect x="280" y="240" width="180" height="160" fill="#fff" stroke="#111" stroke-width="6"/>
+<rect x="460" y="240" width="180" height="160" fill="#fff" stroke="#111" stroke-width="6"/>
+<rect x="640" y="240" width="180" height="160" fill="#fff" stroke="#111" stroke-width="6"/>
+<rect x="820" y="240" width="180" height="160" fill="#fff" stroke="#111" stroke-width="6"/>
+<rect x="1000" y="140" width="300" height="260" fill="#fff" stroke="#111" stroke-width="6"/>
+<rect x="100" y="460" width="180" height="160" fill="#fff" stroke="#111" stroke-width="6"/>
+<rect x="280" y="460" width="180" height="160" fill="#fff" stroke="#111" stroke-width="6"/>
+<rect x="280" y="620" width="180" height="140" fill="#fff" stroke="#111" stroke-width="6"/>
+<rect x="280" y="760" width="180" height="140" fill="#fff" stroke="#111" stroke-width="6"/>
+<rect x="520" y="460" width="300" height="200" fill="#fff" stroke="#111" stroke-width="6"/>
+<rect x="520" y="660" width="180" height="120" fill="#fff" stroke="#111" stroke-width="6"/>
+<rect x="520" y="780" width="180" height="120" fill="#fff" stroke="#111" stroke-width="6"/>
+<rect x="820" y="460" width="180" height="140" fill="#fff" stroke="#111" stroke-width="6"/>
+<rect x="463" y="455" width="54" height="10" fill="#eee"/>
+<rect x="180" y="395" width="20" height="10" fill="#eee"/>
+<rect x="360" y="395" width="20" height="10" fill="#eee"/>
+<rect x="540" y="395" width="20" height="10" fill="#eee"/>
+<rect x="720" y="395" width="20" height="10" fill="#eee"/>
+<rect x="900" y="395" width="20" height="10" fill="#eee"/>
+<rect x="1130" y="395" width="40" height="10" fill="#eee"/>
+<rect x="180" y="455" width="20" height="10" fill="#eee"/>
+<rect x="360" y="455" width="20" height="10" fill="#eee"/>
+<rect x="455" y="680" width="10" height="20" fill="#eee"/>
+<rect x="455" y="820" width="10" height="20" fill="#eee"/>
+<rect x="650" y="455" width="40" height="10" fill="#eee"/>
+<rect x="515" y="550" width="10" height="20" fill="#eee"/>
+<rect x="515" y="710" width="10" height="20" fill="#eee"/>
+<rect x="515" y="830" width="10" height="20" fill="#eee"/>
+<rect x="900" y="455" width="20" height="10" fill="#eee"/>
+<rect x="95" y="410" width="10" height="40" fill="#d22"/>
+<rect x="1295" y="410" width="10" height="40" fill="#d22"/>
+<rect x="470" y="895" width="40" height="10" fill="#d22"/>
+<rect x="1130" y="135" width="40" height="10" fill="#d22"/>
+<text x="700" y="436" font-size="20" text-anchor="middle">Main hall</text>
+<text x="490" y="686" font-size="14" text-anchor="middle" transform="rotate(-90 490 680)">South hall</text>
+<text x="190" y="326" font-size="20" text-anchor="middle">Room 1</text>
+<text x="370" y="326" font-size="20" text-anchor="middle">Room 2</text>
+<text x="550" y="326" font-size="20" text-anchor="middle">Room 3</text>
+<text x="730" y="326" font-size="20" text-anchor="middle">Library</text>
+<text x="910" y="326" font-size="20" text-anchor="middle">Room 4</text>
+<text x="1150" y="276" font-size="20" text-anchor="middle">Gym</text>
+<text x="190" y="546" font-size="20" text-anchor="middle">Room 5</text>
+<text x="370" y="546" font-size="20" text-anchor="middle">Room 6</text>
+<text x="370" y="696" font-size="20" text-anchor="middle">Room 7</text>
+<text x="370" y="836" font-size="20" text-anchor="middle">Room 8</text>
+<text x="670" y="566" font-size="20" text-anchor="middle">Cafeteria</text>
+<text x="610" y="726" font-size="20" text-anchor="middle">Room 9</text>
+<text x="610" y="846" font-size="20" text-anchor="middle">Room 10</text>
+<text x="910" y="536" font-size="20" text-anchor="middle">Office</text>
+<text x="50" y="420" font-size="16" font-weight="bold" fill="#d22" text-anchor="middle">EXIT<tspan x="50" dy="18">(ramp)</tspan></text>
+<text x="1350" y="420" font-size="16" font-weight="bold" fill="#d22" text-anchor="middle">EXIT<tspan x="1350" dy="18">(ramp)</tspan></text>
+<text x="490" y="935" font-size="16" font-weight="bold" fill="#d22" text-anchor="middle">EXIT<tspan x="490" dy="18">(stairs)</tspan></text>
+<text x="1150" y="105" font-size="16" font-weight="bold" fill="#d22" text-anchor="middle">EXIT<tspan x="1150" dy="18">(stairs)</tspan></text>
+<path d="M1000 900 v-10 h200 v10" fill="none" stroke="#111" stroke-width="3"/>
+<text x="1100" y="925" font-size="18" text-anchor="middle">10 meters</text>
+</svg>
