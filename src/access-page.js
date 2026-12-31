@@ -1,4 +1,6 @@
-// The accessibility explorer: which exits work for someone who can't use steps?
+// The Inclusive Design Lab: the design stations, then which exits in a whole
+// building work for someone who can't use steps.
+import { startDesignLab } from './design-lab.js';
 import { element } from './format.js';
 import { Renderer } from './renderer.js';
 import { Simulation } from './simulation.js';
@@ -48,6 +50,7 @@ function show() {
   $('bars').querySelectorAll('.walk-row').forEach((row, i) => row.setAttribute('aria-pressed', String(walks[i].room === picked)));
   $('route-note').textContent = picked ? `Showing the step-free way out from ${picked}.` : 'Pick a room to see its step-free way out.';
   showRoute(now);
+  drawMap();
 }
 
 $('step-free').replaceChildren(...school.exits.map((exit) => {
@@ -62,11 +65,9 @@ $('step-free').replaceChildren(...school.exits.map((exit) => {
 }));
 const empty = new Simulation({ school });
 empty.students = [];
-const frame = (now) => {
-  view.draw(empty, new Set(), 0, now);
-  requestAnimationFrame(frame);
-};
-window.addEventListener('resize', () => view.resize());
+// Only drawn when something changed: this plan has nobody moving in it.
+const drawMap = () => requestAnimationFrame((now) => view.draw(empty, new Set(), 0, now));
+window.addEventListener('resize', () => { view.resize(); drawMap(); });
+startDesignLab();
 fillModelPicker($('model'), project);
 show();
-requestAnimationFrame(frame);

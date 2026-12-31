@@ -20,12 +20,24 @@ const [LOWEST, HIGHEST] = [0.03, 1.36];
 const BUILD_SECONDS = 4.2;
 const SHARPNESS = { low: 1, medium: 1.5, high: 2 };
 
+// The live model, or pictures of it when there's no 3D or the model can't load.
+async function openView(canvas, onProgress) {
+  if (canUseWebGL2()) {
+    try {
+      return await MiniatureView.open(canvas, onProgress);
+    } catch (error) {
+      console.warn(`Showing pictures of the campus instead. ${error.message}`);
+    }
+  }
+  return MiniaturePictures.open(canvas, onProgress);
+}
+
 export class MiniatureStage {
   static async open(canvas, options = {}) {
     const stage = new MiniatureStage();
     Object.assign(stage, { canvas, orbiting: false, painted: false, sway: options.sway ?? true, onFrame: options.onFrame });
     Object.assign(stage, { led: false, paused: false, hand: RESTING, hold: 0, calm: 1 });
-    stage.view = await (canUseWebGL2() ? MiniatureView : MiniaturePictures).open(canvas, options.onProgress);
+    stage.view = await openView(canvas, options.onProgress);
     stage.view.onPicture = () => stage.wake(); // one more picture arrived
     stage.goal = { turn: -0.12, tilt: 0.12, zoom: 1, frame: [0, 0], fit: [0.94, 0.88], build: 1, style: 'studio', light: 'morning' };
     stage.applyQuality();

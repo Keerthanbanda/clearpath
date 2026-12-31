@@ -64,13 +64,16 @@ async function loadModel(onProgress) {
 
 export class MiniatureView {
   static async open(canvas, onProgress = () => {}) {
+    // The file comes first. If it can't load, the canvas is still free for the pictures.
+    const model = await loadModel(onProgress);
     const view = new MiniatureView(canvas);
-    view.fill(await loadModel(onProgress));
+    view.fill(model);
     return view;
   }
 
   constructor(canvas) {
-    const gl = canvas.getContext('webgl2', { antialias: true, alpha: true, powerPreference: 'high-performance' });
+    // Some computers refuse the fast settings but still draw with the plain ones.
+    const gl = canvas.getContext('webgl2', { antialias: true, alpha: true, powerPreference: 'high-performance' }) ?? canvas.getContext('webgl2', { alpha: true });
     if (!gl) throw new Error('3D view: this browser has no WebGL2');
     Object.assign(this, {
       canvas, gl, turn: -0.12, tilt: 0.16, zoom: 1, pan: [0, 0], frame: [0, 0], fit: [0.94, 0.86], build: 1, leafShare: 1, sharpness: 2,

@@ -30,7 +30,7 @@ export const DEMO_STEPS = [
     async act({ say, wait, scrollThrough }) {
       await wait(5000);
       say('Scrolling turns a flat drawing into a building.');
-      await scrollThrough('#create', 0.95, isStill() ? 0 : 7000);
+      await scrollThrough('#reveal', 0.95, isStill() ? 0 : 7000);
     },
   },
   {
@@ -107,7 +107,8 @@ export const DEMO_STEPS = [
   {
     page: 'access.html', title: 'Whose exit is it?', side: 'right', read: 7,
     text: 'An exit with steps doesn’t work for everyone. Change which exits are step-free and the walk from every room changes too.',
-    async act({ click, wait, say }) {
+    async act({ click, wait, say, point }) {
+      point('#step-free');
       await wait(2500);
       say('One exit now has steps.');
       await click('#step-free input:checked');

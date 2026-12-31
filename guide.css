@@ -1,7 +1,7 @@
-/* The guided demo and the first-visit guide */
-.demo-card { position: fixed; z-index: 30; bottom: 104px; width: min(390px, calc(100vw - 24px)); padding: 16px 20px 18px; border: 1px solid #ffffff2b; border-radius: 20px; background: var(--forest); color: #e3e8da; box-shadow: 0 26px 60px -22px #0b1c14d9; overflow: hidden; }
+/* The guided tour */
+.demo-card { position: fixed; z-index: 30; bottom: 24px; width: min(390px, calc(100vw - 24px)); padding: 16px 20px 18px; border: 1px solid #ffffff2b; border-radius: 20px; background: var(--forest); color: #e3e8da; box-shadow: 0 26px 60px -22px #0b1c14d9; overflow: hidden; }
 .demo-card[data-side=right] { right: 22px; }
-.demo-card[data-side=left] { left: calc(22px + var(--dock)); }
+.demo-card[data-side=left] { left: 22px; }
 .demo-card::before { content: ""; position: absolute; inset: 0 0 auto; height: 3px; background: var(--gold); transform: scaleX(var(--done, 0)); transform-origin: left; transition: transform .6s var(--out); }
 .demo-top { display: flex; align-items: center; justify-content: space-between; }
 .demo-card .label { color: var(--mint); }
@@ -17,19 +17,8 @@
 .demo-buttons { display: flex; gap: 8px; margin-top: 12px; }
 .demo-target { outline: 3px solid var(--gold) !important; outline-offset: 5px; border-radius: 10px; }
 @media (max-width: 860px) {
-  .demo-card { left: 12px !important; right: 12px; bottom: 66px; width: auto; padding: 10px 14px 12px; }
+  .demo-card { left: 12px !important; right: 12px; bottom: 12px; width: auto; padding: 10px 14px 12px; }
   .demo-card h2.demo-title { font-size: 21px; }
   .demo-card p { font-size: 14.5px; }
 }
 @media print { .demo-card { display: none; } }
-
-/* The first visit */
-.welcome { width: min(720px, calc(100vw - 32px)); }
-.welcome > p { margin: 10px 0 18px; }
-.welcome ul { display: grid; gap: 10px; }
-.welcome li :is(a, button) { display: grid; grid-template-columns: 44px 1fr; gap: 2px 14px; width: 100%; min-height: 74px; padding: 13px 16px; border: 1.5px solid var(--sand); border-radius: 14px; background: var(--porcelain); color: var(--ink); text-align: left; text-decoration: none; }
-.welcome li :is(a, button):hover { border-color: var(--forest); background: var(--ivory); }
-.welcome li svg { grid-row: span 2; align-self: center; width: 30px; height: 30px; color: var(--green); }
-.welcome li b { font-size: 18px; }
-.welcome li small { font-size: 15px; font-weight: 400; color: var(--muted); }
-.welcome .hint { margin: 18px 0; }

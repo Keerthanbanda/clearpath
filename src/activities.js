@@ -2,7 +2,9 @@
 // something to do, one question with feedback, and more to read if you want it.
 export const ACTIVITIES = [
   {
-    id: 'symbols', title: 'Read a floor plan', kind: 'find',
+    id: 'symbols', title: 'Read a floor plan',
+    idea: 'A row of short lines means stairs. A long box with an arrow means a ramp.',
+    kind: 'find',
     goal: 'Name the marks architects use on a floor plan.',
     task: 'Find each symbol on this plan.',
     find: ['door', 'window', 'stairs', 'ramp', 'scale'],
@@ -17,7 +19,9 @@ export const ACTIVITIES = [
     more: 'Symbols save space and work in any language. They aren’t the same everywhere, so real drawings come with a legend: a list of every symbol and what it means.',
   },
   {
-    id: 'drawing-model', title: 'Drawing or model?', kind: 'sort', visual: 'drawing-model',
+    id: 'drawing-model', title: 'Drawing or model?',
+    idea: 'A drawing is for measuring. A model is for understanding, and it includes guesses.',
+    kind: 'sort', visual: 'drawing-model',
     goal: 'Tell what a flat drawing shows well and what a 3D model shows well.',
     task: 'Which one would you reach for first?',
     groups: ['Flat drawing', '3D model'],
@@ -38,7 +42,9 @@ export const ACTIVITIES = [
     more: 'Architects use both. The plan is for measuring and building. The model is for understanding. When the two disagree, somebody has to find out why.',
   },
   {
-    id: 'assumptions', title: 'What a model assumes', kind: 'try-assumptions',
+    id: 'assumptions', title: 'What a model assumes',
+    idea: 'The same building gives different answers with different assumptions.',
+    kind: 'try-assumptions',
     goal: 'Explain why a computer model needs assumptions, and why they matter.',
     task: 'Try three different settings. Watch how far the answer moves.',
     check: {
@@ -52,7 +58,9 @@ export const ACTIVITIES = [
     more: 'Nobody knows exactly how fast a particular crowd will walk. So a model picks a number and says so. A good habit is to change one number at a time. If the answer jumps, that number matters and is worth measuring.',
   },
   {
-    id: 'inclusive', title: 'Design for everyone', kind: 'try-inclusive',
+    id: 'inclusive', title: 'Design for everyone',
+    idea: 'A building works for everyone only when everyone has choices.',
+    kind: 'try-inclusive',
     goal: 'See how one design choice can change who a building works for.',
     task: 'Change the exits until every room has the same walk for everyone.',
     check: {
@@ -66,7 +74,9 @@ export const ACTIVITIES = [
     more: 'Accessible design is more than ramps. Doors that open easily, clear signs, alarms you can see as well as hear, and calm places to wait all help. What each person needs is different, so plans for real people are made with them and with trained staff.',
   },
   {
-    id: 'charts', title: 'Read the curve', kind: 'try-chart',
+    id: 'charts', title: 'Read the curve',
+    idea: 'A steep line means people are leaving fast. A flat one means nobody is getting out.',
+    kind: 'try-chart',
     goal: 'Read a chart of people leaving a building over time.',
     task: 'Point at the chart, or use the arrow keys, to find the moment when half the people are out.',
     check: {
@@ -80,7 +90,9 @@ export const ACTIVITIES = [
     more: 'The steepest a line can get is set by the doors: only so many people fit through each second. When you see a long straight slope, a line of people is probably waiting.',
   },
   {
-    id: 'real-drills', title: 'Why real drills matter', kind: 'sort',
+    id: 'real-drills', title: 'Why real drills matter',
+    idea: 'A simulation shows patterns. Only your school’s plan and practice tell you what to do.',
+    kind: 'sort',
     goal: 'Know what a simulation can teach, and what only your school can tell you.',
     task: 'Who should you ask?',
     groups: ['ClearPath can show this', 'Ask your school'],

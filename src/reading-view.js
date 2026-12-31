@@ -2,6 +2,7 @@
 // drawn in green is something the reader really found.
 import { element, symbol } from './format.js';
 import { isStill } from './motion-setting.js';
+import { drawFound, wallPicture } from './trace-show.js';
 
 const STAGES = [
   ['prepare', 'Straightening and cleaning the picture'],
@@ -12,16 +13,6 @@ const STAGES = [
 const SWEEP_MS = 1600;
 const DOT = 5;
 const $ = (id) => document.getElementById(id);
-
-// The traced walls as a picture: green where the reader saw a wall.
-function wallPicture(walls, { width, height }) {
-  const canvas = new OffscreenCanvas(width, height);
-  const c = canvas.getContext('2d');
-  const pixels = c.createImageData(width, height);
-  walls.forEach((isWall, i) => { if (isWall) pixels.data.set([25, 115, 76, 255], i * 4); });
-  c.putImageData(pixels, 0, 0);
-  return canvas;
-}
 
 export class ReadingView {
   constructor(editor) {
@@ -87,27 +78,10 @@ export class ReadingView {
     Object.assign(canvas, { width, height });
     canvas.style.width = `${box.width}px`;
     canvas.style.height = `${box.height}px`;
-    const c = canvas.getContext('2d');
     const start = performance.now();
     const id = Symbol('sweep');
     this.sweepId = id;
-    const draw = (share) => {
-      const edge = share * width;
-      c.clearRect(0, 0, width, height);
-      c.save();
-      c.beginPath();
-      c.rect(0, 0, edge, height);
-      c.clip();
-      found.spaces.forEach((s) => {
-        c.fillStyle = s.kind === 'hallway' ? '#c3974580' : '#122f211f';
-        c.fillRect(s.left, s.top, s.right - s.left, s.bottom - s.top);
-      });
-      c.drawImage(walls, 0, 0);
-      c.restore();
-      const unit = width / box.width;
-      found.doors.filter((door) => door.x < edge).forEach((door) => this.dot(c, door, DOT * unit, '#fff', '#192820'));
-      found.exits.filter((exit) => exit.x < edge).forEach((exit) => this.dot(c, exit, DOT * 1.8 * unit, '#1d4a34', '#fff'));
-    };
+    const draw = (share) => drawFound(canvas, { walls, found, width, height }, share, DOT * (width / box.width));
     let finish;
     this.sweeping = new Promise((resolve) => { finish = resolve; });
     setTimeout(finish, SWEEP_MS + 700); // also when the tab is hidden and nothing is drawn
@@ -118,15 +92,5 @@ export class ReadingView {
       if (share < 1) requestAnimationFrame(frame);
     };
     requestAnimationFrame(frame);
-  }
-
-  dot(c, { x, y }, radius, fill, line) {
-    c.beginPath();
-    c.arc(x, y, radius, 0, Math.PI * 2);
-    c.fillStyle = fill;
-    c.fill();
-    c.lineWidth = radius * 0.4;
-    c.strokeStyle = line;
-    c.stroke();
   }
 }

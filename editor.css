@@ -19,7 +19,7 @@
 .start-links { margin: 8px 0 14px; }
 .start-links button { border: 0; padding-inline: 0; background: none; text-decoration: underline; text-underline-offset: 4px; }
 .left-behind { color: var(--red); font-weight: 600; }
-.thumbnail { display: block; width: 100%; padding: 0; border: 0; border-radius: 0; background: var(--white); text-align: left; box-shadow: 0 30px 60px -30px #122f2159; }
+.thumbnail { display: block; width: 100%; padding: 0; border: 0; border-radius: 0; background: var(--white); text-align: left; box-shadow: 0 30px 60px -30px #12372859; }
 .thumbnail img { display: block; width: 100%; height: auto; }
 .thumbnail span { display: block; padding: 17px 24px 12px; background: var(--green); color: var(--white); font-size: 19px; font-weight: 800; }
 .thumbnail:hover:not(:disabled) { background: var(--white); }
@@ -31,7 +31,7 @@
 .drawing-space > * { grid-area: 1 / 1; }
 #overlay { pointer-events: none; }
 #drawing.busy { pointer-events: none; }
-.scan-line { display: none; justify-self: start; width: 120px; height: 100%; border-right: 3px solid var(--green); background: linear-gradient(90deg, transparent, #8fa78a66); }
+.scan-line { display: none; justify-self: start; width: 120px; height: 100%; border-right: 3px solid var(--green); background: linear-gradient(90deg, transparent, #a5b69b66); }
 .scanning .scan-line { display: block; animation: scan 2.6s ease-in-out infinite alternate; }
 @keyframes scan { from { transform: translateX(-120px); } to { transform: translateX(calc(100vw - var(--side) - 176px)); } }
 .fade-picture { display: grid; grid-template-columns: auto 180px; justify-content: end; align-items: center; gap: 14px; font-size: 15px; font-weight: 600; }
@@ -82,7 +82,7 @@
 #drawing .exit-mark svg { color: var(--white); pointer-events: none; }
 #drawing .selected rect, #drawing .selected circle { stroke: var(--second); stroke-width: 4; }
 .handle { fill: #fff; stroke: var(--second); cursor: grab; }
-.draft { fill: #c3974533; stroke: var(--second); stroke-dasharray: 6 4; }
+.draft { fill: #c39a5133; stroke: var(--second); stroke-dasharray: 6 4; }
 
 #read-status { margin-top: 6px; }
 #read-status:empty { display: none; }
@@ -109,7 +109,7 @@
 #drawing .guess text { fill: var(--ink); stroke: none; font-weight: 800; }
 #drawing .guess { cursor: pointer; }
 #drawing .unsure rect { stroke: var(--second); stroke-dasharray: 7 5; }
-.grid-lines { fill: none; stroke: #8fa78a80; stroke-width: 1; vector-effect: non-scaling-stroke; }
+.grid-lines { fill: none; stroke: #a5b69b80; stroke-width: 1; vector-effect: non-scaling-stroke; }
 #drawing[data-tool=hand], #drawing[data-tool=hand] g { cursor: grab !important; }
 .links { display: grid; justify-items: start; gap: 4px; margin-top: 10px; font-size: 15px; }
 .links :is(label, button) { min-height: 32px; padding: 6px 0 0; border: 0; background: none !important; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }

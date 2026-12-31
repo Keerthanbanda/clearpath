@@ -10,6 +10,7 @@ export const BUILD_STEPS = 16;
 const SOFT_EDGE = 0.07;
 const CENTER = -0.12; // the turn the page opens with
 const AT_ONCE = 4; // downloads
+const GIVE_UP = 12; // missing pictures before we stop asking for more
 const PATIENCE = 12000; // milliseconds to wait for the first picture
 const range = (count, at) => Array.from({ length: count }, (_, i) => at(i));
 const arc = range(9, (i) => CENTER + (i - 4) * 0.13);
@@ -19,6 +20,8 @@ export const SETS = {
   evening: arc, paper: arc, clay: arc, clear: arc, cut: arc, explode: arc,
 };
 export const nameOf = (set, i) => `${set}-${String(i).padStart(2, '0')}`;
+// One of each kind, so every viewing style still works without a connection.
+export const OFFLINE_PICTURES = ['room-morning', 'room-evening', ...Object.keys(SETS).map((set) => nameOf(set, set === 'studio' ? 8 : 4))];
 const wholeTurn = Math.PI * 2;
 const between = (a, b) => Math.abs(((((a - b + Math.PI) % wholeTurn) + wholeTurn) % wholeTurn) - Math.PI);
 
@@ -68,13 +71,16 @@ export class MiniaturePictures {
 
   // Everything else arrives a few at a time: every third picture first, then the gaps.
   async loadRest() {
+    const first = (name) => (OFFLINE_PICTURES.includes(name) ? -1 : 0);
+    let missing = 0;
     const names = [...Object.entries(SETS).flatMap(([set, turns]) => turns.map((_, i) => [nameOf(set, i), i % 3])),
       ...range(BUILD_STEPS, (i) => [nameOf('build', i), i % 3])]
-      .filter(([name]) => !this.pictures.has(name)).sort((a, b) => a[1] - b[1]).map(([name]) => name);
+      .filter(([name]) => !this.pictures.has(name)).sort((a, b) => first(a[0]) - first(b[0]) || a[1] - b[1]).map(([name]) => name);
     const worker = async () => {
-      while (names.length) await this.load(names.shift()).catch((error) => console.warn(error.message));
+      while (names.length && missing < GIVE_UP) await this.load(names.shift()).catch(() => { missing += 1; });
     };
     await Promise.all(range(AT_ONCE, worker));
+    if (missing > 0) console.warn('Some pictures of the campus didn’t load, so it turns less smoothly.');
   }
 
   resize() {

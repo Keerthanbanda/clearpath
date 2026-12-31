@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Model Gallery | ClearPath</title>
+  <meta name="description" content="Made-up buildings to explore, change and run drills in.">
+  <meta name="theme-color" content="#123728">
+  <link rel="icon" href="samples/icon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Figtree:wght@400;500;600;700;800&display=swap" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="site.css">
+  <link rel="stylesheet" href="motion.css">
+  <link rel="stylesheet" href="gallery.css">
+  <script src="src/shell.js"></script>
+</head>
+<body>
+  <site-header page="gallery"></site-header>
+  <main id="content" class="wrap">
+    <section class="page-top">
+      <h1 data-words>Model Gallery</h1>
+      <p class="lead">Every building here is made up. Open one to run a drill, or change its map and make it yours.</p>
+    </section>
+    <a class="campus" href="explore.html#miniature">
+      <img src="models/miniature/poster.webp" width="1920" height="1080" alt="A miniature school with a glass library, a bell tower and planted courtyards">
+      <span><strong>ClearPath campus</strong><span>A detailed model to look around in. Drills aren’t possible here.</span></span>
+    </a>
+    <fieldset class="chips" id="types"><legend>Type of building</legend></fieldset>
+    <p id="shown" class="visually-hidden" role="status"></p>
+    <ul id="buildings"></ul>
+  </main>
+  <site-footer></site-footer>
+  <script type="module" src="src/motion.js"></script>
+  <script type="module" src="src/gallery-page.js"></script>
+</body>
+</html>

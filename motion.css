@@ -4,10 +4,10 @@
 .glass-drop { position: fixed; z-index: 40; top: -12px; left: -12px; width: 24px; height: 24px; border-radius: 50%; pointer-events: none; will-change: transform; transform: scale(0);
   backdrop-filter: url(#lens) brightness(1.05); transition: background .25s;
   background: radial-gradient(circle, transparent 58%, #fff9f02e 88%);
-  box-shadow: inset 0 0 0 1px #ffffff80, inset 0 -2px 4px #122f211f, 0 2px 6px -2px #122f2140; }
+  box-shadow: inset 0 0 0 1px #ffffff80, inset 0 -2px 4px #1237281f, 0 2px 6px -2px #12372840; }
 @supports not (backdrop-filter: url(#lens)) { .glass-drop { backdrop-filter: brightness(1.06); } }
 .glass-drop i { position: absolute; inset: 0; border-radius: 50%; transform: rotate(var(--turn, 0rad)); background: radial-gradient(ellipse 30% 17% at 32% 24%, #ffffffd9, transparent); }
-.glass-drop.over { backdrop-filter: none; background: none; box-shadow: inset 0 0 0 1.5px #c39745b3; }
+.glass-drop.over { backdrop-filter: none; background: none; box-shadow: inset 0 0 0 1.5px #c39a51b3; }
 .glass-drop.over i { opacity: 0; }
 .fx-layer { position: fixed; inset: 0; z-index: 39; width: 100%; height: 100%; pointer-events: none; }
 .fx-pieces { position: fixed; top: 0; left: 0; z-index: 8; pointer-events: none; }
@@ -16,7 +16,7 @@
 [data-liquid] { position: relative; isolation: isolate; }
 .water { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; border-radius: inherit; pointer-events: none; }
 .ring-holder { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; pointer-events: none; }
-.ring { position: absolute; border: 2px solid var(--gold); border-radius: 50%; background: radial-gradient(circle, transparent 45%, #c3974540 70%); transform: translate(-50%, -50%) scale(0); animation: ring .75s var(--out) forwards; }
+.ring { position: absolute; border: 2px solid var(--gold); border-radius: 50%; background: radial-gradient(circle, transparent 45%, #c39a5140 70%); transform: translate(-50%, -50%) scale(0); animation: ring .75s var(--out) forwards; }
 @keyframes ring { to { transform: translate(-50%, -50%) scale(1); opacity: 0; } }
 
 /* Cards that tilt */
@@ -47,8 +47,8 @@ progress::-webkit-progress-value { background: var(--gold); }
 progress::-moz-progress-bar { background: var(--gold); }
 
 /* Dialogs */
-dialog { width: min(480px, calc(100vw - 32px)); padding: 30px; border: 1px solid #ffffffb3; border-radius: 20px; background: var(--porcelain); color: var(--ink); box-shadow: 0 40px 90px -30px #122f21b3; }
-dialog::backdrop { background: #122f2166; backdrop-filter: blur(7px); animation: enter .3s both; }
+dialog { width: min(480px, calc(100vw - 32px)); padding: 30px; border: 1px solid #ffffffb3; border-radius: 20px; background: var(--porcelain); color: var(--ink); box-shadow: 0 40px 90px -30px #123728b3; }
+dialog::backdrop { background: #12372866; backdrop-filter: blur(7px); animation: enter .3s both; }
 .palette { width: min(640px, calc(100vw - 32px)); margin-top: 13vh; padding: 0; overflow: hidden; }
 .palette-top { display: flex; align-items: center; gap: 14px; padding: 10px 12px 10px 20px; border-bottom: 1px solid var(--line); }
 .palette-top input[type=text] { border: 0; background: none; font-size: 19px; box-shadow: none; outline: 0; }

@@ -7,7 +7,7 @@ const SIZE = 24;
 const PRECISE = 'input:not([type=checkbox],[type=radio]), textarea, select, #drawing, [data-precise]';
 const CONTROL = 'a, button, label, summary, [role=button]';
 const MOST_SPARKS = 90;
-const SPARK_COLORS = ['#c39745', '#8fa78a', '#e9d9b8', '#122f21'];
+const SPARK_COLORS = ['#c39a51', '#a5b69b', '#e9d9b8', '#123728'];
 const SVG = 'http://www.w3.org/2000/svg';
 
 // A picture that tells the browser how far to bend each point: nothing in the

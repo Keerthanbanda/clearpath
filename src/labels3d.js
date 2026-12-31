@@ -2,7 +2,7 @@
 // and the blueprint lines that come before the walls.
 import { SIGN_GREEN, SIGN_PIXELS, SIGN_RED, drawSign } from './signs.js';
 
-const INK = '#192820';
+const INK = '#202822';
 const clamp = (value) => Math.min(Math.max(value, 0), 1);
 
 export function drawBlueprint(view) {

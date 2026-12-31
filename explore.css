@@ -8,7 +8,7 @@
 .viewport .loader { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
 .loader[hidden], #spots[hidden] { display: none; }
 #spots { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
-#spots button { position: absolute; left: 0; top: 0; width: 32px; min-height: 32px; padding: 0; border: 2px solid var(--porcelain); border-radius: 50%; background: #122f21d9; color: var(--porcelain); font-size: 14px; pointer-events: auto; transition: background .2s; }
+#spots button { position: absolute; left: 0; top: 0; width: 32px; min-height: 32px; padding: 0; border: 2px solid var(--porcelain); border-radius: 50%; background: #123728d9; color: var(--porcelain); font-size: 14px; pointer-events: auto; transition: background .2s; }
 #spots button::before { content: ""; position: absolute; inset: -8px; border-radius: 50%; }
 #spots b { display: grid; place-items: center; height: 100%; font-size: 14px; }
 #spots span { position: absolute; left: 50%; top: calc(100% + 5px); padding: 3px 10px; border-radius: 8px; background: #fff9f0f2; color: var(--ink); font-size: 14px; font-weight: 600; line-height: 1.25; white-space: nowrap; transform: translateX(-50%); }

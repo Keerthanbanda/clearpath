@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ClearPath: see preparedness differently</title>
   <meta name="description" content="Design, explore and learn about safer learning spaces with made-up buildings and interactive evacuation drills.">
-  <meta name="theme-color" content="#122f21">
+  <meta name="theme-color" content="#123728">
   <link rel="icon" href="samples/icon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="site.css">
   <link rel="stylesheet" href="motion.css">
   <link rel="stylesheet" href="twin.css">
+  <link rel="stylesheet" href="plan.css">
   <link rel="stylesheet" href="home.css">
   <link rel="preload" as="image" type="image/webp" href="models/miniature/poster.webp" fetchpriority="high">
   <script src="src/shell.js"></script>
@@ -22,142 +23,84 @@
 
   <div class="scene" id="scene">
     <img class="poster" src="models/miniature/poster.webp" width="1920" height="1080" alt="A miniature of a made-up school: a glass library under a sloping roof, a bell tower, classrooms and a gym around planted courtyards." fetchpriority="high">
-    <canvas id="miniature" tabindex="0" role="img" aria-label="Miniature of a made-up school. Drag it, or use the left and right arrow keys, to turn it. It is decoration, not a simulation."></canvas>
-    <div class="report-paper" id="paper" aria-hidden="true"></div>
-    <div class="school" id="school" hidden>
-      <canvas id="school-canvas"></canvas>
-      <canvas id="school-labels" tabindex="0" role="img" aria-label="3D model of a made-up practice school. Drag it, or use the left and right arrow keys, to turn it. Click an exit sign to close that exit."></canvas>
-    </div>
+    <canvas id="miniature" tabindex="0" role="img" aria-label="Miniature of a made-up school. Drag it, or use the left and right arrow keys, to turn it. It is an illustration, not a simulation."></canvas>
     <canvas id="dissolve" aria-hidden="true" hidden></canvas>
     <canvas id="foreground" aria-hidden="true"></canvas>
     <div class="loader" id="loader" aria-hidden="true"></div>
     <div class="view-pill" role="toolbar" aria-label="3D model" id="view-pill" data-liquid>
       <button type="button" id="orbit" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-orbit"/></svg><span>Orbit</span></button>
       <button type="button" id="view-reset"><svg class="icon" aria-hidden="true"><use href="#i-reset"/></svg><span>Reset</span></button>
-      <button type="button" id="blueprint" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-blueprint"/></svg><span>Blueprint</span></button>
+      <button type="button" id="wireframe" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-blueprint"/></svg><span>Wireframe</span></button>
       <button type="button" id="more" aria-expanded="false" aria-controls="more-tools" aria-label="More view tools"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></button>
       <div id="more-tools" hidden>
         <button type="button" id="zoom-in"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg><span>Zoom in</span></button>
         <button type="button" id="zoom-out"><svg class="icon" aria-hidden="true"><use href="#i-minus"/></svg><span>Zoom out</span></button>
-        <button type="button" id="rebuild"><svg class="icon" aria-hidden="true"><use href="#i-layers"/></svg><span>Build it again</span></button>
+        <button type="button" id="materials" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-cube"/></svg><span>Plain clay</span></button>
+        <button type="button" id="exploded" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-layers"/></svg><span>Pulled apart</span></button>
         <button type="button" id="evening" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-sun"/></svg><span>Evening light</span></button>
-        <button type="button" id="fullscreen"><svg class="icon" aria-hidden="true"><use href="#i-expand"/></svg><span>Full screen</span></button>
       </div>
     </div>
-    <p class="scene-note"><span class="for-miniature">Made-up building, for decoration. It isn’t a simulation.</span><span class="for-pictures">Preview pictures: this browser can’t draw the building live. You can still turn it.</span><span class="for-still">Still picture of the model.</span><span class="for-school">Made-up practice school. A simple model for learning, not a prediction.</span></p>
+    <p class="scene-note"><span class="for-live">Live 3D. A made-up school, drawn as an illustration.</span><span class="for-pictures">Preview pictures: this browser can’t draw live 3D. You can still turn the model.</span><span class="for-still">Still picture of the model.</span></p>
   </div>
 
   <main id="content">
-    <section class="chapter" id="discover" aria-labelledby="title-discover">
+    <section class="chapter" id="school" aria-labelledby="title-school">
       <div class="words">
-        <h1 id="title-discover" data-words>See<br>preparedness<br>differently.</h1>
-        <hr>
-        <p class="lead">An educational architectural visualization app to design, explore, and learn about safer, more resilient learning spaces.</p>
-        <div class="actions"><a class="button go" href="index.html?demo"><svg aria-hidden="true"><use href="#i-play"/></svg><span>Explore the demo</span></a><a class="button" href="studio.html?new"><svg aria-hidden="true"><use href="#i-pencil"/></svg><span>Create a practice model</span></a><a class="button" href="workspace.html"><svg aria-hidden="true"><use href="#i-grid"/></svg><span>Open the workspace</span></a></div>
+        <h1 id="title-school" data-words>See<br>preparedness<br>differently.</h1>
+        <p class="lead">Transform a practice floor plan into an interactive architectural model, and explore the principles behind safer, more inclusive learning spaces.</p>
+        <div class="actions"><a class="button go" href="present.html"><svg aria-hidden="true"><use href="#i-play"/></svg><span>Experience ClearPath</span></a><a class="button" href="studio.html?new"><span>Create a practice model</span></a></div>
       </div>
     </section>
 
-    <section class="chapter long" id="create" aria-labelledby="title-create">
+    <section class="chapter reveal" id="reveal" aria-labelledby="title-reveal">
       <div class="words on-right">
-        <h2 id="title-create" data-rise data-scroll>A drawing becomes a building.</h2>
-        <ol class="steps" id="steps" data-step="1">
-          <li><b>Draw</b> a made-up floor plan, or let ClearPath read a picture of one.</li>
-          <li><b>Check</b> every wall, door and exit yourself.</li>
-          <li><b>Stand it up</b> in 3D and look around.</li>
-        </ol>
-        <label class="build-slider" for="build"><span>Drawing</span><input type="range" id="build" min="0" max="100" value="0" aria-label="From drawing to building"><span>Building</span></label>
-        <div class="actions"><a class="button go" href="studio.html?new"><svg aria-hidden="true"><use href="#i-pencil"/></svg><span>Open Blueprint Studio</span></a><a class="button" href="workspace.html"><svg aria-hidden="true"><use href="#i-grid"/></svg><span>My models</span></a></div>
+        <h2 id="title-reveal" data-rise data-scroll>A drawing becomes a school.</h2>
+        <ol class="steps" id="steps" data-step="1"><li>An empty sheet</li><li>Lines are drawn</li><li>Walls stand up</li><li>Stone and wood</li><li>Glass and trees</li><li>A place to learn in</li></ol>
+        <label class="build-slider" for="build"><span>Drawing</span><input type="range" id="build" min="0" max="100" value="0" aria-label="From drawing to school"><span>School</span></label>
       </div>
     </section>
 
-    <section class="chapter long" id="explore" aria-labelledby="title-explore">
-      <div class="words">
-        <h2 id="title-explore" data-rise data-scroll>Every dot finds its own way.</h2>
-        <div class="drill">
-          <button type="button" class="play-button magnetic" id="drill-play"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg><span>Start the drill</span></button>
-          <p role="status" aria-live="off"><b id="drill-clock">0:00</b><span id="drill-out">0 of 620 out</span></p>
-          <button type="button" class="round" id="drill-again" aria-label="Back to the start"><svg class="icon" aria-hidden="true"><use href="#i-reset"/></svg></button>
-        </div>
-        <label class="ramp"><input type="checkbox" id="drill-close"><span>Close the main entrance</span></label>
-        <ul class="rules">
-          <li>People start at different times, like in a real class.</li>
-          <li>They walk to the nearest open exit without steps in their way.</li>
-          <li>A door only lets so many through each second, so lines form.</li>
-        </ul>
-        <div class="actions"><a class="button go" href="simulator.html"><svg aria-hidden="true"><use href="#i-play"/></svg><span>Start a full demonstration</span></a><a class="button" href="explore.html"><svg aria-hidden="true"><use href="#i-cube"/></svg><span>View sample models</span></a></div>
+    <section class="compare-chapter" id="learn" aria-labelledby="title-learn">
+      <div class="compare-top">
+        <h2 id="title-learn" data-rise data-scroll>Change one thing. Watch both.</h2>
+        <fieldset class="chips" id="compare-exits"><legend>Closed on side B</legend></fieldset>
       </div>
-      <fieldset class="styles" id="styles"><legend class="visually-hidden">Viewing style</legend></fieldset>
+      <div class="compare-stage" data-scroll="twin"><div class="twin" id="twin"></div><div id="playback"></div></div>
+      <div class="compare-foot"><p>One crowd in one made-up school. It shows how a simple model behaves, not which plan is best for a real building.</p>
+        <ul><li><a href="learn.html">Learning Lab<small>Ten short lessons</small></a></li><li><a href="simulator.html">Simulation Lab<small>Run your own drill</small></a></li><li><a href="report.html">Reports<small>Print what you found</small></a></li></ul></div>
     </section>
 
-    <section class="access-chapter" id="access" aria-labelledby="title-access">
+    <section class="access-chapter" id="everyone" aria-labelledby="title-everyone">
       <div class="access-words">
-        <h2 id="title-access" data-rise data-scroll>Three steps can close an exit.</h2>
+        <h2 id="title-everyone" data-rise data-scroll>Three steps can close an exit.</h2>
         <p class="lead">Pick a room, then swap steps for a ramp. The two routes are worked out as you change them.</p>
         <label class="field">Start from <select id="access-room"></select></label>
         <fieldset id="access-exits"><legend>What’s at each exit?</legend></fieldset>
         <dl class="routes"><div class="walk"><dt>Nearest exit</dt><dd id="near-exit"></dd></div><div class="rolling"><dt>Nearest without steps</dt><dd id="flat-exit"></dd></div></dl>
         <p id="access-result" role="status"></p>
-        <div class="actions"><a class="button go" href="access.html"><svg aria-hidden="true"><use href="#i-person"/></svg><span>Explore accessibility</span></a></div>
+        <div class="actions"><a class="button go" href="access.html"><svg aria-hidden="true"><use href="#i-person"/></svg><span>Open the Inclusive Design Lab</span></a></div>
       </div>
       <div class="board" data-scroll="board"><svg id="access-plan" viewBox="-19 -7 170 90" role="img" aria-label="Plan of the made-up school with both routes drawn on it"></svg></div>
     </section>
 
-    <section class="compare-chapter" id="compare" aria-labelledby="title-compare">
-      <div class="compare-top">
-        <h2 id="title-compare" data-rise data-scroll>Change one thing. Watch both.</h2>
-        <div><fieldset class="chips" id="compare-exits"><legend>Closed on side B</legend></fieldset></div>
-      </div>
-      <div class="compare-stage" data-scroll="twin"><div class="twin" id="twin"></div><div id="playback"></div></div>
-      <div class="compare-foot"><p>One crowd, one made-up school. It shows how this simple model behaves, not which plan is best for a real building.</p><a class="button go" href="compare.html"><svg aria-hidden="true"><use href="#i-twin"/></svg><span>Open TwinView</span></a></div>
-    </section>
-
-    <section class="report-chapter" id="reports" aria-labelledby="title-reports">
-      <div class="report-words">
-        <h2 id="title-reports" data-rise data-scroll>Finish with a page you can hand out</h2>
-        <p>A report closes each exit once, runs the drill again and writes down what changed. It also says what the model assumes and gives your class questions to argue about.</p>
-        <a class="button go" href="report.html"><span>Make a report</span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
-      </div>
-      <article class="report-paper" data-scroll="paper">
-        <header><div><p>Drill report</p><h3 id="paper-name"></h3></div><img id="paper-picture" alt="" width="640" height="420"></header>
-        <p class="paper-time"><b id="paper-time">–:––</b><span>until everyone is out, with every exit open</span></p>
-        <ul id="paper-bars"></ul>
-        <p class="hint" id="paper-note" role="status">Running the drills…</p>
-      </article>
-    </section>
-
-    <section class="chapter long" id="learn" aria-labelledby="title-learn">
-      <nav class="layers" id="layers" aria-label="Learning resources">
-        <a class="layer" id="layer-lessons" href="learn.html"><b>Start learning</b><span>Ten short lessons. Make a guess, run the drill, find out.</span></a>
-        <a class="layer" id="layer-classroom" href="classroom.html"><b>Teach a class</b><span>Lesson plans, questions and a worksheet to print.</span></a>
-        <a class="layer" id="layer-reports" href="report.html"><b>View reports</b><span>Turn any practice drill into pages you can share.</span></a>
-      </nav>
-      <div class="words quiz-words">
-        <h2 id="title-learn" data-rise data-scroll>Make a guess. Then watch.</h2>
-        <div class="quiz" data-liquid>
-          <p class="quiz-question">Everyone in a school reacts 30 seconds slower. How much later is the building empty?</p>
-          <div id="quiz-choices"></div>
-          <p id="quiz-answer" role="status">Your answer is checked by running the drill, right now, in this browser.</p>
-        </div>
-        <p class="fact"><b>71%</b><span>of U.S. school building fires started between 8 a.m. and 5 p.m., when people were inside. <a href="https://www.usfa.fema.gov/downloads/pdf/statistics/v14i14.pdf">U.S. Fire Administration, 2009–2011</a></span></p>
-      </div>
+    <section class="tech-chapter" id="technology" aria-labelledby="title-technology">
+      <div class="tech-top"><h2 id="title-technology" data-rise data-scroll>It reads the drawing in front of you.</h2><p id="tech-result" role="status">Each step below runs in your browser when you get here.</p></div>
+      <ol id="tech-steps">
+        <li><figure data-pieces-on><img src="samples/floor-plan.svg" alt="A made-up floor plan with 14 rooms" width="1400" height="1000" loading="lazy"></figure><h3>A picture</h3><p>A made-up plan, with its walls and room names.</p></li>
+        <li><figure class="found"><img src="samples/floor-plan.svg" alt="" width="1400" height="1000" loading="lazy"><canvas id="tech-found" role="img" aria-label="The same plan with the walls, rooms, doors and exits that were found" width="1400" height="1000"></canvas></figure><h3>Walls, doors and exits</h3><p>Our own code follows the long dark lines. No AI needed.</p></li>
+        <li><figure><img id="tech-building" alt="3D model of the same building" width="840" height="600"></figure><h3>A model to test</h3><p>After a person checks it, the plan stands up in 3D.</p></li>
+      </ol>
+      <p class="tech-foot">In the app, one small neural network reads the room names. The rest is ordinary code. <a href="how-it-works.html">See how ClearPath works</a></p>
     </section>
 
     <section class="chapter" id="begin" aria-labelledby="title-begin">
       <div class="words">
-        <h2 id="title-begin" data-rise data-scroll>Now it’s your turn to build.</h2>
-        <div class="actions"><a class="button go" href="simulator.html"><svg aria-hidden="true"><use href="#i-play"/></svg><span>Explore the demo</span></a><a class="button" href="studio.html?new"><svg aria-hidden="true"><use href="#i-pencil"/></svg><span>Create a practice model</span></a><a class="button" href="workspace.html"><svg aria-hidden="true"><use href="#i-grid"/></svg><span>Open workspace</span></a></div>
+        <h2 id="title-begin" data-rise data-scroll>Your turn to build.</h2>
+        <p class="lead">No account and nothing to install. What you make stays on this computer.</p>
+        <div class="actions"><a class="button go" href="workspace.html"><span>Open the workspace</span></a><a class="button" href="gallery.html"><span>Browse the models</span></a></div>
       </div>
     </section>
-    <section class="samples-strip" aria-label="Sample buildings"><h3>Or start in one of these made-up buildings</h3><div id="samples"></div></section>
   </main>
-
-  <nav class="chapter-bar" aria-label="Chapters">
-    <button type="button" id="features" class="features-open" aria-expanded="false" aria-controls="feature-menu"><svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg><span>All features</span></button>
-    <div class="chapter-tabs" id="chapter-tabs"><a href="#discover"><svg aria-hidden="true"><use href="#i-book"/></svg><span>Discover</span></a><a href="#create"><svg aria-hidden="true"><use href="#i-pencil"/></svg><span>Create</span></a><a href="#explore"><svg aria-hidden="true"><use href="#i-cube"/></svg><span>Explore</span></a><a href="#access"><svg aria-hidden="true"><use href="#i-person"/></svg><span>Access</span></a><a href="#compare"><svg aria-hidden="true"><use href="#i-twin"/></svg><span>Compare</span></a><a href="#learn"><svg aria-hidden="true"><use href="#i-cap"/></svg><span>Learn</span></a><a href="#begin"><svg aria-hidden="true"><use href="#i-compass"/></svg><span>Begin</span></a><i class="chapter-mark" aria-hidden="true"></i></div>
-    <button type="button" id="previous" class="round magnetic" aria-label="Previous chapter" disabled><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg></button>
-    <button type="button" id="next" class="round magnetic" aria-label="Next chapter"><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button>
-  </nav>
-  <dialog id="feature-menu" class="feature-menu" aria-label="All features"><div id="feature-list"></div><button type="button" id="feature-close">Close</button></dialog>
   <site-footer></site-footer>
 
   <script type="module" src="src/motion.js"></script>

@@ -2,13 +2,14 @@
 // node tools/offline-files.mjs
 import { readdir, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
+import { OFFLINE_PICTURES } from '../src/miniature-pictures.js';
 
 const ROOT = new URL('../', import.meta.url);
 const filesIn = async (folder, ending) => (await readdir(new URL(folder, ROOT))).filter((name) => ending.test(name)).sort().map((name) => folder + name);
 
 export async function offlineFiles() {
   return {
-    pages: [...await filesIn('', /\.(html|css)$/), ...await filesIn('src/', /\.js$/), ...await filesIn('samples/', /\.svg$/), 'models/miniature/poster.webp', 'models/miniature/studio-10.webp'],
+    pages: [...await filesIn('', /\.(html|css)$/), ...await filesIn('src/', /\.js$/), ...await filesIn('samples/', /\.svg$/), 'models/miniature/poster.webp', 'models/miniature/studio-10.webp', ...OFFLINE_PICTURES.map((name) => `models/miniature/${name}.webp`)],
     large: ['models/miniature.bin.gz', ...await filesIn('vendor/tesseract/', /\.(js|gz)$/)],
   };
 }

@@ -5,13 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Workspace | ClearPath</title>
   <meta name="description" content="Your practice models, saved in this browser.">
-  <meta name="theme-color" content="#122f21">
+  <meta name="theme-color" content="#123728">
   <link rel="icon" href="samples/icon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Figtree:wght@400;500;600;700;800&display=swap" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="site.css">
   <link rel="stylesheet" href="motion.css">
+  <link rel="stylesheet" href="gallery.css">
   <link rel="stylesheet" href="workspace.css">
   <link rel="stylesheet" href="guide.css">
   <script src="src/shell.js"></script>
@@ -23,7 +24,7 @@
     <section class="page-top resume">
       <div>
         <h1 data-words>Your workspace</h1>
-        <p class="lead">Everything here is saved in this browser and nowhere else. No account, no upload.</p>
+        <p class="lead">Models are saved in this browser only. Clearing its website data removes them, so export the ones you want to keep.</p>
         <div class="actions">
           <a class="button go" id="resume" href="simulator.html"><span id="resume-text"></span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
           <a class="button" href="studio.html?new"><span>Create a practice model</span></a>
@@ -32,10 +33,14 @@
       <a id="resume-picture" href="simulator.html" data-tilt></a>
     </section>
 
-    <section class="glance">
-      <div><h2>Lessons</h2><p id="lessons-done"></p><progress id="lessons-bar" value="0" aria-label="Lessons finished"></progress><a id="next-lesson" href="learn.html"></a></div>
-      <div id="reports-section"><h2>Recent reports</h2><ol id="recent-reports"></ol><p id="no-reports" class="hint">None yet. <a href="report.html">Make the first one</a> to see what closing each exit does.</p></div>
-      <div><h2>Tools</h2><ul class="tool-links"><li><a href="explore.html">Model Explorer</a></li><li><a href="compare.html">TwinView</a></li><li><a href="classroom.html">Classroom Hub</a></li><li><a href="settings.html">Display settings</a></li><li><button type="button" id="show-welcome" class="text-button">Show the welcome guide</button></li></ul></div>
+    <section id="start" class="start" aria-labelledby="start-title" hidden>
+      <div><h2 id="start-title">New here? Pick a way in.</h2><p class="hint">Please don’t draw a real school. ClearPath is for made-up buildings.</p></div>
+      <ul>
+        <li><button type="button" id="start-tour"><b>Take the tour</b><small>About three minutes</small></button></li>
+        <li><a href="simulator.html?template=school&amp;build"><b>Run a drill</b><small>In a sample school</small></a></li>
+        <li><a href="studio.html?new"><b>Draw a plan</b><small>Or add a picture of one</small></a></li>
+      </ul>
+      <button type="button" id="start-hide" aria-label="Hide getting started"><svg aria-hidden="true"><use href="#i-close"/></svg></button>
     </section>
 
     <section id="projects-section">
@@ -53,9 +58,14 @@
     </section>
 
     <section id="templates-section">
-      <h2>Sample buildings</h2>
-      <p class="hint">Four made-up buildings, each with a different layout. None of them is a real place.</p>
+      <div class="section-head"><h2>Model Gallery</h2><a href="gallery.html">See all of the buildings</a></div>
       <ul id="templates"></ul>
+    </section>
+
+    <section class="glance">
+      <div><h2>Lessons</h2><p id="lessons-done"></p><progress id="lessons-bar" value="0" aria-label="Lessons finished"></progress><a id="next-lesson" href="learn.html"></a></div>
+      <div id="reports-section"><h2>Recent reports</h2><ol id="recent-reports"></ol><p id="no-reports" class="hint">None yet. <a href="report.html">Make the first one</a> to see what closing each exit does.</p></div>
+      <div><h2>Tools</h2><ul class="tool-links"><li><a href="present.html">90-second presentation</a></li><li><a href="explore.html">Model Explorer</a></li><li><a href="compare.html">TwinView</a></li><li><a href="classroom.html">Classroom Hub</a></li><li><a href="settings.html">Display settings</a></li><li><button type="button" id="show-start" class="text-button">Show getting started</button></li></ul></div>
     </section>
 
   </main>

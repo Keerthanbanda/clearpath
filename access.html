@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Accessibility | ClearPath</title>
+  <title>Inclusive Design Lab | ClearPath</title>
   <meta name="description" content="See how much farther people walk when an exit has steps.">
-  <meta name="theme-color" content="#122f21">
+  <meta name="theme-color" content="#123728">
   <link rel="icon" href="samples/icon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -13,13 +13,37 @@
   <link rel="stylesheet" href="site.css">
   <link rel="stylesheet" href="motion.css">
   <link rel="stylesheet" href="learn.css">
+  <link rel="stylesheet" href="plan.css">
+  <link rel="stylesheet" href="inclusive.css">
   <script src="src/shell.js"></script>
 </head>
 <body>
   <site-header page="access"></site-header>
 
   <main id="content" class="wrap">
-    <div class="page-top with-picker"><div><h1 data-words>An exit with steps isn’t everyone’s exit</h1><p class="lead">Choose which exits are step-free and watch the walks change.</p></div><label class="field">Building <select id="model"></select></label></div>
+    <section class="page-top design-top"><div><h1 data-words>Inclusive Design Lab</h1><p class="lead">Change a ramp, a sign, an alarm, a door and a screen. See who each version leaves out.</p></div>
+      <div><p id="design-done" role="status"></p><progress id="design-bar" value="0" aria-label="Questions answered"></progress></div></section>
+    <section class="station" id="design-entrance" aria-labelledby="design-entrance-title">
+      <div class="station-words"><h2 id="design-entrance-title">A way in for everyone</h2><p>Steps take up little room and shut some people out. A ramp works for wheels, strollers and sore knees, but it needs space.</p><label class="slide" for="rise">Height of the door <output id="rise-text" for="rise"></output></label><input type="range" id="rise" min="4" max="30" step="1" value="18"><p class="reading" id="ramp-text" role="status"></p></div>
+      <figure class="station-figure"><svg id="ramp-drawing" viewBox="0 0 760 260" role="img"></svg><figcaption><a href="https://www.access-board.gov/ada/">ADA Standards</a>, 405.2, 405.6 and 405.7: no steeper than 1:12, no more than 30 inches up in one run, and a flat landing at both ends. Some older sites have exceptions.</figcaption></figure>
+    </section>
+    <section class="station" id="design-signs" aria-labelledby="design-signs-title">
+      <div class="station-words"><h2 id="design-signs-title">Signs people can read</h2><p>The second sign is the same one, out of focus. That’s closer to what someone with low vision might see.</p><div id="sign-colors"><fieldset class="swatches"><legend>Letters</legend><label><input type="radio" name="ink" value="#ffffff" checked><i style="background:#ffffff"></i>White</label><label><input type="radio" name="ink" value="#c39a51"><i style="background:#c39a51"></i>Gold</label><label><input type="radio" name="ink" value="#8f8371"><i style="background:#8f8371"></i>Stone</label></fieldset><fieldset class="swatches"><legend>Background</legend><label><input type="radio" name="back" value="#123728" checked><i style="background:#123728"></i>Forest</label><label><input type="radio" name="back" value="#e6dccb"><i style="background:#e6dccb"></i>Limestone</label><label><input type="radio" name="back" value="#6b6455"><i style="background:#6b6455"></i>Gray</label></fieldset></div><p class="reading" id="sign-text" role="status"></p></div>
+      <figure class="station-figure"><div class="signs"><p class="sign">Library</p><p class="sign blurred" aria-hidden="true">Library</p></div><figcaption><a href="https://www.access-board.gov/ada/">ADA Standards</a>, 703.5.1: letters must contrast with their background, light on dark or dark on light. The ratio here is the one used for screens.</figcaption></figure>
+    </section>
+    <section class="station" id="design-alarm" aria-labelledby="design-alarm-title">
+      <div class="station-words"><h2 id="design-alarm-title">An alarm that reaches everyone</h2><p>Turn each signal on and off. This page makes no alarm sound and nothing flashes.</p><fieldset class="signals" id="alarm-signals"><legend class="visually-hidden">Signals</legend><label class="ramp"><input type="checkbox" id="alarm-sound" checked><span>Sound</span></label><label class="ramp"><input type="checkbox" id="alarm-light"><span>Light</span></label></fieldset><p class="reading" id="alarm-text" role="status"></p></div>
+      <figure class="station-figure"><div class="alarm"><svg id="alarm-drawing" viewBox="0 0 300 260" role="img" aria-label="A wall alarm with a bell and a light"><path class="rays" d="M150 14v26M96 28l12 24M204 28l-12 24M60 66l22 14M240 66l-22 14"/><rect class="lamp" x="112" y="56" width="76" height="34" rx="6"/><rect class="case" x="90" y="90" width="120" height="120" rx="8"/><circle class="bell" cx="150" cy="150" r="36"/><path class="waves" d="M74 118q-22 32 0 64M52 104q-34 46 0 92M226 118q22 32 0 64M248 104q34 46 0 92"/></svg><ul id="alarm-people"></ul></div><figcaption><a href="https://www.access-board.gov/ada/">ADA Standards</a>, 702.1: a building’s fire alarm needs both signals. The four people are examples.</figcaption></figure>
+    </section>
+    <section class="station" id="design-doors" aria-labelledby="design-doors-title">
+      <div class="station-words"><h2 id="design-doors-title">Room to get through</h2><p>What counts is the gap you can actually use with the door open. You’re looking straight down at one.</p><label class="slide" for="door-width">Clear width <output id="door-size" for="door-width"></output></label><input type="range" id="door-width" min="24" max="40" step="1" value="30"><p class="reading" id="door-text" role="status"></p></div>
+      <figure class="station-figure"><svg id="door-drawing" viewBox="0 0 520 240" role="img" aria-label="A wheelchair in front of a doorway, seen from above. Dashed lines mark 32 inches."></svg><figcaption><a href="https://www.access-board.gov/ada/">ADA Standards</a>, 404.2.3: at least 32 inches clear, shown by the dashed lines. The chair is a 26 inch example.</figcaption></figure>
+    </section>
+    <section class="station" id="design-screens" aria-labelledby="design-screens-title">
+      <div class="station-words"><h2 id="design-screens-title">Screens that don’t rely on color</h2><p>Both lists say the same thing. Take the color away and only one of them still does.</p><label class="ramp"><input type="checkbox" id="gray"><span>Take the color away</span></label></div>
+      <figure class="station-figure"><div id="screens"><div><h3>Color only</h3><ul><li><i class="dot open"></i><span>Main entrance</span></li><li><i class="dot closed"></i><span>East exit</span></li><li><i class="dot open"></i><span>South exit</span></li></ul></div><div><h3>Color, symbol and word</h3><ul><li class="open"><svg aria-hidden="true"><use href="#runner"/></svg><span>Main entrance</span><b>Open</b></li><li class="closed"><svg aria-hidden="true"><use href="#cross"/></svg><span>East exit</span><b>Closed</b></li><li class="open"><svg aria-hidden="true"><use href="#runner"/></svg><span>South exit</span><b>Open</b></li></ul></div></div><figcaption><a href="https://www.w3.org/TR/WCAG22/#use-of-color">WCAG 2.2</a>, 1.4.1: color can’t be the only way to tell things apart.</figcaption></figure>
+    </section>
+    <div class="with-picker walk-top"><div><h2>An exit with steps isn’t everyone’s exit</h2><p class="lead">Now try it on a whole building. Choose which exits are step-free and watch the walks change.</p></div><label class="field">Building <select id="model"></select></label></div>
     <div class="access">
       <section class="access-side">
         <fieldset><legend>Step-free exits</legend><div id="step-free"></div></fieldset>

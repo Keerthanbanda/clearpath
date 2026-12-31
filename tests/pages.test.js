@@ -81,7 +81,7 @@ test('the 3D camera puts what it looks at in the middle of the picture', () => {
   assert.ok(project(camera, [0, 5, 0]).y > 0);
 });
 
-const PAGES = ['index', 'workspace', 'studio', 'simulator', 'learn', 'compare', 'access', 'how-it-works', 'report', 'worksheet', 'posters', 'about'];
+const PAGES = ['index', 'workspace', 'studio', 'simulator', 'learn', 'compare', 'access', 'how-it-works', 'report', 'worksheet', 'posters', 'about', 'gallery', 'present', 'explore', 'classroom', 'help', 'settings'];
 
 test('every link and script on every page points to a file that exists', async () => {
   const shell = await readFile(new URL('../src/shell.js', import.meta.url), 'utf8');

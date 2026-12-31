@@ -4,6 +4,7 @@ import { isStill } from './motion-setting.js';
 import { PIPELINE, SOURCE } from './pipeline.js';
 import { nearestRoute } from './routes.js';
 import { WALL, createSampleSchool } from './school.js';
+import { startTraceDemo } from './trace-demo.js';
 
 const NEAR = [25, 115, 76];
 const FAR = [226, 242, 233];
@@ -20,7 +21,7 @@ function draw() {
   const canvas = $('distance');
   Object.assign(canvas, { width: width * PIXELS, height: height * PIXELS });
   const c = canvas.getContext('2d');
-  c.fillStyle = '#192820';
+  c.fillStyle = '#202822';
   c.fillRect(0, 0, canvas.width, canvas.height);
   distance.forEach((cellsAway, i) => {
     if (cells[i] === WALL) return;
@@ -45,6 +46,7 @@ $('distance-exits').replaceChildren(...school.exits.map((exit) => {
   return label;
 }));
 draw();
+startTraceDemo();
 
 const TOUR_SECONDS = 5;
 let touring = null;

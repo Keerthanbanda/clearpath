@@ -112,7 +112,7 @@ function tiltCard(e) {
 }
 
 function ring(e) {
-  const control = e.target.closest?.('button, .button, a.tile, .chapter-tabs a');
+  const control = e.target.closest?.('button, .button, a.tile');
   if (!control || !allows('magnetic') || control.disabled) return;
   const box = control.getBoundingClientRect();
   const mark = document.createElement('i');

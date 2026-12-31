@@ -9,6 +9,7 @@ import { measure } from './measure.js';
 import { countTo } from './motion.js';
 import { finishLesson, finishedLessons } from './progress.js';
 import { showQuiz } from './quiz-view.js';
+import { showReview } from './review-view.js';
 import { readScores } from './quiz.js';
 import { DONE, play as playSound } from './sound.js';
 
@@ -22,6 +23,7 @@ let finished = finishedLessons();
 
 const ALL = [...ACTIVITIES, ...LESSONS];
 const CHECK = { id: 'check', title: 'Before and after' };
+const REVIEW = { id: 'review', title: 'Review finished lessons' };
 
 function listItem(one, mark, note) {
   const item = element('li');
@@ -34,26 +36,33 @@ function listItem(one, mark, note) {
 }
 
 function showList() {
-  $('progress').textContent = `${ALL.filter(({ id }) => finished.has(id)).length} of ${ALL.length} done`;
+  const left = ALL.filter(({ id }) => !finished.has(id));
+  const done = ALL.length - left.length;
+  $('progress').textContent = done === ALL.length ? 'All done. Nice work.' : `${done} of ${ALL.length} done`;
+  Object.assign($('progress-bar'), { max: ALL.length, value: done });
+  const next = left.find((one) => one !== lesson) ?? null;
+  $('continue').hidden = done === 0 || !next || Boolean(lesson && !finished.has(lesson.id) && ALL.includes(lesson));
+  if (next) { $('continue').href = `#${next.id}`; $('continue').firstChild.textContent = `Continue: ${next.title}`; }
   const items = ALL.map((one, i) => listItem(one, i + 1, finished.has(one.id) ? 'Done' : ''));
   $('basics').replaceChildren(...items.slice(0, ACTIVITIES.length));
   $('lessons').replaceChildren(...items.slice(ACTIVITIES.length));
   const { before, after } = readScores();
-  $('check-list').replaceChildren(listItem(CHECK, '?', after !== null ? 'Done' : before !== null ? 'Again?' : 'Optional'));
+  $('check-list').replaceChildren(listItem(REVIEW, '↺', ''), listItem(CHECK, '?', after !== null ? 'Done' : before !== null ? 'Again?' : 'Optional'));
 }
 
 function open(id) {
   const activity = ACTIVITIES.find((one) => one.id === id);
-  const isDrill = !activity && id !== CHECK.id;
+  const isDrill = !activity && id !== CHECK.id && id !== REVIEW.id;
   if (!isDrill) duel.player.playing = false;
   $('activity').hidden = isDrill;
   $('drill-lesson').hidden = !isDrill;
   if (isDrill) { openDrill(id); return; }
-  lesson = activity ?? CHECK;
+  lesson = activity ?? (id === REVIEW.id ? REVIEW : CHECK);
   if (activity) {
     const next = ALL[ALL.indexOf(activity) + 1];
     showActivity($('activity'), activity, { next, onFinish: () => { finished = finishLesson(activity.id); showList(); playSound(DONE); } });
-  } else showQuiz($('activity'));
+  } else if (lesson === REVIEW) showReview($('activity'));
+  else showQuiz($('activity'));
   showList();
 }
 

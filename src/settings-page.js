@@ -1,6 +1,7 @@
 // Every display choice in one place. Each one is saved in this browser.
 import { shatter } from './fx-particles.js';
 import { saveLargeFiles } from './offline.js';
+import { removeOfflineCopy, removeSaved } from './saved-data.js';
 import { changeSettings, isStill, resetSettings, settings } from './motion-setting.js';
 
 const BURST = 320; // how hard the pieces fly
@@ -71,6 +72,25 @@ $('save-large').addEventListener('click', async () => {
   }
   $('save-bar').hidden = true;
   $('save-large').disabled = false;
+});
+function askToRemove(asking) {
+  $('remove-sure').hidden = !asking;
+  $('remove-all').hidden = asking;
+  $(asking ? 'remove-no' : 'remove-all').focus();
+}
+$('remove-all').addEventListener('click', () => { $('remove-note').textContent = ''; askToRemove(true); });
+$('remove-no').addEventListener('click', () => askToRemove(false));
+$('remove-yes').addEventListener('click', async () => {
+  try {
+    removeSaved([localStorage, sessionStorage]);
+    await removeOfflineCopy();
+    askToRemove(false);
+    $('remove-note').textContent = 'Removed. Nothing from ClearPath is saved here now.';
+  } catch (error) {
+    console.warn(error.message);
+    askToRemove(false);
+    $('remove-note').textContent = 'Some of it couldn’t be removed. Clear this site’s data in your browser’s settings.';
+  }
 });
 window.addEventListener('clearpath-settings', show);
 systemIsStill.addEventListener('change', show);

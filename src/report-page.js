@@ -3,9 +3,11 @@ import { CROWDS, lessonsFrom } from './exit-test.js';
 import { recordDrill } from './drill.js';
 import { downloadText } from './download.js';
 import { element, formatTime } from './format.js';
+import { EVERY_LESSON, lessonsDone } from './lesson-list.js';
 import { lineChart } from './line-chart.js';
 import { countTo } from './motion.js';
 import { assumptionsOf } from './observations.js';
+import { finishedLessons } from './progress.js';
 import { showReportList } from './report-list.js';
 import { DONE, play as playSound } from './sound.js';
 import { fillModelPicker, openCurrent, projects } from './store.js';
@@ -56,7 +58,7 @@ function showExits(exits) {
     ...blocked.map((result) => resultRow(`${result.exit} closed`, result, slowest, open)));
   $('lessons').replaceChildren(...lessonsFrom(exits).map((text) => element('li', text)));
   const { points, people } = typicalDrill(open.seconds);
-  $('chart').replaceChildren(lineChart([{ name: '', points, people }]), element('p', `One of the ${CROWDS.length} crowds, the closest to the average.`, 'hint'));
+  $('chart').replaceChildren(lineChart([{ name: '', points, people }]), element('p', `One of the ${CROWDS.length} crowds, the closest to the average. An illustration, not a prediction.`, 'hint'));
   $('exit-results').hidden = false;
 }
 
@@ -88,6 +90,16 @@ function showAccess() {
   $('access-bars').replaceChildren(walkKey(), walkBars([...walks].sort((a, b) => b.extra - a.extra).slice(0, FARTHEST_SHOWN)));
 }
 
+function showLessons() {
+  const done = lessonsDone(finishedLessons());
+  $('lessons-note').textContent = done.length > 0 ? `${done.length} of ${EVERY_LESSON.length}, up to today.` : 'None yet. Finished lessons from the Learning Lab show up here.';
+  $('lessons-done').replaceChildren(...done.map(({ title, idea }) => {
+    const item = element('li');
+    item.append(element('b', `${title}. `), idea);
+    return item;
+  }));
+}
+
 function showScenario({ crowds, blocked }) {
   const drills = crowds * (blocked.length + 1);
   $('scenario').textContent = `The scenario: an alarm sounds while every room is full. Everyone walks to the nearest exit they can use. The drill ran ${drills} times, with ${crowds} different crowds for each setup.`;
@@ -114,6 +126,7 @@ function showReport(report) {
   showScenario(report.exits);
   showExits(report.exits);
   showAccess();
+  showLessons();
   $('assumptions').replaceChildren(...assumptionsOf().map((text) => element('li', text)));
   showPlan(report.plan);
   showList(report.id);

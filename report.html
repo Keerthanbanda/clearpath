@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Drill report | ClearPath</title>
   <meta name="description" content="Run many drills in a practice building and see what its design does to the crowd.">
-  <meta name="theme-color" content="#122f21">
+  <meta name="theme-color" content="#123728">
   <link rel="icon" href="samples/icon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -50,9 +50,15 @@
         <div id="plan-box"><h2 id="plan-headline"></h2><p id="plan-note"></p><ul id="plan-list"></ul></div>
       </section>
       <section class="split" id="report-access"><div><h2>Who has farther to go?</h2><p id="access-text"></p><p>Steps are only one part of access. Heavy doors, noise and alarms you can only hear matter too, and this model leaves them out. <a class="no-print" href="access.html">Look at every room</a></p></div><div id="access-bars"></div></section>
-      <section><h2>What this report assumes</h2><ul id="assumptions" class="points"></ul></section>
+      <section id="report-lessons"><h2>Lessons finished on this computer</h2><p id="lessons-note"></p><ul id="lessons-done" class="points"></ul></section>
+      <section class="split"><div><h2>What this report assumes</h2><ul id="assumptions" class="points"></ul></div>
+        <div><h2>What it can’t tell you</h2><ul class="points"><li>How long a real evacuation would take. The building is made up, and so are the crowds.</li><li>Whether any building is safe or meets a code.</li><li>What your school should do. Trained staff and your fire department decide that.</li></ul></div></section>
       <section><h2>Talk about it</h2><ol class="points numbers"><li>Which result surprised you, and why?</li><li>What would you change about this building? Try it in the studio and run the report again.</li><li>What do real people do that this model leaves out?</li></ol></section>
-      <p class="hint">Times are averages over simulated crowds in a made-up building. They assume people start walking 4 to 16 seconds after the alarm, which is quicker than many real drills. They don’t predict a real evacuation or show that a building is safe.</p>
+      <section id="references"><h2>Where the numbers come from</h2><ul class="points">
+        <li>Walking speed and door flow: Thunderhead Engineering, Pathfinder Verification and Validation, 2018. <a href="https://files.thunderheadeng.com/support/files/verification_validation_2018_4.pdf">Read it</a></li>
+        <li>How long people take to start: Hashempour and others, Fire Technology, 2025. <a href="https://www.open-access.bcu.ac.uk/16624/1/s10694-025-01793-z.pdf">Read it</a></li>
+        <li>Doors, ramps and alarms: U.S. Access Board, ADA Standards. <a href="https://www.access-board.gov/ada/">Read it</a></li>
+        <li>Every time and chart here: ClearPath’s own simulation of made-up crowds.</li></ul></section>
       <div class="actions no-print"><a class="button go" href="worksheet.html"><span>Make a worksheet</span><svg aria-hidden="true"><use href="#arrow"/></svg></a><button class="button" type="button" data-make><span>Run the drills again</span></button></div>
     </div>
     <section id="saved" class="no-print" hidden><h2>Saved reports</h2>

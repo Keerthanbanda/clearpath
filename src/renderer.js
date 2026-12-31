@@ -11,8 +11,8 @@ const SIDE_MARGIN = 5; // space around the school for exit signs, in label heigh
 const END_MARGIN = 3.6;
 const SIGN = 2.5; // sign size, in label heights
 const COLORS = {
-  room: '#fff9f0', hallway: '#dbe3d2', wall: '#192820', label: '#4f574c',
-  open: SIGN_GREEN, blocked: SIGN_RED, walk: '#192820', chair: '#b27d1e',
+  room: '#fff9f0', hallway: '#dbe3d2', wall: '#202822', label: '#4f574c',
+  open: SIGN_GREEN, blocked: SIGN_RED, walk: '#202822', chair: '#b27d1e',
 };
 export class Renderer {
   constructor(canvas, school) {

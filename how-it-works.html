@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>How it works | ClearPath</title>
   <meta name="description" content="The crowd model, the floor plan reader, the numbers and the limits behind ClearPath.">
-  <meta name="theme-color" content="#122f21">
+  <meta name="theme-color" content="#123728">
   <link rel="icon" href="samples/icon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -24,6 +24,17 @@
     <section id="pipeline" class="pipeline" aria-label="From picture to report">
       <ol id="stages" class="stage-list"></ol>
       <div id="stage-detail" class="stage-detail" role="status"></div>
+    </section>
+
+    <section class="split read-demo" aria-labelledby="read-title">
+      <div>
+        <h2 id="read-title">Watch it read a plan</h2>
+        <p class="lead">It follows the long dark lines. Closed-in spaces are rooms, and gaps are doors. This runs right now in your browser, without AI.</p>
+        <p class="run-row"><button class="button go" type="button" id="read-plan"><span>Read this plan</span></button></p>
+        <p id="read-result" role="status"></p>
+        <p>In Blueprint Studio you can try it on a drawing of your own made-up building. <a href="studio.html">Open the studio</a></p>
+      </div>
+      <figure id="read-figure"><img src="samples/floor-plan.svg" alt="A made-up floor plan with 14 rooms" width="1400" height="1000"><canvas id="read-found" aria-hidden="true"></canvas></figure>
     </section>
 
     <section data-scroll="rise" class="split">
@@ -47,16 +58,17 @@
       </div>
     </section>
 
-    <section data-scroll="rise" class="split">
-      <div>
-        <h2>Reading a floor plan</h2>
-        <p class="lead">ClearPath straightens the picture, removes shadows and follows the long dark lines. Closed-in spaces are rooms. Gaps in the lines are doors.</p>
-      </div>
-      <div>
-        <h2>Where the AI is</h2>
-        <p class="lead">In the app: Tesseract, a free neural network, reads the room names inside your browser. Everything else is ordinary code. The simulation and planner follow fixed rules, and Help is a search.</p>
-        <p>In the making: Claude Code, an AI coding assistant, wrote the code with a student directing it. The campus model on the home page is made by a script, not by an image generator.</p>
-      </div>
+    <section data-scroll="rise" id="ai">
+      <h2>Where the AI is, and where it isn’t</h2>
+      <table class="who-did">
+        <thead><tr><th scope="col">Kind</th><th scope="col">What it does here</th><th scope="col">See it</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">AI inside the app</th><td>Tesseract, a free neural network, reads room names from a picture. It runs in your browser. That’s the only one.</td><td><a href="https://github.com/Keerthanbanda/clearpath/blob/main/src/read-picture.js">read-picture.js</a></td></tr>
+          <tr><th scope="row">Ordinary algorithms</th><td>Following walls, finding doors, walking distances, the crowd, the exit planner and the 3D drawing. They follow fixed rules. Help is a search, not a chatbot.</td><td><a href="https://github.com/Keerthanbanda/clearpath/blob/main/src/trace.js">trace.js</a>, <a href="https://github.com/Keerthanbanda/clearpath/blob/main/src/simulation.js">simulation.js</a>, <a href="https://github.com/Keerthanbanda/clearpath/blob/main/src/planner.js">planner.js</a></td></tr>
+          <tr><th scope="row">AI used to build it</th><td>Claude Code, an AI coding assistant, wrote the code and most of the words. A student chose the idea, directed the work and decided what stayed.</td><td><a href="https://github.com/Keerthanbanda/clearpath/commits/main">Every change</a></td></tr>
+          <tr><th scope="row">Scripted, not generated</th><td>The campus on the home page comes from a script that places every wall and tree. That script was written with Claude too, but no image or 3D generator was used.</td><td><a href="https://github.com/Keerthanbanda/clearpath/tree/main/tools/miniature">tools/miniature</a></td></tr>
+        </tbody>
+      </table>
     </section>
 
     <section data-scroll="rise">

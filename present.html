@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ClearPath in 90 seconds</title>
+  <meta name="description" content="A 90-second presentation of ClearPath, running on the real app.">
+  <meta name="theme-color" content="#123728">
+  <link rel="icon" href="samples/icon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Figtree:wght@400;500;600;700;800&display=swap" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="site.css">
+  <link rel="stylesheet" href="motion.css">
+  <link rel="stylesheet" href="twin.css">
+  <link rel="stylesheet" href="plan.css">
+  <link rel="stylesheet" href="present.css">
+  <link rel="preload" as="image" type="image/webp" href="models/miniature/poster.webp">
+  <script src="src/shell.js"></script>
+</head>
+<body class="present">
+  <site-symbols></site-symbols>
+  <main id="show" data-part="0">
+    <div class="model"><img class="poster" src="models/miniature/poster.webp" width="1920" height="1080" alt=""><canvas id="miniature" role="img" aria-label="Miniature of a made-up school"></canvas></div>
+
+    <section class="part with-drill" aria-labelledby="p1">
+      <div class="says"><h1 id="p1">A fire drill only shows you one way out.</h1><p>It doesn’t show what happens when that exit is closed, or who can’t use its steps.</p></div>
+    </section>
+    <section class="part on-model" aria-labelledby="p2">
+      <div class="says"><h2 id="p2">So we built schools you can take apart.</h2><p id="style-name">Studio</p></div>
+    </section>
+    <section class="part reading" aria-labelledby="p3">
+      <div class="says"><h2 id="p3">Give it a drawing. It builds the school.</h2><p id="read-result" role="status">Reading a made-up plan in this browser.</p></div>
+      <figure class="sheet-plan"><img src="samples/floor-plan.svg" width="1400" height="1000" alt="A made-up floor plan"><canvas id="found" width="1400" height="1000" role="img" aria-label="The walls, doors and exits found in the plan"></canvas></figure>
+      <img id="built" width="1000" height="720" alt="3D model made from the plan">
+    </section>
+    <section class="part with-drill both" aria-labelledby="p4">
+      <div class="says"><h2 id="p4">Students predict, run it and find out.</h2><p>Same crowd, same school. On the right, the main entrance is closed.</p></div>
+    </section>
+    <section class="part routes-part" aria-labelledby="p5">
+      <div class="says"><h2 id="p5">Three steps can close an exit.</h2>
+        <dl class="routes"><div><dt>Nearest exit</dt><dd id="near-exit"></dd></div><div class="rolling"><dt>Nearest without steps</dt><dd id="flat-exit"></dd></div></dl>
+        <p id="access-result" role="status"></p>
+        <label class="room-pick">Start from <select id="access-room"></select></label>
+        <fieldset id="access-exits"><legend>What’s at each exit?</legend></fieldset></div>
+      <svg id="access-plan" viewBox="-19 -7 170 90" role="img" aria-label="Plan of a made-up school with two routes on it"></svg>
+    </section>
+    <section class="part on-model" aria-labelledby="p6">
+      <div class="says"><h2 id="p6">Built from scratch, and honest about it.</h2>
+        <dl class="made"><div><dt>Our own code</dt><dd>3D drawing, crowd model, wall tracing</dd></div><div><dt>A neural network</dt><dd>Tesseract, which only reads room names</dd></div><div><dt>AI help</dt><dd>Claude helped write the code</dd></div><div><dt>Your data</dt><dd>Plans never leave this computer</dd></div></dl></div>
+    </section>
+    <section class="part on-model evening" aria-labelledby="p7">
+      <div class="says"><h2 id="p7">Every student deserves a way out they understand.</h2><p>Next: trying it with a real class, and buildings with more than one floor.</p>
+        <div class="actions"><a class="button go" href="workspace.html">Try it yourself</a><a class="button" href="index.html">Back to the home page</a></div></div>
+    </section>
+    <div class="drill" id="drill" aria-hidden="true"><div class="twin" id="twin"></div><div id="playback" hidden></div></div>
+  </main>
+
+  <div class="controls" role="group" aria-label="Presentation">
+    <button type="button" id="show-play" aria-keyshortcuts="Space"><svg aria-hidden="true"><use href="#i-play"/></svg><span>Play</span></button>
+    <button type="button" id="back" aria-label="Previous part" aria-keyshortcuts="ArrowLeft"><svg aria-hidden="true"><use href="#i-back"/></svg></button>
+    <ol id="parts"></ol>
+    <button type="button" id="next" aria-label="Next part" aria-keyshortcuts="ArrowRight"><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+    <output id="clock">0:00 of 1:30</output>
+    <button type="button" id="restart" aria-label="Start again" aria-keyshortcuts="R"><svg aria-hidden="true"><use href="#i-reset"/></svg></button>
+    <button type="button" id="full" aria-label="Full screen" aria-keyshortcuts="F"><svg aria-hidden="true"><use href="#i-expand"/></svg></button>
+    <a href="index.html" aria-label="Leave the presentation"><svg aria-hidden="true"><use href="#i-close"/></svg></a>
+  </div>
+  <p id="part-name" class="visually-hidden" role="status"></p>
+  <script type="module" src="src/present-page.js"></script>
+</body>
+</html>

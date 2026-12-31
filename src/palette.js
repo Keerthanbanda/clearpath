@@ -9,13 +9,14 @@ import { TEMPLATES } from './templates.js';
 const go = (href) => () => { location.href = href; };
 const PAGES = [
   ['Create a new model', 'studio.html?new', 'plus', 'draw blank project blueprint'], ['Workspace', 'workspace.html', 'grid', 'my models projects saved'],
-  ['Blueprint Studio', 'studio.html', 'pencil', 'edit map floor plan picture'], ['Model Explorer', 'explore.html', 'cube', 'gallery 3d architecture miniature'],
+  ['Blueprint Studio', 'studio.html', 'pencil', 'edit map floor plan picture'], ['Model Explorer', 'explore.html', 'cube', '3d architecture miniature'], ['Model Gallery', 'gallery.html', 'grid', 'sample buildings templates library university'],
+  ['Presentation', 'present.html', 'play', '90 seconds judge show pitch'],
   ['Simulation Lab', 'simulator.html', 'play', 'drill evacuation run'], ['TwinView comparison', 'compare.html', 'twin', 'two compare side'],
-  ['Learning Lab', 'learn.html', 'cap', 'lessons drill lab predict'], ['Accessibility Explorer', 'access.html', 'person', 'wheelchair step-free ramps'],
+  ['Learning Lab', 'learn.html', 'cap', 'lessons drill lab predict'], ['Inclusive Design Lab', 'access.html', 'person', 'accessibility explorer wheelchair step-free ramps signs contrast'],
   ['Classroom Hub', 'classroom.html', 'book', 'teacher discussion lesson plan'], ['Technology Lab', 'how-it-works.html', 'layers', 'how it works math ai'],
   ['Reports', 'report.html', 'report', 'print export results'], ['Class worksheet', 'worksheet.html', 'print', 'print questions'],
   ['Practice posters', 'posters.html', 'print', 'print directions'], ['Accessibility and motion settings', 'settings.html', 'settings', 'reduce contrast text size cursor effects'],
-  ['Help Center', 'help.html', 'help', 'shortcuts problems questions'], ['About and privacy', 'about.html', 'info', 'data upload'], ['Take the guided demo', 'index.html?demo', 'play', 'tour show around judge'], ['Before and after quiz', 'learn.html#check', 'cap', 'test score'], ['Home', 'index.html', 'grid', 'start landing'],
+  ['Help Center', 'help.html', 'help', 'shortcuts problems questions'], ['About and privacy', 'about.html', 'info', 'data upload'], ['Take the guided tour', 'index.html?demo', 'play', 'demo show around'], ['Before and after quiz', 'learn.html#check', 'cap', 'test score'], ['Home', 'index.html', 'grid', 'start landing'],
 ].map(([name, href, icon, words]) => ({ group: 'Go to', name, icon, words, run: go(href) }));
 
 let onThisPage = [];

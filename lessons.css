@@ -1,4 +1,14 @@
 /* The basics lessons and the before and after quiz */
+#progress { margin: 0 0 6px !important; font-weight: 700; color: var(--ink) !important; }
+#progress-bar { display: block; width: calc(100% - 24px); height: 8px; accent-color: var(--green); }
+.lesson-list #continue { display: flex; min-height: 50px; margin: 16px 24px 0 0; padding: 8px 18px; font-size: 16px; line-height: 1.25; color: var(--porcelain); }
+.lesson-list #continue:hover { padding-left: 18px; }
+.lesson-list #continue[hidden] { display: none; }
+.review-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 28px; max-width: 900px; padding: 20px 0; border-top: 1px solid var(--rule); }
+.review-list { margin: 26px 0 34px; }
+.review-list h3 { font: 400 26px/1.1 var(--serif); }
+.review-list p { grid-column: 1; }
+.review-list a { grid-row: 1; grid-column: 2; font-weight: 600; }
 .lesson-list h2 { margin: 26px 0 8px; font-size: 21px; }
 .lesson[hidden] { display: none; }
 #activity > h2 { font-size: clamp(38px, 4.4vw, 66px); line-height: .98; letter-spacing: -.012em; }
@@ -21,9 +31,9 @@
 .find-plan svg text { fill: currentColor; }
 .find-plan [data-id] { cursor: pointer; outline: 0; }
 .find-plan [data-id] > rect { fill: transparent; stroke: transparent; stroke-width: 3; }
-.find-plan [data-id]:hover > rect { fill: #c3974526; }
+.find-plan [data-id]:hover > rect { fill: #c39a5126; }
 .find-plan [data-id]:focus-visible > rect { stroke: var(--second); }
-.find-plan .found > rect { fill: #8fa78a4d; stroke: var(--green); }
+.find-plan .found > rect { fill: #a5b69b4d; stroke: var(--green); }
 .sort-list { margin-top: 6px; }
 .sort-list li { padding: 14px 0; border-top: 1px solid var(--line); }
 .sort-list li:first-child { border: 0; }

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Settings | ClearPath</title>
   <meta name="description" content="Choose how much ClearPath moves, how sharp it looks and how big the text is.">
-  <meta name="theme-color" content="#122f21">
+  <meta name="theme-color" content="#123728">
   <link rel="icon" href="samples/icon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -47,6 +47,11 @@
           <p>After your first visit, this browser keeps a copy of every page. The campus model and the part that reads room names are bigger, so they’re only saved if you ask.</p>
           <p class="run-row"><button type="button" id="save-large">Save the large files</button><span id="save-note" role="status"></span></p>
           <progress id="save-bar" max="1" value="0" aria-label="Files saved" hidden></progress>
+        </section>
+        <section class="remove-all" id="saved-data"><h2>What’s saved here</h2>
+          <p>Your models, reports, finished lessons and settings are kept in this browser and nowhere else. On a shared computer, remove them when you’re done.</p>
+          <p class="run-row"><button type="button" id="remove-all">Remove everything saved</button><span id="remove-note" role="status"></span></p>
+          <div class="sure" id="remove-sure" role="group" aria-labelledby="remove-question" hidden><p id="remove-question"><b>Remove every model, report and finished lesson? This can’t be undone.</b></p><p class="run-row"><button type="button" id="remove-yes">Yes, remove it all</button><button type="button" id="remove-no">Keep my work</button></p></div>
         </section>
         <p class="run-row"><button type="button" id="reset">Reset every setting</button><span id="reset-note" role="status"></span></p>
       </div>

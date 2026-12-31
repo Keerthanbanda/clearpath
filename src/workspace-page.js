@@ -6,13 +6,15 @@ import { ACTIVITIES } from './activities.js';
 import { LESSONS } from './lessons.js';
 import { finishedLessons } from './progress.js';
 import { projects } from './store.js';
+import { startPanel } from './getting-started.js';
 import { TEMPLATES } from './templates.js';
+import { factsOf, templateCard } from './template-card.js';
 import { pictureOf } from './thumbnail.js';
-import { openWelcome, welcomeFirstVisit } from './welcome.js';
 
 const ALL_LESSONS = [...ACTIVITIES, ...LESSONS];
 
 const MOST_REPORTS = 5;
+const SHOWN_TEMPLATES = 3; // the rest are in the gallery
 const $ = (id) => document.getElementById(id);
 const pictures = new Map(); // project version -> picture, so nothing is drawn twice
 const dayOf = (time) => new Date(time).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
@@ -24,11 +26,6 @@ function pictureFor(key, blueprint) {
   }
   return pictures.get(key);
 }
-
-const factsOf = (school) => {
-  const students = school.rooms.reduce((sum, room) => sum + room.students, 0);
-  return `${students} students, ${school.rooms.length} rooms, ${school.exits.length} exits`;
-};
 
 function image(src, name) {
   return Object.assign(document.createElement('img'), { src, alt: `3D model of ${name}`, width: 640, height: 420 });
@@ -98,22 +95,6 @@ function projectItem(project) {
   );
   item.append(open, words, tools);
   return item;
-}
-
-function showTemplates() {
-  $('templates').replaceChildren(...TEMPLATES.map((template, i) => {
-    const { src, school } = pictureFor(template.id, template.create().blueprint);
-    const item = element('li');
-    item.dataset.arrive = '';
-    item.style.setProperty('--wait', `${i * 0.08}s`);
-    const link = element('a');
-    link.href = `simulator.html?template=${template.id}&build`;
-    link.dataset.tilt = '';
-    link.append(image(src, template.name), element('strong', template.name),
-      element('span', template.about), element('small', factsOf(school), 'label'));
-    item.append(link);
-    return item;
-  }));
 }
 
 function showReports(all) {
@@ -193,9 +174,8 @@ $('reset-data').addEventListener('click', async () => {
 });
 $('search').addEventListener('input', () => showProjects(projects.all));
 $('sort').addEventListener('change', () => showProjects(projects.all));
-showTemplates();
+$('templates').replaceChildren(...TEMPLATES.slice(0, SHOWN_TEMPLATES).map(templateCard));
 showLessons();
 show();
-$('show-welcome').addEventListener('click', (e) => openWelcome(e.currentTarget));
-welcomeFirstVisit();
+startPanel();
 import('./motion.js').then(({ watchArrivals }) => watchArrivals());

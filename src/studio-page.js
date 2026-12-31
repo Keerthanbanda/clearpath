@@ -236,7 +236,9 @@ function listen() {
     editor.setTool('room');
   });
   $('read-plan').addEventListener('click', () => read(readPicture));
-  $('read-with-claude').addEventListener('click', () => read(readWithClaude));
+  $('read-with-claude').addEventListener('click', () => {
+    if (window.confirm('Send this picture to Claude? It leaves this computer, goes to Anthropic and costs whoever runs this server a little money. Only send made-up buildings.')) read(readWithClaude);
+  });
   $('undo').addEventListener('click', () => editor.undo());
   $('redo').addEventListener('click', () => editor.redo());
   $('zoom-in').addEventListener('click', () => editor.zoom(ZOOM));

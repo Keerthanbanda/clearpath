@@ -1,4 +1,4 @@
-// The header, feature dock and footer every page shares. This is a plain script,
+// The header, breadcrumbs, tool menu and footer every page shares. This is a plain script,
 // not a module, so they are there before the first paint and nothing flashes.
 (() => {
   const root = document.documentElement;
@@ -11,18 +11,20 @@
   if (effects.contrast === true) root.toggleAttribute('data-contrast', true);
   if ([0.9, 1, 1.12, 1.25].includes(effects.textSize)) root.style.setProperty('--text-size', effects.textSize);
 
-  // Every page belongs to one of five groups.
-  const GROUPS = [
-    ['Create', [['models', 'workspace.html', 'Workspace'], ['studio', 'studio.html', 'Blueprint Studio'], ['gallery', 'workspace.html#templates-section', 'Model Gallery']]],
-    ['Explore', [['explore', 'explore.html', 'Model Explorer'], ['simulator', 'simulator.html', 'Simulation Lab'], ['compare', 'compare.html', 'TwinView']]],
-    ['Learn', [['lessons', 'learn.html', 'Learning Lab'], ['access', 'access.html', 'Accessibility Explorer'], ['classroom', 'classroom.html', 'Classroom Hub'],
-      ['worksheet', 'worksheet.html', 'Worksheet'], ['posters', 'posters.html', 'Practice posters']]],
-    ['Analyze', [['report', 'report.html', 'Reports'], ['compare', 'compare.html', 'Compare two drills']]],
-    ['Support', [['how', 'how-it-works.html', 'Technology Lab'], ['help', 'help.html', 'Help'], ['settings', 'settings.html', 'Settings'], ['about', 'about.html', 'Privacy and limits']]],
+  // The header has five links. Every other page belongs to one of them, shows a
+  // breadcrumb back to it, and is listed in the All tools menu.
+  const MAIN = [['home', 'index.html', 'Home'], ['models', 'workspace.html', 'Workspace'], ['explore', 'explore.html', 'Explore'], ['lessons', 'learn.html', 'Learn'], ['report', 'report.html', 'Reports']];
+  const TOOLS = [
+    ['Workspace', 'models', [['models', 'workspace.html', 'Workspace', 'Your saved models and reports'], ['gallery', 'gallery.html', 'Model Gallery', 'Made-up buildings to open'],
+      ['studio', 'studio.html', 'Blueprint Studio', 'Draw a plan or read a picture']]],
+    ['Explore', 'explore', [['explore', 'explore.html', 'Model Explorer', 'Look inside, in eight styles'], ['simulator', 'simulator.html', 'Simulation Lab', 'Run a drill and close an exit'],
+      ['compare', 'compare.html', 'TwinView', 'Two drills at the same time'], ['report', 'report.html', 'Reports', 'Results to print or export']]],
+    ['Learn', 'lessons', [['lessons', 'learn.html', 'Learning Lab', 'Predict, run, find out'], ['access', 'access.html', 'Inclusive Design Lab', 'Who does a building work for?'],
+      ['how', 'how-it-works.html', 'Technology Lab', 'How ClearPath is built'], ['classroom', 'classroom.html', 'Classroom Hub', 'Lesson plans and handouts'],
+      ['worksheet', 'worksheet.html', 'Worksheet', 'Questions to print'], ['posters', 'posters.html', 'Practice posters', 'Directions to print']]],
+    ['Support', 'home', [['present', 'present.html', 'Presentation', 'ClearPath in 90 seconds'], ['help', 'help.html', 'Help Center', 'Shortcuts and fixes'],
+      ['settings', 'settings.html', 'Settings', 'Motion, text and contrast'], ['about', 'about.html', 'Privacy and limits', 'What stays on your computer']]],
   ];
-  const DOCK = [['models', 'workspace.html', 'Workspace', 'grid'], ['studio', 'studio.html', 'Blueprint Studio', 'pencil'],
-    ['explore', 'explore.html', 'Model Explorer', 'cube'], ['simulator', 'simulator.html', 'Simulation Lab', 'play'],
-    ['compare', 'compare.html', 'TwinView', 'twin'], ['lessons', 'learn.html', 'Learning Lab', 'cap'], ['report', 'report.html', 'Reports', 'report']];
 
   // All icons share one grid (24 units) and one line width, so they look related.
   const line = (id, path) => `<symbol id="i-${id}" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${path}</g></symbol>`;
@@ -36,6 +38,7 @@
     ${line('close', '<path d="M6 6l12 12M18 6L6 18"/>')}
     ${line('search', '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/>')}
     ${line('settings', '<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/>')}
+    ${line('apps', '<rect x="4" y="4" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1"/>')}
     ${line('grid', '<path d="M4 10.5 12 4l8 6.5V20H4z"/><path d="M9.5 20v-4.5a2.5 2.5 0 0 1 5 0V20"/>')}
     ${line('pencil', '<path d="M4 20l1-4.6L16.4 4a1.8 1.8 0 0 1 2.6 0l1 1a1.8 1.8 0 0 1 0 2.6L8.6 19z"/><path d="M14.5 6l3.5 3.5"/>')}
     ${line('cube', '<path d="M12 2.8 20.2 7.4v9.2L12 21.2l-8.2-4.6V7.4z"/><path d="M3.8 7.4 12 12l8.2-4.6M12 12v9.2"/>')}
@@ -60,6 +63,16 @@
   </svg>`;
   const icon = (id) => `<svg class="icon" aria-hidden="true"><use href="#i-${id}"/></svg>`;
   const link = ([id, href, text], current) => `<a href="${href}"${id === current ? ' aria-current="page"' : ''}>${text}</a>`;
+  const tool = ([id, href, name, about], page) => `<li><a href="${href}"${id === page ? ' aria-current="page"' : ''}><b>${name}</b><small>${about}</small></a></li>`;
+
+  // Where this page belongs: its place in the header, and the way back to it.
+  function placeOf(page) {
+    if (MAIN.some(([id]) => id === page)) return { top: page, crumbs: '' };
+    const [, top, tools] = TOOLS.find(([, , list]) => list.some(([id]) => id === page)) ?? [null, 'home', []];
+    const [, href, text] = MAIN.find(([id]) => id === top);
+    const [, , name] = tools.find(([id]) => id === page) ?? [];
+    return { top: top === 'home' ? null : top, crumbs: name ? `<nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="${href}">${text}</a></li><li aria-current="page">${name}</li></ol></nav>` : '' };
+  }
 
   // One underline slides between the links instead of each having its own.
   function slideMark(nav, name) {
@@ -80,21 +93,24 @@
     window.addEventListener('resize', current);
   }
 
+  // Only the icons, for pages without a header.
+  customElements.define('site-symbols', class extends HTMLElement {
+    connectedCallback() { this.innerHTML = SYMBOLS; }
+  });
+
   customElements.define('site-header', class extends HTMLElement {
     connectedCallback() {
       const page = this.getAttribute('page');
-      const group = page === 'home' ? null : GROUPS.find(([, links]) => links.some(([id]) => id === page));
-      const inside = group?.[1];
+      const { top, crumbs } = placeOf(page);
       const shortcut = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘K' : 'Ctrl K';
       this.innerHTML = `${SYMBOLS}<a class="skip" href="#content">Skip to the page</a>
         <header><a class="home-link" href="index.html" aria-label="ClearPath home"><svg class="logo" aria-hidden="true"><use href="#logo"/></svg><span class="wordmark">ClearPath</span></a>
-        <nav class="main-nav" aria-label="Main">${GROUPS.map(([name, [[, href]]]) => link([name, href, name], group?.[0])).join('')}</nav>
-        <div class="head-tools"><p class="offline-sign" role="status" hidden>Offline: using the saved copy</p><button type="button" class="search-open magnetic" aria-label="Search and commands" aria-keyshortcuts="Meta+K Control+K">${icon('search')}<kbd>${shortcut}</kbd></button><a class="round magnetic" href="settings.html" aria-label="Settings"${page === 'settings' ? ' aria-current="page"' : ''}>${icon('settings')}</a></div></header>
-        ${inside ? `<nav class="inside" aria-label="In this section">${inside.map((item) => link(item, page)).join('')}</nav>` : ''}
-        ${page === 'home' ? '' : `<nav class="feature-dock" aria-label="Features">${DOCK.map(([id, href, text, picture]) => `<a href="${href}"${id === page ? ' aria-current="page"' : ''}>${icon(picture)}<span>${text}</span></a>`).join('')}</nav>`}`;
-      if (page !== 'home') root.dataset.dock = 'yes';
+        <nav class="main-nav" aria-label="Main">${MAIN.map((item) => link(item, page)).join('')}</nav>
+        <div class="head-tools"><p class="offline-sign" role="status" hidden>Offline: using the saved copy</p><button type="button" class="tools-open" aria-haspopup="dialog">${icon('apps')}<span>All tools</span></button><button type="button" class="search-open magnetic" aria-label="Search and commands" aria-keyshortcuts="Meta+K Control+K">${icon('search')}<kbd>${shortcut}</kbd></button><a class="round magnetic" href="settings.html" aria-label="Settings"${page === 'settings' ? ' aria-current="page"' : ''}>${icon('settings')}</a></div></header>${crumbs}
+        <dialog class="tool-menu" aria-label="All tools"><div>${TOOLS.map(([name, , list]) => `<section><h2>${name}</h2><ul>${list.map((item) => tool(item, page)).join('')}</ul></section>`).join('')}</div><button type="button">Close</button></dialog>`;
+      this.querySelectorAll('.main-nav a').forEach((node, i) => { if (MAIN[i][0] === top && top !== page) node.setAttribute('aria-current', 'true'); });
       slideMark(this.querySelector('.main-nav'), 'nav-mark');
-      if (inside) slideMark(this.querySelector('.inside'), 'inside-mark');
+      this.openTools(this.querySelector('.tool-menu'), this.querySelector('.tools-open'));
       const openPalette = async (trigger) => (await import('./palette.js')).openPalette(trigger);
       this.querySelector('.search-open').addEventListener('click', (e) => openPalette(e.currentTarget));
       window.addEventListener('keydown', (e) => {
@@ -102,6 +118,15 @@
         e.preventDefault();
         openPalette(this.querySelector('.search-open'));
       });
+    }
+
+    openTools(menu, button) {
+      const dialogs = () => import('./fx-dialog.js');
+      const close = async () => (await dialogs()).closeDialog(menu);
+      button.addEventListener('click', async () => (await dialogs()).openDialog(menu, button));
+      menu.querySelector(':scope > button').addEventListener('click', close);
+      menu.addEventListener('cancel', (e) => { e.preventDefault(); close(); });
+      menu.addEventListener('click', (e) => { if (e.target === menu) close(); });
     }
   });
 
