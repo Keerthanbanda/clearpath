@@ -1,5 +1,6 @@
 // Still pictures of a model, made with the real 3D view. One hidden view draws
 // them all, because browsers only allow a few 3D canvases on a page.
+import { sketchOf } from './plan-sketch.js';
 import { Renderer } from './renderer.js';
 import { openRenderer3D } from './renderer3d-soft.js';
 import { Simulation } from './simulation.js';
@@ -29,10 +30,20 @@ export function pictureLater(school, options) {
   return picture;
 }
 
-// An image that fills in when its picture has been drawn.
-export function laterImage(school, name) {
-  const image = Object.assign(document.createElement('img'), { alt: `3D model of ${name}`, width: 640, height: 420 });
-  pictureLater(school).then((src) => { image.src = src; }, (error) => console.warn(error.message));
+// An image that starts as a line drawing and turns into the picture once that can be shown
+// in full. `file` is a picture made ahead of time. Without one, it's drawn here.
+export function laterImage(school, name, file = null) {
+  const image = Object.assign(document.createElement('img'), { alt: `3D model of ${name}`, width: 640, height: 420, src: sketchOf(school), className: 'is-sketch' });
+  const show = async (src) => {
+    const ready = Object.assign(new Image(), { src });
+    await ready.decode();
+    Object.assign(image, { src, className: 'is-ready' });
+  };
+  const draw = () => pictureLater(school).then(show);
+  (file ? show(file).catch(draw) : draw()).catch((error) => {
+    image.alt = `Plan of ${name}`; // the line drawing stays
+    console.warn(error.message);
+  });
   return image;
 }
 

@@ -137,3 +137,6 @@ export const TEMPLATES = [
 ];
 
 export const templateById = (id) => TEMPLATES.find((template) => template.id === id);
+
+// The pictures of the gallery's own buildings, made by tools/gallery-pictures.mjs.
+export const templatePicture = (id, { small = false } = {}) => `models/gallery/${id}${small ? '-small' : ''}.webp`;

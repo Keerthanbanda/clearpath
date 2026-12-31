@@ -27,7 +27,7 @@
 .stand::after { bottom: 0; height: var(--front); background: linear-gradient(#ebe2d2, #f3ecdf); box-shadow: inset 0 1px #fffefb; }
 .plaque { position: absolute; z-index: 2; inset: auto 6% 0; display: grid; place-items: center; height: var(--front); color: #3f5146; font-size: 15px; font-weight: 600; text-align: center; }
 .stand img { position: absolute; z-index: 1; left: 50%; bottom: calc(var(--front) + 1%); width: auto; height: 78%; max-width: none; filter: drop-shadow(0 9px 7px #3b2c1859); transform: translateX(-50%); transition: transform .7s var(--out); }
-.stand img:not([src]) { visibility: hidden; }
+.stand img.is-ready { animation: picture-in .45s; }
 .stand:hover img { transform: translate(-50%, -5px); }
 
 /* The featured school. Its pictures already have a shadow, which fades out before the edge. */

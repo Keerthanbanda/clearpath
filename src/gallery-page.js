@@ -1,6 +1,6 @@
 // The gallery: every made-up building, by type.
 import { startCampusViews } from './campus-views.js';
-import { element } from './format.js';
+import { element, showFilled } from './format.js';
 import { templateCard } from './template-card.js';
 import { BUILDING_TYPES, TEMPLATES } from './templates.js';
 
@@ -23,3 +23,4 @@ $('types').append(...[ALL, ...BUILDING_TYPES].map((type, i) => {
 }));
 $('buildings').append(...cards.slice(1).map(({ card }) => card));
 startCampusViews(campus);
+showFilled();
