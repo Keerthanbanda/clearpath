@@ -21,9 +21,10 @@ Run it (below), then pick one:
 
 - **90 seconds:** open `present.html`, a full-screen presentation in seven parts. The drills, the plan
   reader and the 3D in it run live. Space pauses, the arrow keys change parts, R restarts and F fills the screen.
-- **Three minutes:** press **Take the tour** in the workspace. It works the real pages in ten steps.
+- **One minute:** open `index.html?tour`, a short tour of five things to try.
+- **Three minutes:** open `index.html?demo`. The full tour works the real pages in ten steps, from a drawing to a report.
 
-Neither one is a recording, and both work without the internet after a first visit.
+None of them is a recording, and all three work without the internet after a first visit.
 
 ## What you can do
 
@@ -32,23 +33,24 @@ Neither one is a recording, and both work without the internet after a first vis
 | **Blueprint Studio** | Go from a drawing to a building in eight steps. Anything the reader guessed at gets a question mark until you've looked at it. Undo, redo, zoom, grid, and full keyboard control |
 | **Simulation Lab** | Run a drill, close exits or block a hallway, change what the model assumes, jump to any moment |
 | **TwinView** | Two setups with one crowd, one clock and one camera, each side in its own style, with observations worked out from the results |
-| **Workspace** | Your models, reports, lessons and recently viewed buildings. Each map keeps up to eight earlier versions to go back to |
+| **Workspace** | Your models, reports, lessons and recently viewed buildings. Each project has its own page with its story from plan to drill, your notes, and views you kept. Maps keep up to eight earlier versions, and a project can be downloaded as a file and opened on another computer |
 | **Model Gallery** | Seven made-up buildings, from a small classroom building to a library, sorted by type, and the campus in four styles |
-| **Model Explorer** | The gallery's buildings, your own models and the campus, in eight styles: studio, blueprint, clay, transparent, cutaway, exploded, top-down, and an educational one with notes on ideas from architecture. Eight layers can be taken off one at a time, and any view can be saved as a picture |
+| **Model Explorer** | The gallery's buildings, your own models and the campus, in eight styles: studio, blueprint, clay, transparent, cutaway, exploded, top-down, and an educational one with notes on ideas from architecture. Eight layers can be taken off one at a time, five materials can be compared with the original, and any view can be saved as a picture |
 | **Learning Lab** | Ten short lessons, a review of what you've finished, and an optional quiz before and after |
 | **Inclusive Design Lab** | Change a ramp, a sign, an alarm, a door and a screen to see who each version leaves out, then compare the walk to an exit with and without steps |
 | **Reports** | Close every exit once, see what changed, and print the result with its assumptions, limits, sources and the lessons you've finished. Name, sort and search saved reports |
-| **Classroom Hub** | A class guide, a symbol sheet, vocabulary, a chart exercise, a worksheet and posters, for teachers or students |
-| **Technology Lab** | A diagram of every part with links to its code, a plan being read live, a table of what is AI and what isn't, and six checks that run in your own browser when you press a button |
+| **Classroom Hub** | A teacher toolkit of lessons, activities and short pages to print, each with a goal and a length, plus a worksheet and posters. The lengths are estimates, because no class has tried them yet |
+| **Technology Lab** | A diagram of every part with links to its code, a plan being read live, a table of what is AI and what isn't, the results of the last full test run, and six checks that run in your own browser when you press a button |
 | **Help** | Answers questions by searching its own topics. It isn't a chatbot, and it won't give emergency directions |
-| **Settings** | Text size, contrast, 3D quality, and a switch and a short preview for every moving effect |
+| **Settings** | Text size, contrast, 3D quality, a switch and a short preview for every moving effect, and a graphics check that says how this browser draws the models and why |
 
 | | |
 |---|---|
 | ![Checking a guess in the studio](docs/studio.jpg) | ![Two drills side by side](docs/twin.jpg) |
 | ![The campus cut open](docs/explorer.jpg) | ![A drill report](docs/report.jpg) |
-| ![A ramp, drawn to scale, in the Inclusive Design Lab](docs/design.jpg) | ![The 90-second presentation](docs/present.jpg) |
-| ![The Model Gallery](docs/gallery.jpg) | ![A library with its furniture taken away](docs/layers.jpg) |
+| ![A ramp, drawn to scale, in the Inclusive Design Lab](docs/design.jpg) | ![A lesson on reading a floor plan](docs/learn.jpg) |
+| ![The campus in limestone and in timber, side by side](docs/materials.jpg) | ![A library with its furniture taken away](docs/layers.jpg) |
+| ![The Model Gallery](docs/gallery.jpg) | ![The 90-second presentation](docs/present.jpg) |
 
 Models, reports and lessons are saved in your browser. There are no accounts and nothing is
 uploaded unless you connect the optional Claude reader and choose it. After the first visit it also
@@ -192,21 +194,30 @@ The server is Node.js and only hands out files (plus the optional Claude reader)
 
 ## Testing
 
-`npm test` runs 160 automatic tests: the simulation, planner, plan reader, saving, undo and redo,
+`npm test` runs 180 quick tests: the simulation, planner, plan reader, saving, undo and redo,
 lessons, quiz, help, comparisons, the server and links between pages.
 
-We also ran the app in Chromium and checked:
+`npm run test:browser` starts a server and works the app in a real browser that has never opened it
+before. It needs Chrome or Chromium and no extra packages. `tests/browser/` checks:
 
-- every page at 320, 390, 768, 1024 and 1440 pixels wide, for anything cut off or without a label
-- the guided tour and the 90-second presentation from start to finish
-- the 3D views after the graphics card drops them or rejects our drawing code, both on purpose
-- the main pages with WebGL turned off and reduced motion on
-- offline, by stopping the server and then running the presentation and opening pages. Without the 3D file, the campus
-  shows as pictures. **Settings > Save the large files** keeps the 3D one too
-- removing all saved data, and what's left in the browser afterward (nothing)
-- printed reports, comparisons and class pages
+- every link in the header and menu, by mouse and touch, also while the home page is loading its model
+- names, headings, contrast, touch sizes and cut-off words on every page at five widths from 320 to 1440 pixels,
+  the Tab order, and text at 200%
+- both tours and the presentation from start to finish
+- that each viewing style and material changes the model, and what happens without 3D
+- each motion setting by itself, and reduced motion
+- every page, a drill and plan reading with the server switched off
+- that nothing someone draws, types or saves is sent anywhere, by recording every request
+- how quickly pages show up on a first visit, and whether they jump
+- every page in WebKit, the engine inside Safari (only on a Mac with Swift)
 
-Not checked yet: Safari, Firefox, real phones, a screen reader, or a real class.
+`npm run test:report` runs all of it and writes `test-report.json`. The Technology Lab shows that file, so
+its numbers come from a real run. A quick test fails if the file misses a test.
+
+Checked by looking, not by a test: pages at computer, tablet and phone sizes, printed class pages and reports, and
+the 3D views after the graphics card drops them on purpose. Claude Code did that from pictures.
+
+Not checked yet: Firefox, the Safari app itself, real phones, a slower computer, a screen reader, or a real class.
 
 ## Limits
 
@@ -231,8 +242,9 @@ checks the map before running it.
 The commit history shows each step. It began as a simulation with exits you could block, then
 gained a planner and a plan reader. The first reader used a paid AI, so it was replaced with one that
 runs free in the browser. After that came the 3D view, saved models, lessons, reports, TwinView
-and the guided tour. Then came the Inclusive Design Lab, the gallery and the presentation. The newest work is on the
-models themselves (materials, furniture and layers), the workspace, and earlier versions of a map.
+and the guided tour. Then came the Inclusive Design Lab, the gallery and the presentation, and after that the models themselves
+(materials, furniture and layers). The newest work is mostly on trust: browser tests, a graphics check, faster and
+steadier loading, project pages and a toolkit for teachers.
 Two early designs were thrown out because they were hard to read.
 
 ## Credits
