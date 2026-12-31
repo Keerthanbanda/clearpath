@@ -29,12 +29,15 @@ precision mediump float; void main() {}`;
 
 export const SOLID_VERTEX = `${ITEM}
 uniform mat4 camera; uniform mat4 sun; uniform float people;
-out vec3 paint; out vec3 facing; out vec3 spot; out vec3 inside; out vec3 whole; out vec3 at; out float up;
+out vec3 paint; out vec3 facing; out vec3 spot; out vec3 inside; out vec3 whole; out vec3 at; out float up; flat out int kind;
 void main() {
+  // The material is packed into red: see materials.js.
+  kind = int(floor(color.r / 2.0 + 0.01));
+  vec3 own = vec3(color.r - 2.0 * float(kind), color.gb);
   inside = corner; whole = size;
   vec3 world = corner * size + place;
   facing = normalize(normal / size);
-  paint = mix(color, vec3(1.0), people * step(0.7, corner.y) * 0.45);
+  paint = mix(own, vec3(1.0), people * step(0.7, corner.y) * 0.45);
   vec4 seen = sun * vec4(world + facing * 0.22, 1.0);
   spot = seen.xyz * 0.5 + 0.5;
   up = world.y; at = world;
@@ -42,9 +45,30 @@ void main() {
 }`;
 export const SOLID_FRAGMENT = `#version 300 es
 precision highp float;
-in vec3 paint; in vec3 facing; in vec3 spot; in vec3 inside; in vec3 whole; in vec3 at; in float up;
-uniform vec3 toSun; uniform vec3 sunColor; uniform vec3 skyColor; uniform float indoors; uniform float people; uniform float lines; uniform float paper; uniform float alpha; out vec4 result;
+in vec3 paint; in vec3 facing; in vec3 spot; in vec3 inside; in vec3 whole; in vec3 at; in float up; flat in int kind;
+uniform vec3 toSun; uniform vec3 eye; uniform float clay; uniform vec3 sunColor; uniform vec3 skyColor; uniform float indoors; uniform float people; uniform float lines; uniform float paper; uniform float alpha; out vec4 result;
 ${SHADOW}
+float hash(vec3 p) { p = fract(p * 0.3183 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+float noise(vec3 p) {
+  vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(mix(hash(i), hash(i + vec3(1,0,0)), f.x), mix(hash(i + vec3(0,1,0)), hash(i + vec3(1,1,0)), f.x), f.y),
+    mix(mix(hash(i + vec3(0,0,1)), hash(i + vec3(1,0,1)), f.x), mix(hash(i + vec3(0,1,1)), hash(i + vec3(1,1,1)), f.x), f.y), f.z);
+}
+// How much lighter or darker the material is at this point.
+float texel() {
+  if (kind == 1) { // wood: long thin streaks along the board
+    vec3 p = whole.x > whole.z ? at : at.zyx;
+    return 0.86 + 0.28 * noise(vec3(p.x * 0.7, p.y * 7.0, p.z * 8.0));
+  }
+  if (kind == 3) return 0.80 + 0.26 * noise(at * 2.6) + 0.14 * noise(at * 0.35); // grass
+  if (kind == 4) { // stone: soft clouds and paving joints
+    vec2 slab = abs(fract(at.xz * 0.34) - 0.5) * 2.0;
+    float joint = max(smoothstep(0.95, 0.99, slab.x), smoothstep(0.95, 0.99, slab.y)) * step(0.5, facing.y);
+    return (0.95 + 0.09 * noise(at * 0.8)) * (1.0 - 0.10 * joint);
+  }
+  if (kind == 5) return 0.66 + 0.62 * noise(at * 2.1) + 0.12 * inside.y; // leaves
+  return 1.0;
+}
 float speck(vec3 p) { return fract(sin(dot(floor(p), vec3(12.9898, 78.233, 37.719))) * 43758.5453); }
 // 1 on the edges of a box, measured in pixels so lines stay thin at any size.
 float edge(vec3 n) {
@@ -59,9 +83,19 @@ void main() {
   // Cool light from the sky, warm light from the sun, a little warmth off the floor.
   vec3 light = skyColor * sky * corner + sunColor * direct + vec3(0.06, 0.04, 0.02) * (1.0 - corner);
   float grain = (speck(at * 5.0) + speck(at * 11.0) - 1.0) * 0.022 * (1.0 - people); // fine concrete
-  vec3 color = mix(paint * (light + grain), paint, paper * 0.92);
+  float worn = mix(texel(), 1.0, max(paper, clay));
+  vec3 surface = paint * worn;
+  float glare = 0.0;
+  if (kind == 2) { // glass: the bright sky shows in it more toward the edges
+    vec3 toEye = normalize(eye - at);
+    float rim = pow(1.0 - abs(dot(n, toEye)), 3.0);
+    float streak = smoothstep(0.42, 0.72, noise(vec3((at.x + at.y * 0.8) * 0.32, 1.0, (at.z + at.y * 0.8) * 0.32)));
+    glare = (0.16 + 0.55 * rim + 0.26 * streak) * (1.0 - max(paper, clay));
+  }
+  vec3 color = mix(surface * (light + grain), paint, paper * 0.92);
+  color = mix(color, vec3(1.0, 0.985, 0.94) * skyColor, glare);
   color = mix(color, vec3(0.07, 0.184, 0.13), edge(n) * lines * (1.0 - people));
-  float solid = mix(alpha, 1.0, edge(n) * lines * 0.8);
+  float solid = mix(alpha, 1.0, max(edge(n) * lines * 0.8, glare * 0.5));
   result = vec4(color * solid, solid);
 }`;
 
@@ -76,12 +110,19 @@ void main() {
 }`;
 export const FLOOR_FRAGMENT = `#version 300 es
 precision highp float; in vec2 at; in vec3 spot;
-uniform sampler2D plan; uniform sampler2D heat; uniform float shown; uniform float paper; uniform float clay; uniform vec3 tone; out vec4 result;
+uniform sampler2D plan; uniform sampler2D heat; uniform float shown; uniform float paper; uniform float clay; uniform vec3 tone; uniform vec2 size; out vec4 result;
 ${SHADOW}
 void main() {
   vec4 base = texture(plan, at);
   if (base.a < 0.5) discard;
   vec4 hot = texture(heat, at);
+  // Rooms have a wooden floor: long boards with a thin line between them.
+  float room = step(0.9, base.r) * (1.0 - max(paper, clay));
+  vec2 board = at * size / vec2(5.0, 0.9);
+  float shift = fract(sin(floor(board.y) * 12.99) * 43758.5);
+  float tint = fract(sin(dot(vec2(floor(board.x + shift), floor(board.y)), vec2(12.99, 78.23))) * 43758.5);
+  float gap = smoothstep(0.90, 1.0, abs(fract(board.y) - 0.5) * 2.0);
+  base.rgb *= 1.0 + room * ((tint - 0.5) * 0.07 - gap * 0.05);
   base.rgb = mix(base.rgb, vec3(0.80, 0.71, 0.60), clay * 0.85);
   base.rgb = mix(base.rgb, vec3(1.0, 0.976, 0.941), paper);
   vec3 lit = base.rgb * mix(tone, vec3(1.0), paper) * mix(mix(vec3(0.8, 0.77, 0.75), vec3(1.0), paper), vec3(1.0), sunlight(spot));

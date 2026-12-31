@@ -1,10 +1,12 @@
 // The stage behind the home page. The scroll position decides where the camera
 // stands and how far the model has been built.
 import { clamp, mix, start } from './fx.js';
+import { drawDust } from './fx-dust.js';
 import { openDissolve } from './fx-dissolve.js';
 import { momentAt } from './home-scroll.js';
-import { allows, isStill } from './motion-setting.js';
+import { allows, isStill, settings } from './motion-setting.js';
 import { MiniatureStage } from './miniature-stage.js';
+import { showViewStatus } from './view-status.js';
 
 const FOLLOW = 13; // how closely the scene follows the scroll position
 const CLOSE = 0.3; // pixels
@@ -16,17 +18,18 @@ export class HomeScene {
     try {
       scene.stage = await MiniatureStage.open(parts.miniature, { onProgress: options.onProgress });
       scene.stage.led = true;
+      parts.miniature = scene.stage.canvas;
       scene.dissolve = openDissolve(parts.dissolve);
       scene.fresh = true;
       scene.wake();
       parts.box.classList.add('ready');
-      parts.box.classList.toggle('pictures', Boolean(scene.stage.view.isPictures));
       parts.miniature.addEventListener('webglcontextlost', () => { parts.box.classList.remove('ready'); });
       parts.miniature.addEventListener('recovered', () => parts.box.classList.add('ready'));
     } catch (error) {
       console.warn(error.message); // the still picture behind the canvas stays
       parts.box.classList.add('still-picture');
     }
+    showViewStatus(parts.status, scene.stage);
     return scene;
   }
 
@@ -60,6 +63,7 @@ export class HomeScene {
     this.moment = moment;
     this.onMoment(moment, this.y);
     this.showModel(moment, this.gather(moment));
+    this.showDust(moment);
     this.fresh = false;
     return this.y !== goal;
   }
@@ -76,6 +80,14 @@ export class HomeScene {
     }
     dissolve.draw(zone.share);
     return true;
+  }
+
+  // Dust is only drawn where the school is being built, and never over the words.
+  showDust({ chapter, covered, built }) {
+    const { stage, parts: { dust } } = this;
+    const floats = Boolean(stage) && chapter === 'reveal' && !covered && allows('particles');
+    dust.hidden = !floats;
+    if (floats) drawDust(dust, built, (at) => stage.view.toScreen(at), Math.min(settings().intensity, 1));
   }
 
   showModel({ pose, covered, hold, waiting }, flying) {

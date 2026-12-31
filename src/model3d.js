@@ -1,9 +1,10 @@
-// Turns a school grid into boxes for the 3D view: walls, facade and furniture.
+// Turns a school grid into boxes for the 3D view: walls, glass, facade and roof.
 import { WALL } from './school.js';
 
 const PANEL = 5; // cells per window panel
 const PANEL_GAP = 1;
-const LARGE_ROOM = 20; // cells; bigger rooms get tables instead of desks
+const SHORTEST_GLASS = 2; // cells
+const SKYLIGHT_GAP = 9; // cells
 
 const reader = ({ width, height, cells }) => {
   const isSpace = (x, y) => x >= 0 && y >= 0 && x < width && y < height && cells[y * width + x] !== WALL;
@@ -69,25 +70,45 @@ export function findFacade(school) {
     return Array.from({ length: count }, (_, i) => {
       const at = from + i * (PANEL + PANEL_GAP);
       return sideways
-        ? { x: strip.x + at, y: strip.y + strip.dy * 0.08, w: PANEL, h: strip.h }
-        : { x: strip.x + strip.dx * 0.08, y: strip.y + at, w: strip.w, h: PANEL };
+        ? { x: strip.x + at, y: strip.y + strip.dy * 0.08, w: PANEL, h: strip.h, dx: strip.dx, dy: strip.dy }
+        : { x: strip.x + strip.dx * 0.08, y: strip.y + at, w: strip.w, h: PANEL, dx: strip.dx, dy: strip.dy };
     });
   });
   return { strips, panels };
 }
 
-// Desks and tables. They are decoration: the simulation doesn't know about them.
-export function findFurniture(school) {
-  return school.rooms.flatMap((room) => {
-    const large = room.w > LARGE_ROOM || room.h > LARGE_ROOM;
-    const [w, h, gapX, gapY, tall] = large ? [4, 1.8, 7.5, 5.5, 1.35] : [1.8, 1.1, 3.4, 3.4, 1.25];
-    const columns = Math.floor((room.w - 3) / gapX);
-    const rows = Math.floor((room.h - 5) / gapY);
-    if (columns < 1 || rows < 1) return [];
-    const left = room.x + (room.w - columns * gapX) / 2 + (gapX - w) / 2;
-    const top = room.y + (room.h - rows * gapY) / 2 + (gapY - h) / 2;
-    return Array.from({ length: columns * rows }, (_, i) => ({
-      x: left + (i % columns) * gapX, y: top + Math.floor(i / columns) * gapY, w, h, tall,
-    }));
+// The walls between a room and a hallway, which are drawn with glass in them. Corners
+// and the ends beside a door stay solid.
+export function findPartitions(school) {
+  const { isWall, isSpace } = reader(school);
+  const inRoom = new Set(school.rooms.flatMap(({ x, y, w, h }) => Array.from({ length: w * h }, (_, i) => `${x + (i % w)},${y + Math.floor(i / w)}`)));
+  const between = (x, y, dx, dy) => isSpace(x - dx, y - dy) && isSpace(x + dx, y + dy) && inRoom.has(`${x - dx},${y - dy}`) !== inRoom.has(`${x + dx},${y + dy}`);
+  const across = (dx, dy) => (x, y) => isWall(x, y) && between(x, y, dx, dy) && isWall(x + dy, y + dx) && isWall(x - dy, y - dx);
+  const [upDown, leftRight] = [across(0, 1), across(1, 0)];
+  const all = [...mergeCells(school.width, school.height, upDown).filter((wall) => wall.w > wall.h), ...mergeCells(school.width, school.height, (x, y) => leftRight(x, y) && !upDown(x, y)).filter((wall) => wall.h > wall.w)];
+  return all.filter((wall) => Math.min(wall.w, wall.h) === 1 && Math.max(wall.w, wall.h) >= SHORTEST_GLASS);
+}
+
+// Every other wall.
+export function findSolidWalls(school, partitions) {
+  const { isWall } = reader(school);
+  const glass = new Set(partitions.flatMap(({ x, y, w, h }) => Array.from({ length: w * h }, (_, i) => `${x + (i % w)},${y + Math.floor(i / w)}`)));
+  return mergeCells(school.width, school.height, (x, y) => isWall(x, y) && !glass.has(`${x},${y}`));
+}
+
+// A flat roof over the whole building, and skylights along the hallways.
+export function findRoof(school) {
+  const { isOutside } = reader(school);
+  const roof = mergeCells(school.width, school.height, (x, y) => !isOutside(x, y));
+  const skylights = school.hallways.flatMap(({ x, y, w, h }) => {
+    const sideways = w > h;
+    const [length, wide] = sideways ? [w, h] : [h, w];
+    const count = Math.floor(length / SKYLIGHT_GAP);
+    const deep = Math.min(wide * 0.5, 4);
+    return Array.from({ length: count }, (_, i) => {
+      const along = ((i + 0.5) * length) / count - SKYLIGHT_GAP * 0.3;
+      return sideways ? { x: x + along, y: y + (h - deep) / 2, w: SKYLIGHT_GAP * 0.6, h: deep } : { x: x + (w - deep) / 2, y: y + along, w: deep, h: SKYLIGHT_GAP * 0.6 };
+    });
   });
+  return { roof, skylights };
 }

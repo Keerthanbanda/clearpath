@@ -2,7 +2,7 @@
 // Layer 0 is the ground, 1 the ground floors, 2 the upper floors and 3 the roofs,
 // so the roofs can be lifted off. It is not based on any real school.
 import { furnish } from './furniture.mjs';
-import { M, TAU } from './mesh.mjs';
+import { M, PART, TAU } from './mesh.mjs';
 import { gardener, randomizer } from './plants.mjs';
 
 const THICK = 0.13;
@@ -72,7 +72,7 @@ function floorOf(mesh, { x0, x1, z0, z1 }, y, height, layer, { front = 0, back =
   wall(mesh, [x1, z0], [x0, z0], y, height, row(w, back, share, low, high), options);
   wall(mesh, [x0, z0], [x0, z1], y, height, row(d, left, share, low, high), options);
   wall(mesh, [x1, z1], [x1, z0], y, height, row(d, right, share, low, high), options);
-  for (let i = 1; i < rooms; i++) mesh.box([x0 + (w * i) / rooms, y + 0.03, (z0 + z1) / 2], [0.07, height - 0.05, d - THICK], M.shell, layer);
+  mesh.as(PART.inside, () => { for (let i = 1; i < rooms; i++) mesh.box([x0 + (w * i) / rooms, y + 0.03, (z0 + z1) / 2], [0.07, height - 0.05, d - THICK], M.shell, layer); });
 }
 
 function ground(mesh) {

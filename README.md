@@ -32,20 +32,23 @@ Neither one is a recording, and both work without the internet after a first vis
 | **Blueprint Studio** | Go from a drawing to a building in eight steps. Anything the reader guessed at gets a question mark until you've looked at it. Undo, redo, zoom, grid, and full keyboard control |
 | **Simulation Lab** | Run a drill, close exits or block a hallway, change what the model assumes, jump to any moment |
 | **TwinView** | Two setups with one crowd, one clock and one camera, each side in its own style, with observations worked out from the results |
+| **Workspace** | Your models, reports, lessons and recently viewed buildings. Each map keeps up to eight earlier versions to go back to |
 | **Model Gallery** | Seven made-up buildings, from a small classroom building to a library, sorted by type |
-| **Model Explorer** | The gallery's buildings, your own models and the campus, in eight styles: studio, blueprint, clay, transparent, cutaway, exploded, top-down, and an educational one with notes on ideas from architecture |
+| **Model Explorer** | The gallery's buildings, your own models and the campus, in eight styles: studio, blueprint, clay, transparent, cutaway, exploded, top-down, and an educational one with notes on ideas from architecture. Eight layers can be taken off one at a time, and any view can be saved as a picture |
 | **Learning Lab** | Ten short lessons, a review of what you've finished, and an optional quiz before and after |
 | **Inclusive Design Lab** | Change a ramp, a sign, an alarm, a door and a screen to see who each version leaves out, then compare the walk to an exit with and without steps |
 | **Reports** | Close every exit once, see what changed, and print the result with its assumptions, limits, sources and the lessons you've finished. Name, sort and search saved reports |
 | **Classroom Hub** | A class guide, a symbol sheet, vocabulary, a chart exercise, a worksheet and posters, for teachers or students |
-| **Technology Lab** | A diagram of every part with links to its code, a plan being read live, and a table of what is AI and what isn't |
+| **Technology Lab** | A diagram of every part with links to its code, a plan being read live, a table of what is AI and what isn't, and six checks that run in your own browser when you press a button |
 | **Help** | Answers questions by searching its own topics. It isn't a chatbot, and it won't give emergency directions |
+| **Settings** | Text size, contrast, 3D quality, and a switch and a short preview for every moving effect |
 
 | | |
 |---|---|
 | ![Checking a guess in the studio](docs/studio.jpg) | ![Two drills side by side](docs/twin.jpg) |
 | ![The campus cut open](docs/explorer.jpg) | ![A drill report](docs/report.jpg) |
 | ![A ramp, drawn to scale, in the Inclusive Design Lab](docs/design.jpg) | ![The 90-second presentation](docs/present.jpg) |
+| ![The Model Gallery](docs/gallery.jpg) | ![A library with its furniture taken away](docs/layers.jpg) |
 
 Models, reports and lessons are saved in your browser. There are no accounts and nothing is
 uploaded unless you connect the optional Claude reader and choose it. After the first visit it also
@@ -170,7 +173,11 @@ The server is Node.js and only hands out files (plus the optional Claude reader)
   `src/miniature-pictures.js` shows pictures of the miniature taken ahead of time (`models/miniature/`). The page says so when it does.
 - `src/fx.js` is the motion engine: one loop and one kind of spring for every effect. The `src/fx-*.js` files are
   the effects: glass cursor, magnetic buttons, pictures that break into pieces and heal, tilting, water and moving type.
-  `src/motion-setting.js` decides what may move. Reduced motion always wins.
+  `src/motion-setting.js` decides what may move. Reduced motion always wins. `src/effect-list.js` is the list of previews in Settings.
+- `src/materials.js` and `src/furnish.js` choose the surfaces, furniture and planting of the school models. They're decoration and
+  never change a drill. `src/model-layers.js` and `src/layer-panel.js` take the model apart, and `src/model-picture.js` saves a picture of it.
+- `src/project-card.js`, `src/project-history.js` and `src/workspace-side.js` are the parts of the workspace.
+- `src/evidence.js` holds the six live checks. The numbers come from the visitor's computer, so one can fail on a slow one.
 
 ## Decisions and hard parts
 
@@ -179,19 +186,20 @@ The server is Node.js and only hands out files (plus the optional Claude reader)
 - **The nearest exit can be slower.** In the Modern school, closing the west exit empties the building 8 seconds sooner on
   average, because people share the other doors better. The planner is built on that.
 - **One crowd can be lucky.** Results are averages over several crowds, and a new exit plan has to win on 20 it never practiced on.
-- **Not every computer has 3D.** Some browsers have WebGL2 turned off. Each 3D view has a second way to draw, and says when it's using it.
+- **Not every computer has 3D.** Some browsers have WebGL2 turned off. The campus switches to pictures and says so. The school
+  models switch to a simpler way of drawing, also when the graphics card is there but rejects our code.
 - **Too many menus.** The bottom bar and the chapter menu were removed. Now there are five links and one list of every tool.
 
 ## Testing
 
-`npm test` runs 138 automatic tests: the simulation, planner, plan reader, saving, undo and redo,
+`npm test` runs 159 automatic tests: the simulation, planner, plan reader, saving, undo and redo,
 lessons, quiz, help, comparisons, the server and links between pages.
 
 We also ran the app in Chromium and checked:
 
 - every page at 320, 390, 768, 1024 and 1440 pixels wide, for anything cut off or without a label
 - the guided tour and the 90-second presentation from start to finish
-- the 3D views after the graphics card drops them, on purpose
+- the 3D views after the graphics card drops them or rejects our drawing code, both on purpose
 - the main pages with WebGL turned off and reduced motion on
 - offline, by stopping the server and then running the presentation and opening pages. Without the 3D file, the campus
   shows as pictures. **Settings > Save the large files** keeps the 3D one too
@@ -223,7 +231,8 @@ checks the map before running it.
 The commit history shows each step. It began as a simulation with exits you could block, then
 gained a planner and a plan reader. The first reader used a paid AI, so it was replaced with one that
 runs free in the browser. After that came the 3D view, saved models, lessons, reports, TwinView
-and the guided tour. The newest part is the Inclusive Design Lab, the gallery and the presentation.
+and the guided tour. Then came the Inclusive Design Lab, the gallery and the presentation. The newest work is on the
+models themselves (materials, furniture and layers), the workspace, and earlier versions of a map.
 Two early designs were thrown out because they were hard to read.
 
 ## Credits

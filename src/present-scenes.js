@@ -7,6 +7,7 @@ import { createSampleSchool } from './school.js';
 import { pictureOf } from './thumbnail.js';
 import { drawFound, readSample } from './trace-show.js';
 import { TwinView } from './twin-view.js';
+import { showViewStatus } from './view-status.js';
 import { STYLES } from './view-styles.js';
 
 const $ = (id) => document.getElementById(id);
@@ -36,11 +37,14 @@ export class Scenes {
   async loadModel() {
     try {
       this.model = await MiniatureStage.open($('miniature'));
-      $('show').classList.add('has-model');
+      this.look = null; // so it's told where to stand
       this.showModel(this.part, 0);
+      this.model.arrive();
+      requestAnimationFrame(() => $('show').classList.add('has-model'));
     } catch (error) {
       console.warn(error.message); // the still picture stays
     }
+    showViewStatus($('view-status'), this.model);
   }
 
   async loadReading() {

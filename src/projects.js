@@ -7,6 +7,7 @@ const OLD_SCHOOL = 'clearpath-school'; // where the first version kept its one s
 const OLD_MARGIN = 60;
 const LONGEST_NAME = 60;
 const MOST_REPORTS = 12;
+const MOST_VERSIONS = 8;
 const EMPTY = { currentId: null, projects: [] };
 
 const isNumber = Number.isFinite;
@@ -114,6 +115,28 @@ export class Projects {
   // A changed map makes the old plan wrong, and it is no longer the template.
   saveMap(id, blueprint) {
     return this.update(id, { blueprint, plan: null, template: null });
+  }
+
+  // Earlier maps of a model, newest first. Damaged ones are left out.
+  versionsOf(id) {
+    const { versions } = this.get(id) ?? {};
+    return Array.isArray(versions) ? versions.filter((version) => typeof version?.id === 'string' && isBlueprint(version.blueprint)) : [];
+  }
+
+  // Remember the map as it is now, so it can be brought back after changes.
+  keepVersion(id) {
+    const { blueprint } = this.get(id);
+    const kept = this.versionsOf(id);
+    if (JSON.stringify(kept[0]?.blueprint) === JSON.stringify(blueprint)) return true;
+    const version = { id: `v-${this.now().toString(36)}-${kept.length}`, savedAt: this.now(), blueprint };
+    return this.update(id, { versions: [version, ...kept].slice(0, MOST_VERSIONS) });
+  }
+
+  // The map that was there before is kept too, so going back can be undone.
+  restoreVersion(id, versionId) {
+    const version = this.versionsOf(id).find((each) => each.id === versionId);
+    if (!version) return false;
+    return this.keepVersion(id) && this.saveMap(id, version.blueprint);
   }
 
   duplicate(id) {

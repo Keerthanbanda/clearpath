@@ -3,19 +3,25 @@ import { buildSchool } from './blueprint.js';
 import { element } from './format.js';
 import { start } from './fx.js';
 import { listenForInspector } from './inspector.js';
+import { listenToTabs, openLayerPanel } from './layer-panel.js';
+import { usualLayers } from './model-layers.js';
+import { PICTURE, captioned, savePicture } from './model-picture.js';
 import { MINIATURE_FEATURES, featuresOf, oneOfEach } from './model-features.js';
 import { isStill } from './motion-setting.js';
 import { registerCommands } from './palette.js';
 import { LIGHTS, MiniatureStage } from './miniature-stage.js';
+import { noteModel } from './recent-models.js';
 import { Simulation } from './simulation.js';
 import { Stage } from './stage.js';
 import { projects } from './store.js';
 import { TEMPLATES } from './templates.js';
 import { pictureOf } from './thumbnail.js';
+import { showViewStatus } from './view-status.js';
 import { STYLES, fillStylePicker } from './view-styles.js';
 
 const AWAKE_MILLISECONDS = 1200;
 const DOT_LIFT = 34; // pixels
+const LABEL_HEIGHT = 34;
 const CUT_AT = 2.8; // meters
 const isPhone = window.matchMedia('(max-width: 860px)').matches; // the panels sit below the model there
 const PANELS = 740; // pixels of width the panels on both sides cover
@@ -50,6 +56,8 @@ let stage = null;
 let drill = null;
 let awakeUntil = 0;
 let turning = false;
+let layerPanel = null;
+let openTab = () => {};
 
 const onMiniature = () => current?.id === MINIATURE.id;
 const styleNow = () => $('styles').querySelector(':checked').value;
@@ -67,8 +75,9 @@ function frameSchool(elapsed, now) {
 // Dots on the model. They follow it as it turns.
 function placeSpots() {
   const box = $('viewport').getBoundingClientRect();
+  const labels = [];
   [...$('spots').children].forEach((dot, i) => {
-    const { at } = features[i];
+    const { at, layer } = features[i];
     let spot;
     if (onMiniature()) {
       const p = miniature.view.toScreen(at);
@@ -77,11 +86,25 @@ function placeSpots() {
       const p = stage.solid.toScreen(at.x, at.y, 3);
       spot = { x: p.x / stage.solid.ratio, y: p.y / stage.solid.ratio };
     } else return;
-    // In the cutaway view, notes about parts that have been cut off are hidden.
-    dot.hidden = onMiniature() && miniature.view.look.cut > 0.5 && at[1] > CUT_AT;
+    // Notes hide when their part is switched off or cut away.
+    dot.hidden = onMiniature() && ((miniature.view.look.cut > 0.5 && at[1] > CUT_AT) || miniature.layers[layer] === 0);
     const lift = onMiniature() ? 0 : DOT_LIFT; // clear of the room names and exit signs
     dot.style.transform = `translate(${spot.x}px, ${spot.y - lift}px) translate(-50%, -50%)`;
     if (learning() && i === chosen) drawPointer(spot, box);
+    if (onMiniature() && !dot.hidden) labels.push({ i, ...spot, name: dot.lastElementChild });
+  });
+  clearLabels(labels);
+}
+
+// Where names would cover each other, only the first one shows. The chosen one always does.
+function clearLabels(labels) {
+  const placed = [];
+  labels.sort((a, b) => (b.i === chosen) - (a.i === chosen) || a.i - b.i).forEach(({ x, y, name }) => {
+    name.dataset.width ??= name.offsetWidth;
+    const half = Number(name.dataset.width) / 2 + 4;
+    const free = placed.every((other) => Math.abs(other.x - x) > other.half + half || Math.abs(other.y - y) > LABEL_HEIGHT);
+    name.classList.toggle('covered', !free);
+    if (free) placed.push({ x, y, half });
   });
 }
 
@@ -152,13 +175,54 @@ async function openMiniature() {
     });
     miniature.go(VIEW, { now: true });
     $('loader').hidden = true;
-    if (miniature.view.isPictures) MINIATURE.about += ' This browser can’t draw it live, so you’re turning pictures of the model taken ahead of time.';
   } catch (error) {
     console.warn(error.message);
     $('loader').hidden = true;
     $('viewport').classList.add('poster');
-    MINIATURE.about += ' This is a still picture: the model couldn’t be loaded.';
   }
+  showViewStatus($('view-status'), miniature);
+}
+
+// Which layers this model starts with, and whether it can be taken apart at all.
+function beginLayers() {
+  const usual = usualLayers(onMiniature() ? { roof: 1 } : {});
+  layerPanel.begin(usual);
+  applyLayers(usual);
+  const works = onMiniature() ? Boolean(miniature?.canTilt) : Boolean(stage.solid);
+  $('layer-list').hidden = !works;
+  $('layers-reset').hidden = !works;
+  $('layers-elsewhere').hidden = works;
+  $('layers-note').textContent = works ? 'Take the model apart. Layers only change the picture, never a drill.'
+    : 'The campus is showing as pictures here, and pictures can’t be taken apart. The practice buildings can.';
+}
+
+function applyLayers(layers) {
+  if (onMiniature()) miniature?.setLayers(layers);
+  else stage.solid?.setLayers(layers);
+  wake();
+}
+
+// Draws the model by itself at a good size, whatever size the window is.
+async function saveThisPicture() {
+  const { width, height, ratio } = PICTURE;
+  const looks = STYLES[styleNow()].name;
+  let layers;
+  if (onMiniature()) {
+    if (!miniature) return;
+    layers = [miniature.pictureAt({ frame: [0, 0], fit: [0.9, 0.84], zoom: 1 }, PICTURE)];
+  } else {
+    const { view, solid } = stage;
+    const frame = solid?.frame;
+    if (solid) Object.assign(solid, { frame: [-0.9, 0.9, -0.88, 0.88] });
+    view.setSize?.(width, height, ratio);
+    stage.draw(drill, new Set(), 0, performance.now());
+    layers = [$('map3d'), $('labels3d')].map((canvas) => { const copy = new OffscreenCanvas(canvas.width, canvas.height); copy.getContext('2d').drawImage(canvas, 0, 0); return copy; });
+    if (solid) solid.frame = frame;
+    view.resize();
+  }
+  wake();
+  const words = [current.people ? current.facts : 'A school in miniature', `${looks} view`].join('. ');
+  await savePicture(captioned(layers, { name: current.name, facts: words, dark: onMiniature() && light === 'evening' }), `${current.name} ${looks}`);
 }
 
 function openSchool(school) {
@@ -179,11 +243,14 @@ async function open(id, { build = true } = {}) {
   $('models').querySelectorAll('button').forEach((node) => node.setAttribute('aria-pressed', String(node.dataset.id === current.id)));
   $('miniature-view').hidden = !onMiniature();
   $('school-space').hidden = onMiniature();
+  $('view-status').hidden = !onMiniature();
   $('loader').hidden = true;
   if (onMiniature()) await openMiniature();
   else openSchool(current.school);
   $('about').textContent = current.about;
+  noteModel(current.id);
   refreshFeatures();
+  beginLayers();
   applyStyle();
   if (build) rebuild();
   wake();
@@ -255,7 +322,7 @@ function showModels() {
     button.type = 'button';
     button.dataset.id = model.id;
     button.setAttribute('aria-pressed', String(model.id === current?.id));
-    model.picture ??= model.school ? pictureOf(model.school, { width: 176, height: 116 }) : 'models/miniature/studio-10.webp';
+    model.picture ??= model.school ? pictureOf(model.school, { width: 176, height: 116 }) : 'models/miniature/studio-02.webp';
     const image = Object.assign(new Image(88, 58), { src: model.picture, alt: '' });
     image.dataset.piecesOn = '';
     const words = element('span', model.name);
@@ -277,12 +344,22 @@ function listen() {
   $('labels').addEventListener('click', () => setLabels($('labels').getAttribute('aria-pressed') !== 'true'));
   $('orbit').addEventListener('click', () => setTurning(!turning));
   $('light').addEventListener('click', () => {
-    const names = Object.keys(LIGHTS);
+    const names = onMiniature() && miniature ? miniature.lights : Object.keys(LIGHTS);
     light = names[(names.indexOf(light) + 1) % names.length];
     $('light').querySelector('span').textContent = `Light: ${LIGHTS[light].name.toLowerCase()}`;
     applyStyle();
   });
   $('replay').addEventListener('click', rebuild);
+  layerPanel = openLayerPanel({ list: $('layer-list'), reset: $('layers-reset'), onChange: applyLayers });
+  const tabs = [$('about-tab'), $('layers-tab')];
+  openTab = listenToTabs(tabs, (tab) => $('layers').setAttribute('aria-expanded', String(tab === tabs[1])));
+  $('layers').addEventListener('click', () => {
+    if ($('content').classList.contains('wide')) $('inspector-toggle').click();
+    openTab(tabs[$('layers').getAttribute('aria-expanded') === 'true' ? 0 : 1]);
+    if (isPhone) $('inspector').scrollIntoView({ block: 'start' });
+  });
+  $('layers-elsewhere').addEventListener('click', () => open('school'));
+  $('save').addEventListener('click', () => saveThisPicture().catch((error) => { console.warn(error.message); $('feature-text').textContent = 'The picture couldn’t be saved in this browser.'; }));
   $('zoom-in').addEventListener('click', () => { if (onMiniature()) miniature.zoomBy(1.25); else stage.zoom(1); wake(); });
   $('zoom-out').addEventListener('click', () => { if (onMiniature()) miniature.zoomBy(0.8); else stage.zoom(-1); wake(); });
   $('reset').addEventListener('click', reset);
@@ -294,6 +371,8 @@ function listen() {
   registerCommands([
     { name: 'Reset the camera', icon: 'reset', run: reset },
     { name: 'Build this model again', icon: 'layers', run: rebuild },
+    { name: 'Take this model apart', icon: 'layers', words: 'layers roof walls furniture wireframe', run: () => openTab($('layers-tab')) },
+    { name: 'Save a picture of this model', icon: 'save', words: 'export download image png', run: () => $('save').click() },
     { name: 'Educational view', icon: 'info', words: 'learn architecture ideas notes', run: startLearning },
     ...models.map((m) => ({ name: `Explore ${m.name}`, icon: 'cube', words: 'open model', run: () => open(m.id) })),
   ]);

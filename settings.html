@@ -27,18 +27,31 @@
           <label class="toggle-row"><span><b>Sounds</b><small>Quiet clicks, and two soft notes when a drill ends. Never an alarm.</small></span><input type="checkbox" class="toggle" role="switch" id="sound"></label>
         </section>
         <section><h2>Motion</h2>
-          <label class="toggle-row"><span><b>Reduce motion</b><small>Turns off everything below.</small></span><input type="checkbox" class="toggle" role="switch" id="still"></label>
+          <label class="toggle-row"><span><b>Reduce motion</b><small>Turns off every effect below, on every page.</small></span><input type="checkbox" class="toggle" role="switch" id="still"></label>
           <p class="hint" id="still-note" hidden>Your computer asks for less motion, so this stays on.</p>
-          <label class="toggle-row"><span><b>Glass cursor</b><small>A drop of glass that follows the mouse.</small></span><input type="checkbox" class="toggle" role="switch" data-effect="cursor"></label>
-          <label class="toggle-row"><span><b>Cursor sparks</b><small>Small specks behind a fast mouse.</small></span><input type="checkbox" class="toggle" role="switch" data-effect="trail"></label>
-          <label class="toggle-row"><span><b>Breaking into pieces</b><small>Pictures come apart and heal when you touch them.</small></span><input type="checkbox" class="toggle" role="switch" data-effect="particles"></label>
-          <label class="toggle-row"><span><b>Magnetic buttons</b><small>Buttons lean toward the mouse.</small></span><input type="checkbox" class="toggle" role="switch" data-effect="magnetic"></label>
-          <label class="toggle-row"><span><b>Tilting pictures</b><small>Pictures turn a little in 3D.</small></span><input type="checkbox" class="toggle" role="switch" data-effect="tilt"></label>
-          <label class="toggle-row"><span><b>Scrolling effects</b><small>Parts of the page open as you scroll.</small></span><input type="checkbox" class="toggle" role="switch" data-effect="scroll"></label>
-          <label class="toggle-row"><span><b>Page transitions</b><small>A curtain between pages.</small></span><input type="checkbox" class="toggle" role="switch" data-effect="pages"></label>
-          <label class="toggle-row"><span><b>Background motion</b><small>Leaves, light and slow turning.</small></span><input type="checkbox" class="toggle" role="switch" data-effect="ambient"></label>
           <label class="slider intensity" for="intensity">Strength of effects <output id="intensity-text"></output><input type="range" id="intensity" min="0.3" max="1.5" step="0.1"></label>
         </section>
+      </div>
+      <aside class="preview" aria-label="How text looks now">
+        <div class="preview-text"><h3>Meet at the big tree</h3><p>Walk, don’t run. Stay with your class until everyone is counted. <a href="help.html">A link looks like this.</a></p><p class="hint">Small print looks like this.</p></div>
+      </aside>
+    </div>
+
+    <section class="effects" id="effects">
+      <h2>Effects</h2>
+      <p>Press Play to see one effect by itself, even if it’s off. None of them run while you draw a plan or fill in a form.</p>
+      <p id="effects-note" role="status"></p>
+      <h3>With the mouse</h3>
+      <p class="hint" id="touch-note" hidden>These follow a mouse, so most of them are off on touchscreens and small windows.</p>
+      <ul id="effects-mouse"></ul>
+      <h3>Around the page</h3>
+      <ul id="effects-page"></ul>
+      <h3>Models and loading</h3>
+      <ul id="effects-model"></ul>
+    </section>
+
+    <div class="settings-layout">
+      <div>
         <section><h2>3D graphics</h2>
           <fieldset class="choice-row" data-choice><legend>Quality</legend><div class="switch"><label><input type="radio" name="quality" value="auto"><span>Automatic</span></label><label><input type="radio" name="quality" value="low"><span>Low</span></label><label><input type="radio" name="quality" value="medium"><span>Medium</span></label><label><input type="radio" name="quality" value="high"><span>High</span></label></div></fieldset>
           <p class="hint">Lower quality helps older computers and saves battery.</p>
@@ -55,14 +68,6 @@
         </section>
         <p class="run-row"><button type="button" id="reset">Reset every setting</button><span id="reset-note" role="status"></span></p>
       </div>
-      <aside class="preview" aria-label="Try your settings">
-        <h2>Try it</h2>
-        <div class="preview-text"><h3>Meet at the big tree</h3><p>Walk, don’t run. Stay with your class until everyone is counted. <a href="help.html">A link looks like this.</a></p><p class="hint">Small print looks like this.</p></div>
-        <button type="button" class="button go preview-button" data-liquid><span>Move near me</span><svg aria-hidden="true"><use href="#arrow"/></svg></button>
-        <div class="preview-card" data-tilt><img src="samples/floor-plan.svg" alt="A made-up floor plan" width="1400" height="1000" id="break-picture" data-pieces-on></div>
-        <button type="button" id="break">Break the picture</button>
-        <p class="hint" id="break-note" hidden>Pieces are turned off.</p>
-      </aside>
     </div>
   </main>
 

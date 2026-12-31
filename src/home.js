@@ -43,7 +43,7 @@ startAccess();
 startCompare();
 startTechnology();
 let scene = null;
-scene = await HomeScene.open({ box: sceneBox, miniature: $('miniature'), dissolve: $('dissolve') }, {
+scene = await HomeScene.open({ box: sceneBox, miniature: $('miniature'), dissolve: $('dissolve'), dust: $('dust'), status: $('view-status') }, {
   measure, onMoment, onProgress: (share) => $('loader').style.setProperty('--loaded', share.toFixed(3)),
 });
 startTools(scene);

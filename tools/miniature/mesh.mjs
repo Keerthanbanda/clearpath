@@ -1,6 +1,8 @@
 // Collects triangles, and knows how to make the simple shapes a building needs.
 export const M = { shell: 0, floor: 1, wood: 2, frame: 3, glass: 4, soil: 5, rock: 6, lamp: 7, bookA: 8, sage: 9, board: 10, bark: 11, stone: 12, bookB: 13, bookC: 14, bookD: 15,
   metal: 16, lawn: 17, slats: 18, paving: 19 };
+// Which part of the campus a triangle belongs to, so each can be shown or hidden.
+export const PART = { building: 0, furniture: 1, garden: 2, inside: 3, people: 4 };
 export const TAU = Math.PI * 2;
 const sub = (a, b) => a.map((v, i) => v - b[i]);
 const cross = ([a, b, c], [x, y, z]) => [b * z - c * y, c * x - a * z, a * y - b * x];
@@ -9,7 +11,15 @@ export const unit = (v) => { const l = Math.hypot(...v) || 1; return v.map((n) =
 
 export class Mesh {
   constructor() {
-    Object.assign(this, { places: [], normals: [], materials: [], layers: [], triangles: [] });
+    Object.assign(this, { places: [], normals: [], materials: [], layers: [], parts: [], triangles: [], part: PART.building });
+  }
+
+  // Everything made inside `make` belongs to this part.
+  as(part, make) {
+    const before = this.part;
+    this.part = part;
+    make();
+    this.part = before;
   }
 
   point(place, normal, material, layer) {
@@ -17,6 +27,7 @@ export class Mesh {
     this.normals.push(normal);
     this.materials.push(material);
     this.layers.push(layer);
+    this.parts.push(this.part);
     return this.places.length - 1;
   }
 

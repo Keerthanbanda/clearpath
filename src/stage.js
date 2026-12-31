@@ -1,6 +1,6 @@
 // The big model in the simulator. One camera moves between the 3D view and the
 // flat plan, so switching never rebuilds anything or interrupts a drill.
-import { isStill } from './motion-setting.js';
+import { allows, isStill } from './motion-setting.js';
 import { Renderer } from './renderer.js';
 import { openRenderer3D } from './renderer3d-soft.js';
 
@@ -72,7 +72,7 @@ export class Stage {
 
   // Draw the plan, then raise the building out of it.
   assemble() {
-    if (this.solid && !isStill()) this.solid.build = 0;
+    if (this.solid && allows('assembly')) this.solid.build = 0;
   }
 
   get assembling() {

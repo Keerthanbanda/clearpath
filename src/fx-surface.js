@@ -5,6 +5,7 @@ import { allows, quality, settings } from './motion-setting.js';
 
 const CELL = 5; // pixels per bit of water
 const TILT = 7; // degrees
+const EXACT = '[data-precise]'; // drawing tools hold still
 
 // Water in a grid: each cell is pulled toward the height of its neighbors.
 class Water {
@@ -70,7 +71,7 @@ class Water {
 const waters = new WeakMap();
 function ripplePanel(e, force) {
   const panel = e.target.closest?.('[data-liquid]');
-  if (!panel || !allows('tilt') || quality() === 'low') return;
+  if (!panel || !allows('ripples') || quality() === 'low') return;
   if (!waters.has(panel)) waters.set(panel, new Water(panel));
   const box = panel.getBoundingClientRect();
   waters.get(panel).touch(e.clientX - box.left, e.clientY - box.top, force * settings().intensity);
@@ -80,7 +81,7 @@ const cards = new Map();
 function tiltFrame(elapsed) {
   cards.forEach((card, node) => {
     const box = card.box;
-    const over = pointer.mouse && allows('tilt') && node.matches(':hover');
+    const over = pointer.mouse && allows('tilt') && (pointer.pretend ? node.contains(pointer.target) : node.matches(':hover'));
     const x = over ? clamp((pointer.x - box.left) / box.width, 0, 1) - 0.5 : 0;
     const y = over ? clamp((pointer.y - box.top) / box.height, 0, 1) - 0.5 : 0;
     card.x.goal = x;
@@ -113,7 +114,7 @@ function tiltCard(e) {
 
 function ring(e) {
   const control = e.target.closest?.('button, .button, a.tile');
-  if (!control || !allows('magnetic') || control.disabled) return;
+  if (!control || !allows('ripples') || control.disabled || control.closest(EXACT)) return;
   const box = control.getBoundingClientRect();
   const mark = document.createElement('i');
   mark.className = 'ring';

@@ -33,9 +33,10 @@ document.addEventListener('visibilitychange', () => {
   if (!document.hidden && tasks.size > 0) start([...tasks][0]);
 });
 
-export const pointer = { x: -999, y: -999, vx: 0, vy: 0, speed: 0, down: false, mouse: false, target: null };
+export const pointer = { x: -999, y: -999, vx: 0, vy: 0, speed: 0, down: false, mouse: false, target: null, pretend: false };
 let seen = { x: 0, y: 0 };
 window.addEventListener('pointermove', (e) => {
+  if (pointer.pretend && e.isTrusted) return; // Settings is showing an effect
   Object.assign(pointer, { x: e.clientX, y: e.clientY, mouse: e.pointerType === 'mouse', target: e.target });
 }, { passive: true });
 window.addEventListener('pointerdown', () => { pointer.down = true; });
@@ -82,4 +83,23 @@ export function over(seconds, step) {
       return false;
     });
   });
+}
+
+// Moves a pretend mouse along a path, so an effect can be seen without touching it. The
+// effects get the same events a real mouse sends. `at` gives a place on the page (0 to 1).
+export async function pretendMouse(seconds, at, onMove) {
+  Object.assign(pointer, { pretend: true });
+  let target = null;
+  const send = (type, node, { x, y }) => node.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerType: 'mouse', clientX: x, clientY: y }));
+  await over(seconds, (share) => {
+    const place = at(share);
+    onMove(place);
+    const node = document.elementFromPoint(place.x, place.y);
+    if (!node) return;
+    if (node !== target) send('pointerover', node, place);
+    target = node;
+    send('pointermove', node, place);
+  });
+  Object.assign(pointer, { pretend: false, mouse: false, target: null, x: -999, y: -999 });
+  start(() => false); // one more frame, so everything can settle
 }

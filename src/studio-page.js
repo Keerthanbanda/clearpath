@@ -28,6 +28,7 @@ let step = 'add';
 let reading = false;
 let connected = false;
 let school = null;
+let hasKept = false; // is the map from before this visit in the model's history?
 let drawnMap = null; // the map in the picture on the last step
 const editor = new Editor($('drawing'), show);
 const itemForm = new ItemForm(editor);
@@ -38,9 +39,13 @@ function save() {
   if (editor.history.length === 0 || editor.blueprint === project?.blueprint) return;
   const { blueprint, picture: { width, height } } = editor;
   const name = $('project-name').value.trim() || 'My practice model';
-  if (project) projects.saveMap(project.id, blueprint);
+  if (project) {
+    if (!hasKept) projects.keepVersion(project.id);
+    projects.saveMap(project.id, blueprint);
+  }
   else project = projects.create({ name, blueprint, size: { width, height } });
   project = projects.get(project.id) ?? project;
+  hasKept = true;
 }
 
 function showProblems() {

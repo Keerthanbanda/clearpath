@@ -3,11 +3,14 @@
 // ordinary 2D canvas, from the farthest to the nearest.
 import { WALL } from './school.js';
 import { NUMBERS_PER_ITEM, canUseWebGL2 } from './gl.js';
+import { isGlass } from './building-items.js';
+import { COLORS, KINDS, splitKind } from './materials.js';
 import { mergeCells } from './model3d.js';
-import { COLORS, Renderer3D } from './renderer3d.js';
+import { Renderer3D } from './renderer3d.js';
 
 const MOST_PIXELS = 1.5; // canvas pixels per page pixel; more is slow without a graphics card
 const NEAR = 0.3;
+const SKIN_FRONT = 0.6; // cells; how much nearer the outside counts than the wall behind it
 const PIECE = 5; // cells; long walls are cut up so people can stand in front of one end
 const LINE = [18, 47, 33];
 const SHADE = 'rgb(70 52 34 / 0.2)';
@@ -20,12 +23,13 @@ const FACES = [
   { normal: [1, 0, 0], corners: [[1, 1, 1], [1, 1, 0], [1, 0, 0], [1, 0, 1]] },
   { normal: [-1, 0, 0], corners: [[0, 1, 0], [0, 1, 1], [0, 0, 1], [0, 0, 0]] },
 ];
+const LEAVES = [[0.1, 0.22, 0.86, 0.66], [-0.32, 0.05, 0.6, 0.86], [0.34, -0.02, 0.58, 0.82], [-0.05, -0.28, 0.62, 1.06], [-0.2, -0.36, 0.34, 1.26]]; // x, y, size, brightness
 const mix = (a, b, share) => a + (b - a) * share;
 
 function readItems(numbers) {
   return Array.from({ length: numbers.length / NUMBERS_PER_ITEM }, (_, i) => {
     const [x, y, z, w, tall, d, r, g, b] = numbers.slice(i * NUMBERS_PER_ITEM, (i + 1) * NUMBERS_PER_ITEM);
-    return { x, y, z, w, tall, d, color: [r, g, b] };
+    return { x, y, z, w, tall, d, ...splitKind([r, g, b]) };
   });
 }
 
@@ -68,6 +72,7 @@ export class SoftRenderer3D extends Renderer3D {
     this.page = this.canvas.getContext('2d');
     if (!this.page) throw new Error('3D view: this browser has no canvas');
     this.soft = true;
+    this.simple = true; // fewer shapes, because this computer draws every one itself
     this.sprite = heatSprite();
   }
 
@@ -111,19 +116,32 @@ export class SoftRenderer3D extends Renderer3D {
     page.closePath();
   }
 
-  paint({ base, shell, people }) {
-    const { page, look } = this;
+  // Reads the building's shapes once, and again only when they change.
+  readBuilding({ base, shell, panes, plants, roof, skin, skinSides }) {
+    if (!this.itemsAreNew && this.read) return this.read;
+    this.itemsAreNew = false;
+    const boxes = readItems(base);
+    this.read = {
+      under: boxes.filter(({ y, tall }) => y < -0.5 || (y < 0 && tall < 0.2)), standing: boxes.filter(({ y, tall }) => y >= -0.5 && !(y < 0 && tall < 0.2)),
+      walls: readItems(shell), panes: readItems(panes), plants: readItems(plants), roof: readItems(roof),
+      skin: readItems(skin).map((box, i) => ({ ...box, side: skinSides[i] })),
+    };
+    return this.read;
+  }
+
+  paint({ extra, people, ...items }) {
+    const { page, look, layers } = this;
     page.setTransform(1, 0, 0, 1, 0, 0);
     page.clearRect(0, 0, this.canvas.width, this.canvas.height);
     page.lineJoin = 'round';
-    const boxes = readItems(base);
-    const walls = readItems(shell);
+    const { under, standing: still, walls, panes, plants, roof, skin } = this.readBuilding(items);
+    // The outside of a wall is only drawn when it faces you.
+    const facing = skin.filter(({ x, z, side: [dx, dy] }) => (this.eyePlace[0] - x) * dx + (this.eyePlace[2] - z) * dy > 0);
+    const standing = extra.length ? [...still, ...readItems(extra)] : still;
     const apart = look.explode > 0.2 && !this.walker;
-    const under = boxes.filter(({ y }) => y < -0.5);
-    const standing = boxes.filter(({ y }) => y >= -0.5);
     under.forEach((box) => this.drawBox(box));
     this.drawFloors();
-    if (!apart) this.drawShade([...walls, ...standing]);
+    if (!apart) this.drawShade([...walls, ...skin, ...standing]);
     this.drawHeat();
     const clear = this.walker ? 0 : look.clear;
     const lines = this.walker ? 0 : look.lines;
@@ -131,12 +149,33 @@ export class SoftRenderer3D extends Renderer3D {
     const cut = (box) => (lines > 0 ? [box] : cutUp(box));
     const things = [
       ...standing.map((box) => [box, () => this.drawBox(box, { lines })]),
+      ...plants.map((plant) => [plant, () => this.drawPlant(plant)]),
       ...readItems(people).map((person) => [person, () => this.drawPerson(person)]),
     ];
-    const solid = walls.flatMap(cut).map((box) => [box, wall(box)]);
+    const solid = [
+      ...walls.flatMap(cut).map((box) => [box, wall(box)]),
+      ...facing.flatMap(cut).map((box) => [{ ...box, x: box.x + box.side[0] * SKIN_FRONT, z: box.z + box.side[1] * SKIN_FRONT }, wall(box)]),
+      ...panes.flatMap(cut).map((box) => [box, () => this.drawBox(box, { alpha: mix(0.34, 1, look.paper), lines })]),
+    ];
     const inOrder = (list) => list.map(([at, draw]) => ({ draw, away: this.place([at.x, at.y, at.z]).away }))
       .sort((a, b) => b.away - a.away).forEach(({ draw }) => draw());
     if (apart || clear > 0.5) { inOrder(things); inOrder(solid); } else inOrder([...things, ...solid]);
+    if (roof.length) inOrder(roof.map((box) => [box, () => this.drawBox(box, { alpha: layers.roof * mix(1, 0.22, clear), lines })]));
+  }
+
+  // Leaves as a few soft circles: dark below, light on top.
+  drawPlant({ x, y, z, w, tall, color }) {
+    const [spot] = this.outline([[x, y + tall * 0.5, z]]);
+    const { away } = this.place([x, y, z]);
+    if (!spot || away < NEAR) return;
+    const { page } = this;
+    const size = (w * 0.5 * this.camera[5] * this.canvas.height) / 2 / away * 1.1;
+    LEAVES.forEach(([dx, dy, radius, bright]) => {
+      page.fillStyle = `rgb(${color.map((v) => Math.round(Math.min(v * bright, 1) * 255)).join(' ')})`;
+      page.beginPath();
+      page.arc(spot[0] + dx * size, spot[1] + dy * size, Math.max(size * radius, 0.6), 0, 7);
+      page.fill();
+    });
   }
 
   // The same light as the graphics card version: sky from above, sun from one side.
@@ -149,15 +188,16 @@ export class SoftRenderer3D extends Renderer3D {
     });
   }
 
-  drawBox({ x, y, z, w, tall, d, color, inside = [] }, { alpha = 1, lines = 0 } = {}) {
-    const { page } = this;
+  drawBox({ x, y, z, w, tall, d, color, kind, inside = [] }, { alpha = 1, lines = 0 } = {}) {
+    const { page, look } = this;
     FACES.forEach(({ normal, corners }, i) => {
       if (inside.includes(i)) return;
       const points = this.outline(corners.map(([cx, cy, cz]) => [x + (cx - 0.5) * w, y + cy * tall, z + (cz - 0.5) * d]));
       if (points.length < 3) return;
       const area = points.reduce((sum, [ax, ay], k) => { const [bx, by] = points[(k + 1) % points.length]; return sum + ax * by - bx * ay; }, 0);
       if (area <= 0) return; // it faces away
-      const paint = `rgb(${this.tint(color, normal).join(' ')} / ${alpha})`;
+      const shine = isGlass(kind) && look.paper < 0.5 ? 1.16 : kind === KINDS.wood ? 1.04 : 1;
+      const paint = `rgb(${this.tint(color.map((v) => v * shine), normal).join(' ')} / ${alpha})`;
       page.beginPath();
       this.trace(points);
       page.fillStyle = paint;
@@ -172,7 +212,7 @@ export class SoftRenderer3D extends Renderer3D {
 
   drawFloors() {
     const { page, look, build } = this;
-    const shown = Math.min(Math.max((build - 0.38) / 0.14, 0), 1);
+    const shown = Math.min(Math.max((build - 0.38) / 0.14, 0), 1) * this.layers.floor;
     if (shown === 0) return;
     page.globalAlpha = shown;
     this.floors.forEach(({ x, y, w, h, color }) => {
@@ -195,7 +235,7 @@ export class SoftRenderer3D extends Renderer3D {
   drawShade(boxes) {
     const { page, look, toSun } = this;
     if (look.paper > 0.9 || this.walker) return;
-    const key = [this.build, this.furniture, this.flat, look.explode, look.cut, look.clear > 0.5, toSun[0]].join();
+    const key = [this.build, this.furniture, this.flat, look.explode, look.cut, look.clear > 0.5, toSun[0], this.layers.structure, this.layers.exterior].join();
     if (key !== this.shadowKey) {
       this.shadowKey = key;
       const [sx, sz] = [-toSun[0] / toSun[1], -toSun[2] / toSun[1]];
@@ -248,6 +288,18 @@ export class SoftRenderer3D extends Renderer3D {
   }
 }
 
+let cardFailed = false; // remembered, so the next model on the page doesn't try again
+
 export function openRenderer3D(canvas, labels, school, options) {
-  return canUseWebGL2() ? new Renderer3D(canvas, labels, school, options) : new SoftRenderer3D(canvas, labels, school, options);
+  if (cardFailed || !canUseWebGL2()) return new SoftRenderer3D(canvas, labels, school, options);
+  try {
+    return new Renderer3D(canvas, labels, school, options);
+  } catch (error) {
+    console.warn(`Drawing the model without the graphics card. ${error.message}`);
+    cardFailed = true;
+  }
+  // A canvas that has tried WebGL2 can't draw any other way, so a fresh copy takes its place.
+  const fresh = canvas.cloneNode();
+  canvas.replaceWith(fresh);
+  return new SoftRenderer3D(fresh, labels, school, options);
 }

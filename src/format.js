@@ -3,6 +3,9 @@ export function formatTime(seconds) {
   return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, '0')}`;
 }
 
+export const dayOf = (time) => new Date(time).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+export const timeOf = (time) => new Date(time).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+
 // A picture from the page's symbol list, such as the running man.
 export function symbol(id) {
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');

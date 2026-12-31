@@ -86,7 +86,7 @@ export function createSetter(gl, program) {
       else if (type === gl.FLOAT_VEC4) gl.uniform4fv(place, value);
       else if (type === gl.FLOAT_VEC3) gl.uniform3fv(place, value);
       else if (type === gl.FLOAT_VEC2) gl.uniform2fv(place, value);
-      else if (type === gl.FLOAT) gl.uniform1f(place, value);
+      else if (type === gl.FLOAT) gl[Array.isArray(value) ? 'uniform1fv' : 'uniform1f'](place, value);
       else gl.uniform1i(place, value);
     });
   };
@@ -115,16 +115,34 @@ export function createTarget(gl) {
   };
 }
 
-let hasGraphics = null;
-// One quick question, asked once per page. Lost and blocked graphics both count as no.
-export function canUseWebGL2() {
-  if (hasGraphics !== null) return hasGraphics;
+// Names of the programs that imitate a graphics card in software, far more slowly.
+const IMITATIONS = /swiftshader|llvmpipe|software|basic render/i;
+const ANYWAY = 'clearpath-live-3d';
+let kind = null;
+
+// What this browser can draw 3D with: 'card', 'software' or 'none'. It's asked once per
+// page, and `again` asks once more. Lost and blocked graphics both count as none.
+export function graphicsKind({ again = false } = {}) {
+  if (kind !== null && !again) return kind;
   try {
     const gl = document.createElement('canvas').getContext('webgl2');
-    hasGraphics = Boolean(gl);
+    const name = gl?.getParameter(gl.getExtension('WEBGL_debug_renderer_info')?.UNMASKED_RENDERER_WEBGL ?? gl.RENDERER);
+    if (!gl) kind = 'none';
+    else kind = IMITATIONS.test(name) ? 'software' : 'card';
     gl?.getExtension('WEBGL_lose_context')?.loseContext();
   } catch {
-    hasGraphics = false;
+    kind = 'none';
   }
-  return hasGraphics;
+  return kind;
 }
+
+// The visitor can ask for live 3D even though it's slow here. It lasts until the tab closes.
+export function wantsLiveAnyway() {
+  try { return sessionStorage.getItem(ANYWAY) === 'yes'; } catch { return false; }
+}
+export function askForLiveAnyway() {
+  try { sessionStorage.setItem(ANYWAY, 'yes'); } catch { /* storage is off, so the page just reloads */ }
+}
+
+// Worth using the graphics card for? Our own software drawing beats an imitation card.
+export const canUseWebGL2 = () => graphicsKind() === 'card' || (graphicsKind() === 'software' && wantsLiveAnyway());

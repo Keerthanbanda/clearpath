@@ -5,12 +5,12 @@ import { BUILDING_TYPES, TEMPLATES } from './templates.js';
 
 const ALL = 'All';
 const $ = (id) => document.getElementById(id);
-const cards = TEMPLATES.map((template, i) => ({ type: template.type, card: templateCard(template, i) }));
+const [campus] = $('buildings').children; // already on the page
+const cards = [{ type: campus.dataset.type, card: campus }, ...TEMPLATES.map((template) => ({ type: template.type, card: templateCard(template) }))];
 
 function show(type) {
   cards.forEach((item) => { item.card.hidden = type !== ALL && item.type !== type; });
-  const count = cards.filter(({ card }) => !card.hidden).length;
-  $('shown').textContent = `${count} buildings shown`;
+  $('shown').textContent = `${cards.filter(({ card }) => !card.hidden).length} buildings shown`;
 }
 
 $('types').append(...[ALL, ...BUILDING_TYPES].map((type, i) => {
@@ -20,5 +20,4 @@ $('types').append(...[ALL, ...BUILDING_TYPES].map((type, i) => {
   label.append(input, element('span', type));
   return label;
 }));
-$('buildings').replaceChildren(...cards.map(({ card }) => card));
-import('./motion.js').then(({ watchArrivals }) => watchArrivals());
+$('buildings').append(...cards.slice(1).map(({ card }) => card));

@@ -2,9 +2,10 @@
 // glide to wherever they are asked to go. Shared by the home page and Model Explorer.
 import { clamp, mix, pointer, start } from './fx.js';
 import { allows, hasFinePointer, isStill, quality } from './motion-setting.js';
-import { canUseWebGL2 } from './gl.js';
+import { canUseWebGL2, graphicsKind, wantsLiveAnyway } from './gl.js';
 import { MiniaturePictures } from './miniature-pictures.js';
 import { MiniatureView } from './miniature-view.js';
+import { lookWithLayers, usualLayers } from './model-layers.js';
 import { STYLES, lookOf } from './view-styles.js';
 
 export const LIGHTS = {
@@ -20,16 +21,30 @@ const [LOWEST, HIGHEST] = [0.03, 1.36];
 const BUILD_SECONDS = 4.2;
 const SHARPNESS = { low: 1, medium: 1.5, high: 2 };
 
-// The live model, or pictures of it when there's no 3D or the model can't load.
+const TOO_SLOW = 120; // milliseconds for one small picture
+const CLOSEST = { live: 4, pictures: 1.7 }; // zooming further would only blur a picture
+const PARALLAX = [0.035, 0.02];
+
+// The live model, or pictures of it when live 3D is missing, broken or too slow here.
+// `why` is what the page tells the visitor.
 async function openView(canvas, onProgress) {
+  let why = graphicsKind() === 'software' ? 'slow' : 'none';
+  let free = canvas;
   if (canUseWebGL2()) {
     try {
-      return await MiniatureView.open(canvas, onProgress);
+      const view = await MiniatureView.open(canvas, onProgress);
+      if (wantsLiveAnyway() || view.timeOnePicture() < TOO_SLOW) return view;
+      why = 'slow';
+      view.gl.getExtension('WEBGL_lose_context')?.loseContext();
     } catch (error) {
       console.warn(`Showing pictures of the campus instead. ${error.message}`);
+      why = 'failed';
     }
+    // A canvas that has been used for 3D can't show pictures, so a new one takes its place.
+    free = canvas.cloneNode();
+    canvas.replaceWith(free);
   }
-  return MiniaturePictures.open(canvas, onProgress);
+  return Object.assign(await MiniaturePictures.open(free, onProgress), { why });
 }
 
 export class MiniatureStage {
@@ -38,11 +53,27 @@ export class MiniatureStage {
     Object.assign(stage, { canvas, orbiting: false, painted: false, sway: options.sway ?? true, onFrame: options.onFrame });
     Object.assign(stage, { led: false, paused: false, hand: RESTING, hold: 0, calm: 1 });
     stage.view = await openView(canvas, options.onProgress);
+    stage.canvas = stage.view.canvas;
     stage.view.onPicture = () => stage.wake(); // one more picture arrived
     stage.goal = { turn: -0.12, tilt: 0.12, zoom: 1, frame: [0, 0], fit: [0.94, 0.88], build: 1, style: 'studio', light: 'morning' };
+    stage.layers = usualLayers({ roof: 1 });
     stage.applyQuality();
     stage.listen();
     return stage;
+  }
+
+  // Pictures can't be tilted, and there are none in midday light.
+  get canTilt() { return !this.view.isPictures; }
+
+  get lights() { return Object.keys(LIGHTS).filter((name) => this.canTilt || name !== 'noon'); }
+
+  get closest() { return this.view.isPictures ? CLOSEST.pictures : CLOSEST.live; }
+
+  // Which parts are showing, from 0 to 1 each. Only live 3D can take a model apart.
+  setLayers(layers) {
+    this.layers = layers;
+    if (isStill() && this.canTilt) this.view.layers = { ...layers };
+    this.wake();
   }
 
   applyQuality() {
@@ -79,8 +110,8 @@ export class MiniatureStage {
       ...goal,
       turn: goal.turn + hand.turn * hold,
       tilt: clamp(STYLES[style].tilt ?? goal.tilt + hand.tilt * hold, LOWEST, HIGHEST),
-      zoom: goal.zoom * hand.zoom ** hold,
-      look: byHand && hand.style ? STYLES[hand.style].look : goal.look ?? lookOf(goal.style),
+      zoom: Math.min(goal.zoom * hand.zoom ** hold, this.closest),
+      look: lookWithLayers(byHand && hand.style ? STYLES[hand.style].look : goal.look ?? lookOf(goal.style), this.layers),
       light: LIGHTS[byHand && hand.light]?.light ?? goal.glow ?? LIGHTS[goal.light].light,
     };
   }
@@ -97,7 +128,7 @@ export class MiniatureStage {
   }
 
   rebuild() {
-    if (!isStill()) this.view.build = 0;
+    if (allows('assembly')) this.view.build = 0;
     this.rebuilding = true;
     this.go({ build: 1 });
   }
@@ -120,19 +151,25 @@ export class MiniatureStage {
     ['frame', 'fit'].forEach((name) => { view[name] = view[name].map((v, i) => glide(v, goal[name][i])); });
     view.look = Object.fromEntries(Object.entries(view.look).map(([name, v]) => [name, glide(v, goal.look[name])]));
     view.light = Object.fromEntries(Object.entries(view.light).map(([name, v]) => [name, glide(v, goal.light[name])]));
+    if (view.layers) view.layers = Object.fromEntries(Object.entries(view.layers).map(([name, v]) => [name, glide(v, this.layers[name])]));
     if (this.led && !this.rebuilding) view.build = glide(view.build, goal.build);
     else if (view.build !== goal.build) {
       const most = elapsed / BUILD_SECONDS;
       view.build += clamp(goal.build - view.build, -most * 2, goal.build === 1 ? most : most * 2);
       gap = 1;
     } else this.rebuilding = false;
-    const alive = allows('ambient') && quality() !== 'low';
+    const alive = allows('ambient') && quality() !== 'low' && !view.isPictures;
     // The camera drifts a little on its own, and a little with the pointer.
     const { turn, tilt } = view;
     this.calm = mix(this.calm, 1, share * 0.25); // the drift comes back slowly after a cut
-    if (alive && this.sway) {
+    const follows = this.sway && allows('ambient') && quality() !== 'low';
+    if (follows) {
       const inside = pointer.mouse ? [(pointer.x / innerWidth - 0.5), (pointer.y / innerHeight - 0.5)] : [0, 0];
-      this.follow = (this.follow ?? [0, 0]).map((v, i) => mix(v, inside[i], share * 0.6));
+      this.follow = (this.follow ?? [0, 0]).map((v, i) => glide(v, mix(v, inside[i], 0.6)));
+    }
+    // Pictures slide a little against the room behind them, which gives them depth.
+    if (view.isPictures) view.nudge = follows ? [-this.follow[0] * PARALLAX[0], this.follow[1] * PARALLAX[1]] : [0, 0];
+    else if (follows) {
       view.turn += (Math.sin(now / 5200) * 0.012 + this.follow[0] * 0.06) * this.calm;
       view.tilt = clamp(view.tilt + (Math.sin(now / 7300) * 0.006 + this.follow[1] * 0.03) * this.calm, LOWEST, HIGHEST);
     }
@@ -140,7 +177,7 @@ export class MiniatureStage {
     view.draw(allows('ambient') ? now : 0);
     Object.assign(view, { turn, tilt });
     this.onFrame?.(view, now);
-    const busy = alive || this.orbiting || gap > 0.0005 || view.spot.power > 0.01;
+    const busy = alive || this.orbiting || gap > 0.0005 || view.spot.power > 0.01 || view.changing;
     // One more frame after the last change, so the resting picture is exact.
     if (!busy && this.painted) return false;
     this.painted = !busy;
@@ -164,12 +201,13 @@ export class MiniatureStage {
 
   zoomBy(times) {
     if (this.led) {
-      this.hand = { ...this.hand, zoom: clamp(this.hand.zoom * times, 0.6, 3) };
+      this.hand = { ...this.hand, zoom: clamp(this.hand.zoom * times, 0.6, Math.min(this.closest, 3)) };
       this.wake();
-    } else this.go({ zoom: clamp(this.goal.zoom * times, 0.6, 4) });
+    } else this.go({ zoom: clamp(this.goal.zoom * times, 0.6, this.closest) });
   }
 
-  turnBy(dx, dy) {
+  turnBy(dx, up) {
+    const dy = this.canTilt ? up : 0;
     if (this.led) {
       this.hand = { ...this.hand, turn: this.hand.turn - dx * 0.006, tilt: clamp(this.hand.tilt + dy * 0.004, -0.4, 1.1) };
       this.wake();
@@ -212,7 +250,7 @@ export class MiniatureStage {
       const turn = { ArrowLeft: [40, 0], ArrowRight: [-40, 0], ArrowUp: [0, 25], ArrowDown: [0, -25] }[e.key];
       const zoom = { '+': 1.2, '=': 1.2, '-': 1 / 1.2 }[e.key];
       if (!turn && !zoom) return;
-      if (this.led && turn?.[0] === 0) return; // up and down keep scrolling the page
+      if ((this.led || !this.canTilt) && turn?.[0] === 0) return; // up and down keep scrolling the page
       e.preventDefault();
       e.stopPropagation(); // the arrow keys also change chapters elsewhere on the page
       if (turn) this.turnBy(...turn);
@@ -230,8 +268,9 @@ export class MiniatureStage {
   }
 
   // A copy of just the building, without the room, as it would look at some goal.
-  pictureAt(goal) {
+  pictureAt(goal, size) {
     const { view } = this;
+    if (size) view.setSize(size.width, size.height, size.ratio);
     const { turn, tilt, zoom, frame, fit, build, look, light, hidden, spot } = view;
     this.pose(this.wanted({ ...this.goal, ...goal }, 0));
     Object.assign(view, { room: false, hidden: false, spot: { ...spot, power: 0 } });
@@ -239,6 +278,7 @@ export class MiniatureStage {
     const copy = new OffscreenCanvas(this.canvas.width, this.canvas.height);
     copy.getContext('2d').drawImage(this.canvas, 0, 0);
     Object.assign(view, { turn, tilt, zoom, frame, fit, build, look, light, hidden, spot, room: true });
+    if (size) view.resize();
     this.wake();
     return copy;
   }

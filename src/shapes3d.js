@@ -55,3 +55,17 @@ export function personShape(sides = 14) {
     ...spin(head, sides),
   ]);
 }
+
+// A leafy plant: a few round clumps that overlap, one unit wide and tall.
+const CLUMPS = [[0, 0.56, 0, 0.36], [0.24, 0.36, 0.08, 0.27], [-0.22, 0.4, 0.13, 0.27], [0.04, 0.36, -0.25, 0.26], [-0.1, 0.32, 0.27, 0.23], [0.15, 0.7, -0.1, 0.24], [-0.18, 0.68, -0.09, 0.24]];
+export function plantShape(sides = 9, rings = 6) {
+  const ball = spin(Array.from({ length: rings + 1 }, (_, i) => {
+    const turn = (i / rings) * Math.PI;
+    return [Math.sin(turn), -Math.cos(turn)];
+  }), sides);
+  return new Float32Array(CLUMPS.flatMap(([x, y, z, size]) => {
+    const placed = [...ball];
+    for (let i = 0; i < placed.length; i += 6) [placed[i], placed[i + 1], placed[i + 2]] = [x + placed[i] * size, y + placed[i + 1] * size, z + placed[i + 2] * size];
+    return placed;
+  }));
+}

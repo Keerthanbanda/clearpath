@@ -86,6 +86,12 @@ output { font: 600 15px var(--mono); font-variant-numeric: tabular-nums; }
 .switch label:hover span { background: var(--hall); }
 .switch input:checked + span { background: var(--forest); color: var(--porcelain); }
 .switch input:focus-visible + span { outline: 3px solid var(--second); outline-offset: -4px; }
+/* An on or off switch */
+input.toggle { appearance: none; flex: none; position: relative; width: 52px; height: 30px; margin: 0; border-radius: 15px; background: #75806f; cursor: pointer; transition: background .25s; }
+input.toggle::after { content: ""; position: absolute; top: 4px; left: 4px; width: 22px; height: 22px; border-radius: 50%; background: var(--porcelain); transition: transform .35s var(--out); }
+input.toggle:checked { background: var(--forest); }
+input.toggle:checked::after { transform: translateX(22px); }
+input.toggle:disabled { opacity: .45; }
 
 /* Header, breadcrumbs and footer */
 site-header, site-footer { display: block; }
@@ -106,22 +112,40 @@ kbd { padding: 1px 7px; border: 1px solid var(--sand); border-radius: 6px; font:
 @media (max-width: 1180px) { .head-tools kbd { display: none; } }
 .head-tools .round { background: var(--forest); color: var(--porcelain); }
 .tools-open { display: flex; align-items: center; gap: 9px; border-color: transparent; background: none; color: var(--forest); font-size: 16px; }
+.tools-open .on-phone { display: none; }
 .tools-open:hover:not(:disabled) { border-color: var(--rule); background: var(--porcelain); }
 .crumbs { padding: 14px var(--gutter) 0; font-size: 15px; color: var(--muted); }
 .crumbs ol { display: flex; flex-wrap: wrap; gap: 2px 10px; }
 .crumbs li + li::before { content: "/"; margin-right: 10px; color: var(--edge); }
 .crumbs a { display: inline-block; padding: 4px 0; color: var(--green); font-weight: 600; }
 
-/* Every page of the app, in the same five groups as the header */
-.tool-menu { width: min(1000px, calc(100vw - 32px)); max-height: calc(100dvh - 40px); overflow: auto; }
-.tool-menu > div { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 26px 30px; }
-.tool-menu h2 { padding-bottom: 8px; border-bottom: 2px solid var(--gold); font-size: 24px; }
-.tool-menu li a { display: block; padding: 10px 8px; border-radius: 8px; color: inherit; text-decoration: none; transition: background .2s; }
-.tool-menu li a:hover { background: var(--hall); }
-.tool-menu li a[aria-current] { box-shadow: inset 3px 0 var(--gold); padding-left: 14px; }
-.tool-menu b { display: block; font-weight: 700; line-height: 1.3; }
-.tool-menu small { display: block; font-size: 14.5px; line-height: 1.35; color: var(--muted); }
-.tool-menu > button { display: block; margin: 18px 0 0 auto; }
+/* Every page of the app, in four groups. The names are spelled out in full here so no
+   page's own heading style can reach in. */
+dialog.tool-menu { width: min(1080px, calc(100vw - 24px)); max-width: none; max-height: calc(100dvh - 24px); padding: 0; overflow: hidden auto; overscroll-behavior: contain; }
+dialog.tool-menu > header { position: sticky; top: 0; z-index: 1; display: flex; flex-wrap: nowrap; align-items: center; gap: 12px; height: auto; padding: 12px 14px 12px 30px; border-bottom: 1px solid var(--line); background: var(--porcelain); view-transition-name: none; }
+dialog.tool-menu h2#tool-menu-title { margin: 0 auto 0 0; font: 400 28px/1.2 var(--serif); letter-spacing: 0; }
+.menu-home { padding: 10px 14px; color: var(--forest); font-weight: 600; }
+.menu-close { display: grid; place-items: center; width: 46px; height: 46px; padding: 0; }
+.menu-close .icon { width: 22px; height: 22px; }
+.tool-groups { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px 22px; padding: 22px 22px 28px; }
+dialog.tool-menu .tool-groups h3 { margin: 0 8px 8px; padding-bottom: 8px; border-bottom: 2px solid var(--gold); font: 700 17px/1.3 var(--sans); letter-spacing: 0; color: var(--forest); }
+.tool-groups a { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 1px 12px; padding: 10px 8px; border-radius: 8px; color: inherit; text-decoration: none; transition: background .2s; }
+.tool-groups a:hover { background: var(--hall); }
+.tool-groups a[aria-current] { background: var(--hall); box-shadow: inset 3px 0 var(--gold); }
+.tool-groups .icon { grid-row: span 2; width: 22px; height: 22px; margin-top: 1px; color: var(--green); }
+.tool-groups b { font-size: 16.5px; font-weight: 700; line-height: 1.3; }
+.tool-groups small { font-size: 14.5px; line-height: 1.35; color: var(--muted); }
+@media (max-width: 1000px) { .tool-groups { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) {
+  .tool-groups { grid-template-columns: minmax(0, 1fr); padding-inline: 10px; }
+  dialog.tool-menu > header { padding-left: 18px; }
+}
+
+/* A link was clicked and the next page is on its way */
+site-header > header { position: relative; }
+[data-leaving] site-header > header::after { content: ""; position: absolute; left: 0; bottom: -1px; width: 100%; height: 3px; background: var(--gold); transform-origin: left; animation: leaving 1.6s var(--out) both; }
+@keyframes leaving { from { transform: scaleX(0); } to { transform: scaleX(.92); } }
+
 footer { display: grid; grid-template-columns: minmax(0, 1.5fr) auto auto; gap: 28px clamp(32px, 6vw, 96px); padding: 52px var(--gutter) 34px; background: var(--forest); color: #d9e0d0; font-size: 15px; }
 footer p { max-width: 34em; }
 footer nav { display: grid; align-content: start; gap: 4px; }
@@ -154,13 +178,28 @@ footer .built { grid-column: 1 / -1; padding-top: 18px; border-top: 1px solid #f
   .main-nav { order: 3; width: calc(100% + 2 * var(--gutter)); height: 46px; margin: 0 calc(-1 * var(--gutter)); border-top: 1px solid var(--line); }
   .main-nav::before { display: none; }
   .main-nav a { flex: 1 1 auto; padding-inline: 4px; font-size: 15px; }
-  .tools-open span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .tools-open { padding: 0 11px; }
   .crumbs { padding-top: 10px; }
   footer { grid-template-columns: 1fr 1fr; }
   footer > p { grid-column: 1 / -1; }
 }
-/* The seven viewing styles */
+/* On a phone the five links would be squeezed, so they live in the menu instead */
+@media (max-width: 700px) {
+  .main-nav, .head-tools .round { display: none; }
+  .tools-open { border-color: var(--rule); padding: 0 14px; }
+  .tools-open .on-phone { display: inline; }
+  .tools-open .on-wide { display: none; }
+}
+/* How the model is being drawn: live, or as pictures */
+.view-status { z-index: 3; font-size: 14px; }
+.view-status-sign { display: flex; align-items: center; gap: 8px; min-height: 34px; padding: 0 12px; border: 1px solid var(--sand); border-radius: 17px; background: #fff9f0eb; font-size: 14px; font-weight: 600; }
+.view-status-sign::before { content: ""; width: 9px; height: 9px; border: 2px solid var(--second); border-radius: 50%; }
+[data-status=live] .view-status-sign::before { background: var(--second); }
+.view-status-more { position: absolute; right: 0; bottom: calc(100% + 8px); width: min(320px, calc(100vw - 40px)); padding: 16px 18px; border-radius: 16px; background: var(--porcelain); color: var(--ink); box-shadow: var(--shadow); line-height: 1.45; text-align: left; }
+.view-status-more[hidden] { display: none; }
+.view-status-more p + p, .view-status-more div { margin-top: 8px; }
+.view-status-more p:empty { display: none; }
+.view-status-more button { min-height: 44px; }
+/* The eight viewing styles */
 .styles { display: flex; gap: 4px; margin: 0; padding: 6px; border: 0; border-radius: 18px; background: #fff9f0eb; box-shadow: var(--shadow); }
 .styles label { position: relative; flex: none; cursor: pointer; }
 .styles input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }

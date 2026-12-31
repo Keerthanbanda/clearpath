@@ -47,20 +47,32 @@
       <button id="labels" type="button" aria-pressed="true"><svg class="icon" aria-hidden="true"><use href="#i-tag"/></svg><span>Labels</span></button>
       <button id="orbit" type="button" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-orbit"/></svg><span>Keep turning</span></button>
       <button id="light" type="button"><svg class="icon" aria-hidden="true"><use href="#i-sun"/></svg><span>Light: morning</span></button>
-      <button id="replay" type="button"><svg class="icon" aria-hidden="true"><use href="#i-layers"/></svg><span>Build it again</span></button>
+      <button id="layers" type="button" aria-expanded="false" aria-controls="layers-panel"><svg class="icon" aria-hidden="true"><use href="#i-layers"/></svg><span>Layers</span></button>
+      <button id="replay" type="button"><svg class="icon" aria-hidden="true"><use href="#i-build"/></svg><span>Build it again</span></button>
       <button id="zoom-in" type="button"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg><span>Zoom in</span></button>
       <button id="zoom-out" type="button"><svg class="icon" aria-hidden="true"><use href="#i-minus"/></svg><span>Zoom out</span></button>
       <button id="reset" type="button"><svg class="icon" aria-hidden="true"><use href="#i-reset"/></svg><span>Fit and reset</span></button>
+      <button id="save" type="button"><svg class="icon" aria-hidden="true"><use href="#i-save"/></svg><span>Save a picture</span></button>
       <button id="fullscreen" type="button"><svg class="icon" aria-hidden="true"><use href="#i-expand"/></svg><span>Full screen</span></button>
       <button id="inspector-toggle" type="button" aria-expanded="true" aria-controls="inspector"><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg><span>Hide the details</span></button>
     </div>
 
     <aside class="details" id="inspector" aria-label="About this model" data-liquid>
       <h2 id="name"></h2>
-      <p id="about"></p>
-      <h3 id="feature-title"></h3>
-      <p id="feature-text" role="status"></p>
-      <ul id="features"></ul>
+      <div class="tabs" role="tablist" aria-label="Details"><button type="button" role="tab" id="about-tab" aria-controls="about-panel" aria-selected="true">About</button><button type="button" role="tab" id="layers-tab" aria-controls="layers-panel" aria-selected="false" tabindex="-1">Layers</button></div>
+      <div id="about-panel" role="tabpanel" aria-labelledby="about-tab">
+        <div id="view-status"></div>
+        <p id="about"></p>
+        <h3 id="feature-title"></h3>
+        <p id="feature-text" role="status"></p>
+        <ul id="features"></ul>
+      </div>
+      <div id="layers-panel" role="tabpanel" aria-labelledby="layers-tab" hidden>
+        <p id="layers-note"></p>
+        <div id="layer-list"></div>
+        <button type="button" id="layers-reset">Put everything back</button>
+        <button type="button" id="layers-elsewhere" hidden>Open a model with layers</button>
+      </div>
       <a id="open" class="button go" href="simulator.html"><span>Run a drill here</span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
     </aside>
   </main>

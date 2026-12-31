@@ -77,7 +77,7 @@ if (!isMainThread) {
   mesh.places.forEach((p, i) => {
     p.forEach((v, k) => file.setInt16(at + k * 2, Math.round(v * UNIT), true));
     file.setUint8(at + 6, mesh.materials[i]);
-    file.setUint8(at + 7, mesh.layers[i]);
+    file.setUint8(at + 7, mesh.layers[i] + mesh.parts[i] * 8);
     mesh.normals[i].forEach((v, k) => file.setInt8(at + 8 + k, Math.round(v * 127)));
     lightBytes(i).forEach((v, k) => file.setUint8(at + 12 + k, v));
     at += POINT;

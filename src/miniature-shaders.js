@@ -5,28 +5,43 @@ precision highp float; precision highp int;`;
 // Where things are during the assembly and in the exploded view.
 const MOVE = `
 uniform float build; uniform float explode; uniform float time;
-float part(float from, float to) { return smoothstep(from, to, build); }
+float during(float from, float to) { return smoothstep(from, to, build); }
 float lift(int layer) { return explode * (layer == 3 ? 5.0 : layer == 2 ? 2.5 : 0.0); }`;
 
 // The materials are numbered as in tools/miniature/mesh.mjs. The ground comes first,
 // then everything structural rises, then furniture, glass and plants settle in.
 const KINDS = `
 bool isGround(int m, float height) { return m == 12 || m == 17 || m == 19 || (m == 3 && height < 0.051); }
-bool isStructure(int m, int layer) { return m < 2 || m == 5 || m == 6 || m == 11 || m == 16 || m == 18 || (layer == 3 && m != 4); }`;
+bool isStructure(int m, int layer) { return m < 2 || m == 5 || m == 6 || m == 11 || m == 16 || m == 18 || (layer == 3 && m != 4); }
+// How much of each layer is showing: roof, exterior, inside walls, furniture, landscaping, floor.
+uniform float shown[6];
+// The parts are numbered as in tools/miniature/mesh.mjs: 1 furniture, 2 garden, 3 inside walls, 4 people.
+float share(int m, int layer, int part, float height) {
+  if (part == 4) return 1.0;
+  if (part == 2 || m == 17 || m == 5 || m == 11) return shown[4];
+  if (part == 1) return shown[3];
+  if (layer == 3) return shown[0];
+  if (isGround(m, height)) return 1.0;
+  if (part == 3) return shown[2];
+  return m == 1 ? shown[5] : shown[1];
+}
+float crumb(vec3 at) { vec3 p = fract(floor(at * 9.0) * 0.1031); p += dot(p, p.yzx + 33.33); return fract((p.x + p.y) * p.z); }
+// A layer goes away in small crumbs, so it's never half see-through.
+bool hidden(int m, int layer, int part, float height, vec3 at) { return crumb(at) >= share(m, layer, part, height); }`;
 
 const POINT = `${HEAD}
 layout(location=0) in vec3 place; layout(location=1) in uvec2 kind;
 layout(location=2) in vec3 normal; layout(location=3) in vec4 baked;
 ${MOVE} ${KINDS}
-flat out int material; flat out int layer; out vec3 facing; out vec4 light; out vec3 world; out float height;
+flat out int material; flat out int layer; flat out int part; out vec3 facing; out vec4 light; out vec3 world; out float height;
 vec3 settle() {
-  material = int(kind.x); layer = int(kind.y); facing = normalize(normal); light = baked;
+  material = int(kind.x); layer = int(kind.y) & 7; part = int(kind.y) >> 3; facing = normalize(normal); light = baked;
   vec3 at = place * (32767.0 / 1500.0);
   height = at.y;
   bool ground = isGround(material, height);
   bool structure = ground || isStructure(material, layer);
-  if (ground) at.y -= 1.2 * (1.0 - part(0.0, 0.1));
-  if (!structure) at.y += 1.6 * (1.0 - part(0.5 + 0.012 * (at.x + 11.0), 0.62 + 0.012 * (at.x + 11.0)));
+  if (ground) at.y -= 1.2 * (1.0 - during(0.0, 0.1));
+  if (!structure) at.y += 1.6 * (1.0 - during(0.5 + 0.012 * (at.x + 11.0), 0.62 + 0.012 * (at.x + 11.0)));
   at.y += lift(layer);
   world = at;
   return at;
@@ -54,8 +69,8 @@ bool missing(int material, int layer, float height, float x) {
 }`;
 
 export const SHADOW_FRAGMENT = `${HEAD}
-flat in int material; flat in int layer; in float height; in vec3 world; ${HIDE}
-void main() { if (material == 4 || material == 7 || missing(material, layer, height, world.x)) discard; }`;
+flat in int material; flat in int layer; flat in int part; in float height; in vec3 world; ${HIDE}
+void main() { if (material == 4 || material == 7 || missing(material, layer, height, world.x) || hidden(material, layer, part, height, world)) discard; }`;
 
 const NOISE = `
 float hash(vec3 p) { p = fract(p * 0.3183 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
@@ -100,12 +115,12 @@ vec3 nearLight(vec3 at, vec3 n) {
 }`;
 
 export const SOLID_FRAGMENT = `${HEAD}
-flat in int material; flat in int layer; in vec3 facing; in vec4 light; in vec3 world; in float height;
+flat in int material; flat in int layer; flat in int part; in vec3 facing; in vec4 light; in vec3 world; in float height;
 uniform vec3 eye; uniform float clay; uniform float paper; uniform float clear; uniform vec3 colors[20]; uniform vec3 paperColor;
 out vec4 result;
 ${HIDE} ${NOISE} ${LIGHT}
 void main() {
-  if (missing(material, layer, height, world.x)) discard;
+  if (missing(material, layer, height, world.x) || hidden(material, layer, part, height, world)) discard;
   vec3 n = normalize(facing);
   vec3 toEye = normalize(eye - world);
   if (dot(n, toEye) < 0.0 && material == 4) n = -n;
@@ -169,7 +184,10 @@ void main() {
   vec3 color = film(lit);
   // The cut edge glows softly while the walls are rising.
   if (isStructure(material, layer) && build < 0.62) color = mix(color, vec3(0.76, 0.59, 0.27), smoothstep(0.16, 0.0, rising() - height) * 0.85);
-  color = mix(color, paperColor * (0.985 + 0.015 * n.y), max(paper, material == 4 ? 0.0 : 1.0 - smoothstep(0.55, 0.85, build)));
+  // Once the walls stand, soft light and shade turn the flat drawing into simple solid shapes.
+  float solidity = smoothstep(0.30, 0.52, build) * (1.0 - paper);
+  vec3 plain = paperColor * mix(0.985 + 0.015 * n.y, 0.71 + 0.10 * n.y + 0.24 * direct * shade, solidity);
+  color = mix(color, plain, max(paper, material == 4 ? 0.0 : 1.0 - smoothstep(0.55, 0.85, build)));
   // Looking into a cut wall shows its far side. Painting that solid fills the wall in,
   // the way architects shade a section drawing.
   if (cut > 0.0 && material != 4 && dot(normalize(facing), toEye) < 0.0 && !isGround(material, height)) color = mix(vec3(0.07, 0.184, 0.13), color, 0.12);
@@ -186,12 +204,12 @@ layout(location=0) in vec2 corner;
 layout(location=1) in vec3 place; layout(location=2) in float size; layout(location=3) in uint layerType;
 layout(location=4) in vec4 direction; layout(location=5) in vec4 baked;
 ${MOVE}
-uniform mat4 camera; uniform mat4 sun; uniform float forShadow; uniform float bigger;
+uniform mat4 camera; uniform mat4 sun; uniform float forShadow; uniform float bigger; uniform float landscaping;
 out vec3 facing; out vec4 light; out vec3 world; out float along;
 void main() {
   int layer = int(layerType) & 15; bool fern = layerType > 15u;
   vec3 at = place * (32767.0 / 1500.0);
-  float grow = part(0.56 + 0.02 * at.y, 0.76 + 0.024 * at.y);
+  float grow = during(0.56 + 0.02 * at.y, 0.76 + 0.024 * at.y) * landscaping;
   float roll = (direction.w * 0.5 + 0.5) * 6.283;
   vec3 out1 = normalize(direction.xyz);
   vec3 side = normalize(cross(out1, vec3(sin(roll) * 0.6, 1.0, cos(roll) * 0.6)));
@@ -233,8 +251,9 @@ void main() {
 
 // The surface normals as a picture. Edges in it become the drawn lines.
 export const EDGE_FRAGMENT = `${HEAD}
-flat in int material; in vec3 facing; out vec4 result;
-void main() { if (material == 4) discard; result = vec4(normalize(facing) * 0.5 + 0.5, float(material) / 16.0); }`;
+flat in int material; flat in int layer; flat in int part; in float height; in vec3 world; in vec3 facing; out vec4 result;
+${KINDS}
+void main() { if (material == 4 || hidden(material, layer, part, height, world)) discard; result = vec4(normalize(facing) * 0.5 + 0.5, float(material) / 16.0); }`;
 
 export const FULL_VERTEX = `${HEAD}
 out vec2 at; void main() { at = vec2(gl_VertexID & 1, gl_VertexID >> 1) * 2.0; gl_Position = vec4(at * 2.0 - 1.0, 0.0, 1.0); }`;

@@ -5,6 +5,7 @@ import { openRenderer3D } from './renderer3d-soft.js';
 import { Simulation } from './simulation.js';
 
 const SHARPNESS = 2;
+const PAUSE = 12; // milliseconds between pictures
 let shared = null;
 
 function flatPicture(school, width, height) {
@@ -17,6 +18,22 @@ function flatPicture(school, width, height) {
   view.draw(new Simulation({ school }), new Set(), 0, 0);
   holder.remove();
   return canvas.toDataURL();
+}
+
+// Draws one picture between frames, so a page full of them can be used right away.
+let queue = Promise.resolve();
+const pause = () => new Promise((done) => { setTimeout(done, PAUSE); });
+export function pictureLater(school, options) {
+  const picture = queue.then(pause).then(() => pictureOf(school, options));
+  queue = picture.catch(() => {}); // one bad picture doesn't stop the rest
+  return picture;
+}
+
+// An image that fills in when its picture has been drawn.
+export function laterImage(school, name) {
+  const image = Object.assign(document.createElement('img'), { alt: `3D model of ${name}`, width: 640, height: 420 });
+  pictureLater(school).then((src) => { image.src = src; }, (error) => console.warn(error.message));
+  return image;
 }
 
 export function pictureOf(school, { width = 640, height = 420, people = false } = {}) {

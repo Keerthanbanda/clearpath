@@ -1,5 +1,5 @@
 // What stands in and around the buildings: desks, shelves, people, lamps and plants.
-import { M, TAU } from './mesh.mjs';
+import { M, PART, TAU } from './mesh.mjs';
 
 const SMALL = 0.5; // furniture is made in meters, then drawn at the size of the model
 
@@ -79,13 +79,7 @@ function library(mesh, garden, random) {
   });
 }
 
-function outside(mesh, lamps, garden) {
-  const bollard = (x, z) => {
-    mesh.cylinder([x, 0.05, z], 0.06, 0.5, M.frame, 0, { sides: 12 });
-    mesh.cylinder([x, 0.5, z], 0.05, 0.09, M.lamp, 0, { sides: 12 });
-    lamps.push([x, 0.6, z, 0.35]);
-  };
-  [[-6.2, 4.7], [2.2, 6.3], [-2.6, 6.4], [8.4, 4.9], [-6.1, 0.4]].forEach(([x, z]) => bollard(x, z));
+function plantOutside(mesh, garden) {
   // Flower beds along the walls and around the entrance.
   [[-4.9, 2.75, 1.2, 0.5], [-3.75, 4.75, 1.05, 0.72], [-4.7, 6.2, 1.8, 0.62], [5.55, 5.35, 1.1, 0.7], [5.1, 3.45, 0.62, 0.42], [8.2, 2.35, 2.5, 0.42], [9.6, 4.2, 1.35, 0.62], [3.9, 6.45, 1.3, 0.45],
     [-11.3, 0.7, 0.55, 1.4], [-10.6, 4.7, 1.3, 0.75], [-8, -1.45, 2.6, 0.36], [11.65, -3.5, 0.3, 2.6], [-11.9, -4, 0.28, 2], [-1, -3.05, 3, 0.3], [-5.9, -7.1, 1.3, 0.4], [5.5, -7.35, 5, 0.25]]
@@ -99,6 +93,20 @@ function outside(mesh, lamps, garden) {
   // A picnic table on the lawn walk.
   mesh.box([-6.9, 0.38, 1.6], [0.9, 0.05, 0.4], M.wood, 0); mesh.box([-6.9, 0.05, 1.6], [0.1, 0.33, 0.3], M.frame, 0);
   [-0.36, 0.36].forEach((z) => { mesh.box([-6.9, 0.24, 1.6 + z], [0.9, 0.04, 0.16], M.wood, 0); mesh.box([-6.9, 0.05, 1.6 + z], [0.7, 0.19, 0.05], M.frame, 0); });
+}
+
+function outside(mesh, lamps, garden) {
+  const bollard = (x, z) => {
+    mesh.cylinder([x, 0.05, z], 0.06, 0.5, M.frame, 0, { sides: 12 });
+    mesh.cylinder([x, 0.5, z], 0.05, 0.09, M.lamp, 0, { sides: 12 });
+    lamps.push([x, 0.6, z, 0.35]);
+  };
+  [[-6.2, 4.7], [2.2, 6.3], [-2.6, 6.4], [8.4, 4.9], [-6.1, 0.4]].forEach(([x, z]) => bollard(x, z));
+  mesh.as(PART.garden, () => plantOutside(mesh, garden));
+  mesh.as(PART.people, () => peopleOutside(mesh));
+}
+
+function peopleOutside(mesh) {
   const colors = [[M.sage, M.bookA, M.bark], [M.bookB, M.frame, M.wood], [M.bookD, M.bookA, M.bookB], [M.metal, M.frame, M.bark]];
   [[0.75, 4.6, 2.9], [1.12, 4.75, 3.05], [-5.9, 3.6, 0.6], [-5.6, 3.85, 0.7], [-0.6, 3.4, 0.2], [-7.4, 5.1, 1.7], [-6.4, 1.1, 2.4], [7, 4.3, -1.4], [7.4, 4.5, -1.3], [9.4, 3.1, -2.2], [3, 5.5, -0.5]]
     .forEach(([x, z, turn], i) => person(mesh, x, 0.06, z, turn, colors[i % 4]));
@@ -111,7 +119,12 @@ function outside(mesh, lamps, garden) {
   mesh.box([x, 0.24, z - 0.12], [0.16, 0.06, 0.24], M.bookA, 0); mesh.box([x, 0.08, z - 0.24], [0.15, 0.18, 0.06], M.bookA, 0);
 }
 
-export function furnish(mesh, lamps, garden, random, { WINGS, STOREY }) {
+export function furnish(mesh, lamps, garden, random, sizes) {
+  mesh.as(PART.furniture, () => furnishInside(mesh, lamps, garden, random, sizes));
+  outside(mesh, lamps, garden);
+}
+
+function furnishInside(mesh, lamps, garden, random, { WINGS, STOREY }) {
   const rooms = (wing, count, floors) => {
     const w = (wing.x1 - wing.x0) / count;
     for (let i = 0; i < count; i++) for (let f = 0; f < floors; f++) classroom(mesh, lamps, wing.x0 + w * (i + 0.5), 0.11 + f * STOREY, (wing.z0 + wing.z1) / 2, w, wing.z1 - wing.z0, f + 1);
@@ -126,5 +139,4 @@ export function furnish(mesh, lamps, garden, random, { WINGS, STOREY }) {
   mesh.box([-4.8, 1.9, 0.4], [1, 0.04, 0.1], M.lamp, 1); lamps.push([-4.8, 1.82, 0.4, 0.8]);
   mesh.box([-3.72, 1.1, 2.12], [0.11, 0.75, 0.08], M.lamp, 1); lamps.push([-3.72, 1.5, 2.35, 0.45]);
   library(mesh, garden, random);
-  outside(mesh, lamps, garden);
 }

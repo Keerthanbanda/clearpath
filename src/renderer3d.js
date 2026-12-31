@@ -2,21 +2,25 @@
 // `flat` moves the camera from 3D (0) to straight above (1), and `build` runs the
 // assembly: 0 is an empty page, 1 is the finished building.
 import { WALL } from './school.js';
+import { GROUND_MARGIN, APART, buildingItems, ease, part } from './building-items.js';
 import { CrowdView } from './crowd-view.js';
 import {
   createItems, createProgram, createSetter, createShadowMap, createTexture, drawItems, fillItems,
 } from './gl.js';
 import { isStill } from './motion-setting.js';
 import { drawBlueprint, drawPaths, drawRoomNames, drawExitSigns } from './labels3d.js';
-import { findFacade, findFurniture, findWalls } from './model3d.js';
+import { findFurniture, findLandscape } from './furnish.js';
+import { COLORS, PAINT } from './materials.js';
+import { findFacade, findPartitions, findRoof, findSolidWalls, findWalls } from './model3d.js';
+import { lookWithLayers, usualLayers } from './model-layers.js';
 import { getRoutes, walkingPath } from './routes.js';
 import {
   DEPTH_FRAGMENT, DEPTH_VERTEX, FLOOR_FRAGMENT, FLOOR_VERTEX, SCHOOL_LIGHTS, SOLID_FRAGMENT, SOLID_VERTEX,
 } from './shaders.js';
 import { recoverGraphics } from './gl-recovery.js';
 import { blendLook, lookOf, sameLook } from './view-styles.js';
-import { boxShape, personShape } from './shapes3d.js';
-import { SIGN_GREEN, SIGN_PIXELS, SIGN_RED } from './signs.js';
+import { boxShape, personShape, plantShape } from './shapes3d.js';
+import { SIGN_PIXELS, SIGN_RED } from './signs.js';
 import { lookAt, multiply, orthographic, perspective, project, slide } from './view3d-math.js';
 
 const VIEW_DEGREES = 28;
@@ -25,7 +29,6 @@ const FROM_ABOVE = 1.5695; // just short of straight down, where "up" would be u
 export const WALL_HEIGHT = 4.2; // cells, so 2.1 m: low enough to see over
 const FLAT_WALL_HEIGHT = 0.4;
 const PERSON = 3; // cells tall
-const GROUND_MARGIN = 5;
 const SHADOW_PIXELS = 2048;
 const WALKING_WALL_HEIGHT = 5.4; // full height when you're inside
 const WALKING_DEGREES = 68;
@@ -38,30 +41,22 @@ const FURNITURE_SPEED = 2.5;
 const LEAST_ZOOM = 0.7;
 const MOST_ZOOM = 3;
 const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
-export const COLORS = {
-  wall: '#fbf4e9', room: '#f6ebda', hallway: '#d3dcc6', ground: '#ebe0cf', facade: '#e6d9c3', panel: '#7f9c86',
-  table: '#c69a63', walk: '#1c4a39', chair: '#b27d1e', clay: '#d6c0a4', paper: '#fff9f0',
-};
-const PAINT = Object.fromEntries(Object.entries(COLORS).map(([name, hex]) => [name, rgb(hex)]));
 const clamp = (value, low = 0, high = 1) => Math.min(Math.max(value, low), high);
-const ease = (t) => 1 - (1 - clamp(t)) ** 3;
 const mix = (a, b, share) => a + (b - a) * share;
 const blend = (from, to, share) => from.map((v, i) => mix(v, to[i], share));
 const GLIDE = 9; // how fast the camera and the viewing style catch up
-const CUT_HEIGHT = 0.36; // of a wall, in the cutaway view
-// How far each layer moves in the exploded view, in cells.
-const APART = { ground: -8, walls: 8, facade: 3, outward: 6 };
 const CLEAR_WALLS = 0.2;
 const { morning } = SCHOOL_LIGHTS;
 // How bright a flat floor is in a certain light.
 const onFloor = ({ sun, sky, from }) => sky.map((v, i) => v * 0.78 + sun[i] * (from[1] / Math.hypot(...from)));
-const part = (t, from, to) => clamp((t - from) / (to - from));
+const CLEAR_PANES = 0.26;
+const LAYER_GLIDE = 5;
 
 export class Renderer3D {
   // `canvas` shows the building. `labels` sits on top and shows signs and names.
   constructor(canvas, labels, school, { turn = -0.46, tilt = 0.88, zoom = 1, showNames = true, signs = true, frame = [-0.96, 0.96, -0.76, 0.94], flatFrame = frame } = {}) {
     this.startView = { turn, tilt, zoom };
-    Object.assign(this, { canvas, labels, showNames, signs, frame, flatFrame, flat: 0, build: 1, furniture: 1, look: lookOf('studio'), lookGoal: lookOf('studio'), light: morning, lightGoal: morning });
+    Object.assign(this, { canvas, labels, showNames, signs, frame, flatFrame, flat: 0, build: 1, furniture: 1, look: lookOf('studio'), lookGoal: lookOf('studio'), layers: usualLayers(), layerGoal: usualLayers(), light: morning, lightGoal: morning });
     this.context = labels.getContext('2d');
     this.openGraphics();
     if (this.gl) recoverGraphics(canvas, () => { this.openGraphics(); this.drawPlanPicture(); });
@@ -79,6 +74,10 @@ export class Renderer3D {
     this.boxes = createItems(gl, boxShape()); // ground, desks, exits, fire
     this.shell = createItems(gl, boxShape()); // walls, which can be see-through
     this.people = createItems(gl, personShape());
+    this.panes = createItems(gl, boxShape()); // glass between rooms and hallways
+    this.roofing = createItems(gl, boxShape());
+    this.plants = createItems(gl, plantShape());
+    this.itemsKey = null;
     this.plan = createTexture(gl, gl.NEAREST);
     this.heat = createTexture(gl, gl.LINEAR);
     this.shadow = createShadowMap(gl, SHADOW_PIXELS);
@@ -97,8 +96,13 @@ export class Renderer3D {
   setSchool(school) {
     Object.assign(this, { school, changes: [], paths: [], fire: [], walker: null, eye: null }, this.startView);
     this.wallBoxes = findWalls(school);
+    this.partitions = findPartitions(school);
+    this.solidWalls = findSolidWalls(school, this.partitions);
     this.facade = findFacade(school);
-    this.tables = findFurniture(school);
+    const simplify = (parts) => (this.simple ? parts.filter(({ fine }) => !fine) : parts);
+    this.tables = simplify(findFurniture(school));
+    this.landscape = findLandscape(school, this.facade);
+    Object.assign(this, findRoof(school), { itemsKey: null });
     this.drawPlanPicture();
     this.placeSun();
     this.reset();
@@ -180,6 +184,7 @@ export class Renderer3D {
     walker.facing += turn * Math.min(elapsed * HEAD_TURN, 1);
     const eye = this.toWorld(at.x, at.y, walker.eyes);
     const target = [eye[0] + Math.sin(walker.facing) * 10, eye[1] - 1.1, eye[2] + Math.cos(walker.facing) * 10];
+    this.eyePlace = eye;
     this.camera = multiply(perspective(WALKING_DEGREES, this.canvas.width / this.canvas.height, 0.3,
       Math.hypot(school.width, school.height) * 1.5), lookAt(eye, target));
   }
@@ -195,7 +200,17 @@ export class Renderer3D {
 
   setStyle(style, { now = this.stillPictures } = {}) {
     this.lookGoal = lookOf(style);
-    if (now) this.look = lookOf(style);
+    if (now) this.look = this.wantedLook;
+  }
+
+  // Show or hide parts of the model: { roof: 1, furniture: 0 }.
+  setLayers(shown, { now = this.stillPictures } = {}) {
+    this.layerGoal = { ...this.layerGoal, ...shown };
+    if (now) this.layers = { ...this.layerGoal };
+  }
+
+  get wantedLook() {
+    return lookWithLayers(this.lookGoal, this.layerGoal);
   }
 
   setLight(name) {
@@ -210,7 +225,7 @@ export class Renderer3D {
   // True while anything is still on its way somewhere.
   get moving() {
     const { eye } = this;
-    return this.build < 1 || Boolean(this.walker) || !sameLook(this.look, this.lookGoal) || this.furniture % 1 !== 0 || this.light !== this.lightGoal
+    return this.build < 1 || Boolean(this.walker) || !sameLook(this.look, this.wantedLook) || !sameLook(this.layers, this.layerGoal) || this.furniture % 1 !== 0 || this.light !== this.lightGoal
       || !eye || Math.abs(eye.turn - this.turn) + Math.abs(eye.tilt - this.tilt) + Math.abs(eye.zoom - this.zoom) > 0.001
       || (!this.stillPictures && this.fire.length + this.paths.length > 0);
   }
@@ -221,7 +236,8 @@ export class Renderer3D {
     const { turn, tilt, zoom } = this;
     const eye = this.eye ?? { turn, tilt, zoom };
     this.eye = { turn: mix(eye.turn, turn, share), tilt: mix(eye.tilt, tilt, share), zoom: mix(eye.zoom, zoom, share) };
-    this.look = blendLook(this.look, this.lookGoal, share * 0.6);
+    this.look = blendLook(this.look, this.wantedLook, share * 0.6);
+    this.layers = blendLook(this.layers, this.layerGoal, this.stillPictures ? 1 : 1 - Math.exp(-LAYER_GLIDE * elapsed));
     if (this.light === this.lightGoal) return;
     const next = Object.fromEntries(Object.entries(this.light).map(([name, value]) => [name, blend(value, this.lightGoal[name], share * 0.6)]));
     this.light = Math.max(...next.from.map((v, i) => Math.abs(v - this.lightGoal.from[i]))) < 0.004 ? this.lightGoal : next;
@@ -264,6 +280,7 @@ export class Renderer3D {
     }
     const away = far / mix(eye.zoom, 1, flat);
     const edges = edgesAt(away);
+    this.eyePlace = direction.map((d) => d * away);
     this.camera = slide(cameraAt(away), (x0 + x1 - edges.left - edges.right) / 2, (y0 + y1 - edges.low - edges.high) / 2);
   }
 
@@ -303,15 +320,27 @@ export class Renderer3D {
     if (this.walker?.student.status === 'safe') this.walkWith(null);
     if (this.walker) this.updateWalkingCamera(elapsed);
     else this.updateCamera();
-    const { base, shell } = this.buildingItems(closedExits);
-    this.paint({ base: [...base, ...this.fireItems(now)], shell, people: this.peopleItems(simulation.students) });
+    this.updateItems(closedExits);
+    this.paint({ ...this.items, extra: this.fireItems(now), people: this.peopleItems(simulation.students) });
     this.drawLabels(closedExits, simulation.seconds > 0 ? 0.45 : 1, now);
   }
 
-  paint({ base, shell, people }) {
+  // The building only changes while something moves, so its shapes are kept until then.
+  updateItems(closedExits) {
+    const { build, flat, furniture, walker, look, layers } = this;
+    const key = [build, flat, furniture, Boolean(walker), ...Object.values(look), ...Object.values(layers), ...closedExits].join();
+    if (key === this.itemsKey) return;
+    this.itemsKey = key;
+    this.items = buildingItems(this, closedExits);
+    this.itemsAreNew = true;
+  }
+
+  paint({ base, shell, panes, plants, roof, extra, people }) {
     const { gl } = this;
-    fillItems(gl, this.boxes, base);
-    fillItems(gl, this.shell, shell);
+    if (this.itemsAreNew || extra.length || this.hadExtra) fillItems(gl, this.boxes, [...base, ...extra]);
+    this.hadExtra = extra.length > 0;
+    if (this.itemsAreNew) [[this.shell, shell], [this.panes, panes], [this.plants, plants], [this.roofing, roof]].forEach(([items, numbers]) => fillItems(gl, items, numbers));
+    this.itemsAreNew = false;
     fillItems(gl, this.people, people);
     gl.enable(gl.DEPTH_TEST);
     this.drawShadows();
@@ -338,6 +367,8 @@ export class Renderer3D {
     this.setDepth({ sun: this.sun });
     drawItems(gl, this.boxes);
     if (this.look.clear < 0.5) drawItems(gl, this.shell);
+    if (this.layers.roof > 0.5) drawItems(gl, this.roofing);
+    drawItems(gl, this.plants);
     drawItems(gl, this.people);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
   }
@@ -347,7 +378,7 @@ export class Renderer3D {
     const { gl } = this;
     gl.activeTexture(gl.TEXTURE2);
     gl.bindTexture(gl.TEXTURE_2D, this.shadow.texture);
-    return { camera: this.camera, sun: this.sun, shadows: 2, paper: this.look.paper, clay: this.look.clay };
+    return { camera: this.camera, sun: this.sun, shadows: 2, paper: this.look.paper, clay: this.look.clay, eye: this.eyePlace };
   }
 
   drawSolids() {
@@ -355,7 +386,9 @@ export class Renderer3D {
     const lines = this.walker ? 0 : this.look.lines;
     this.setSolid({ ...this.shared, toSun: this.toSun, sunColor: this.light.sun, skyColor: this.light.sky, indoors: this.walker ? 1 : 0, lines, alpha: 1, people: 0 });
     drawItems(gl, this.boxes);
-    this.setSolid({ people: 1 });
+    this.setSolid({ lines: 0 }); // round shapes have no edges to draw
+    drawItems(gl, this.plants);
+    this.setSolid({ people: 1, lines });
     drawItems(gl, this.people);
   }
 
@@ -365,22 +398,34 @@ export class Renderer3D {
     const { gl } = this;
     const clear = this.walker ? 0 : this.look.clear;
     this.setSolid({ ...this.shared, people: 0, alpha: mix(1, CLEAR_WALLS, clear) });
-    if (clear > 0) {
-      gl.colorMask(false, false, false, false);
-      drawItems(gl, this.shell);
-      gl.colorMask(true, true, true, true);
-      gl.depthFunc(gl.LEQUAL);
-      gl.enable(gl.BLEND);
-      gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    if (clear > 0) this.drawClear(this.shell);
+    else drawItems(gl, this.shell);
+    if (this.panes.count > 0) {
+      this.setSolid({ alpha: mix(CLEAR_PANES, 1, this.look.paper) });
+      this.drawClear(this.panes);
     }
-    drawItems(gl, this.shell);
+    if (this.roofing.count > 0) {
+      this.setSolid({ alpha: this.layers.roof * mix(1, CLEAR_WALLS, clear) });
+      this.drawClear(this.roofing);
+    }
+  }
+
+  drawClear(items) {
+    const { gl } = this;
+    gl.colorMask(false, false, false, false);
+    drawItems(gl, items);
+    gl.colorMask(true, true, true, true);
+    gl.depthFunc(gl.LEQUAL);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    drawItems(gl, items);
     gl.disable(gl.BLEND);
     gl.depthFunc(gl.LESS);
   }
 
   drawFloor() {
     const { gl } = this;
-    const shown = part(this.build, 0.38, 0.52);
+    const shown = part(this.build, 0.38, 0.52) * this.layers.floor;
     if (shown === 0) return;
     this.setFloor({ ...this.shared, size: [this.school.width, this.school.height], shown, plan: 0, heat: 1, tone: onFloor(this.light).map((v, i) => v / onFloor(morning)[i]) });
     gl.activeTexture(gl.TEXTURE1);
@@ -395,50 +440,6 @@ export class Renderer3D {
     gl.bindVertexArray(this.floorShape);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     gl.disable(gl.BLEND);
-  }
-
-  // Walls rise in a wave from left to right.
-  riseAt(x) {
-    return ease(part(this.build, 0.42 + 0.25 * (x / this.school.width), 0.62 + 0.25 * (x / this.school.width)));
-  }
-
-  // `base` stays on the floor. `shell` is the walls, drawn separately.
-  buildingItems(closedExits) {
-    const { school, facade, look } = this;
-    const [base, shell] = [[], []];
-    const apart = this.walker ? 0 : look.explode;
-    const paint = (color) => blend(blend(color, PAINT.clay, look.clay), PAINT.paper, look.paper);
-    const box = (items, { x, y, w, h }, up, tall, color) => {
-      if (tall > 0.01) items.push(...this.toWorld(x + w / 2, y + h / 2, up), w, tall, h, ...color);
-    };
-    // The outside walls also slide away from the middle of the building.
-    const pushed = (part) => {
-      const [dx, dy] = part.w < part.h ? [Math.sign(part.x + part.w / 2 - school.width / 2), 0] : [0, Math.sign(part.y + part.h / 2 - school.height / 2)];
-      return { ...part, x: part.x + dx * apart * APART.outward, y: part.y + dy * apart * APART.outward };
-    };
-    if (part(this.build, 0.38, 0.52) === 1) {
-      const m = GROUND_MARGIN;
-      box(base, { x: -m, y: -m, w: school.width + m * 2, h: school.height + m * 2 }, -1.6 + apart * APART.ground, 1.55, paint(PAINT.ground));
-      if (apart > 0.01) box(base, { x: 0, y: 0, w: school.width, h: school.height }, -0.9, 0.85, paint(PAINT.facade));
-    }
-    const tall = this.wallHeight;
-    const blade = tall * mix(1, CUT_HEIGHT, this.walker ? 0 : look.cut); // the cutaway view stops walls here
-    const below = (from, height) => Math.max(Math.min(height, blade - from), 0);
-    this.wallBoxes.forEach((wall) => box(shell, wall, apart * APART.walls, below(0, tall * this.riseAt(wall.x + wall.w / 2)), paint(PAINT.wall)));
-    facade.strips.forEach((strip) => box(shell, pushed(strip), apart * APART.facade, below(0, tall * 0.94 * this.riseAt(strip.x + strip.w / 2)), paint(PAINT.facade)));
-    facade.panels.forEach((panel) => {
-      const rise = this.riseAt(panel.x);
-      box(shell, pushed(panel), apart * APART.facade + tall * 0.2 * rise, below(tall * 0.2 * rise, tall * 0.52 * rise), paint(PAINT.panel));
-    });
-    const desks = ease(part(this.build, 0.84, 1)) * this.furniture;
-    this.tables.forEach((table) => box(base, table, 0, table.tall * desks, paint(PAINT.table)));
-    school.exits.forEach((exit) => {
-      const blocked = closedExits.has(exit.id);
-      const color = rgb(blocked ? SIGN_RED : SIGN_GREEN);
-      box(base, exit, 0, (blocked ? tall : 0.25) * this.riseAt(exit.x), color);
-      if (this.walker) box(base, exit, tall - 1.2, 1.2, color);
-    });
-    return { base, shell };
   }
 
   // Flames are thin boxes that jump up and down.

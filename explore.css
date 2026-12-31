@@ -12,6 +12,7 @@
 #spots button::before { content: ""; position: absolute; inset: -8px; border-radius: 50%; }
 #spots b { display: grid; place-items: center; height: 100%; font-size: 14px; }
 #spots span { position: absolute; left: 50%; top: calc(100% + 5px); padding: 3px 10px; border-radius: 8px; background: #fff9f0f2; color: var(--ink); font-size: 14px; font-weight: 600; line-height: 1.25; white-space: nowrap; transform: translateX(-50%); }
+#spots button:not(:hover, :focus-visible) .covered { visibility: hidden; }
 #spots :is(button:hover, [aria-pressed=true]) { z-index: 1; background: var(--gold); color: var(--ink); }
 .explorer > :is(.gallery-panel, .details) { position: absolute; z-index: 2; top: 20px; width: 286px; max-height: calc(100% - 40px); padding: 20px; border: 1px solid #ffffffb3; border-radius: 22px; background: #fff9f0d1; backdrop-filter: blur(18px) saturate(1.15); box-shadow: var(--shadow); overflow-y: auto; }
 .gallery-panel { left: 20px; bottom: 20px; }
@@ -26,10 +27,24 @@
 #models [aria-pressed=true] { background: var(--forest); color: var(--porcelain); }
 #models img { width: 88px; height: 58px; object-fit: contain; }
 #models small { display: block; margin-top: 3px; font-size: 13.5px; font-weight: 400; opacity: .82; }
-.explorer .details { right: 82px; }
+.explorer .details { right: 82px; max-height: calc(100% - 112px); }
 .details h2 { font-size: 28px; }
+.details .view-status { margin-top: 10px; }
+.details .view-status-more { position: static; width: auto; margin-top: 8px; padding: 14px; box-shadow: none; border: 1px solid var(--sand); }
+.details [hidden] { display: none; }
 .details p { margin-top: 8px; font-size: 16px; line-height: 1.45; }
 .details h3 { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--sand); }
+/* Two tabs in the details panel: About and Layers */
+.tabs { display: flex; gap: 4px; margin: 14px 0 4px; border-bottom: 1px solid var(--sand); }
+.tabs button { min-height: 44px; padding: 0 14px; border: 0; border-bottom: 3px solid transparent; border-radius: 0; background: none; font-weight: 700; color: var(--muted); }
+.tabs button:hover { color: var(--ink); }
+.tabs [aria-selected=true] { border-color: var(--gold); color: var(--ink); }
+.layer-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 58px; padding: 8px 0; border-bottom: 1px solid var(--sand); font-weight: 700; line-height: 1.25; cursor: pointer; }
+.layer-row small { display: block; margin-top: 2px; color: var(--muted); font-size: 14px; font-weight: 400; line-height: 1.35; }
+.layer-row:last-child { border-bottom: 0; }
+#layers-panel > button { margin: 12px 0 16px; }
+#layers-panel > button[hidden] { display: none; }
+.tool-rail #layers[aria-expanded=true] { background: var(--hall); }
 #feature-text { min-height: 3.2em; }
 #features { margin: 12px 0 16px; }
 #features button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 40px; padding: 4px 8px; border: 0; background: none; text-align: left; line-height: 1.2; }
@@ -59,6 +74,9 @@
   .viewport { position: relative; height: 360px; overflow: hidden; }
   .explorer .tool-rail { top: 8px; right: 8px; transform: none; }
   .explorer .tool-rail button { width: 40px; min-height: 40px; }
+  /* While layers are open, the model stays in sight above the switches. */
+  .explorer:has(#layers-tab[aria-selected=true]) .viewport { position: sticky; z-index: 3; top: 0; height: 270px; border-bottom: 1px solid var(--rule); background: var(--ivory); }
+  .explorer:has(#layers-tab[aria-selected=true]) .details { scroll-margin-top: 280px; }
   #spots button { width: 26px; min-height: 26px; font-size: 13px; }
   #spots span { display: none; }
   .idea { position: static; width: auto; margin: 10px; transform: none; }

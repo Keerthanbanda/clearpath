@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { buildSchool } from '../src/blueprint.js';
-import { findFacade, findFurniture, findWalls } from '../src/model3d.js';
+import { findFacade, findWalls } from '../src/model3d.js';
 import { Projects, planOf, schoolOf } from '../src/projects.js';
 import { createSampleSchool } from '../src/school.js';
 import { Simulation } from '../src/simulation.js';
@@ -101,13 +101,49 @@ test('only the newest reports are kept', () => {
   assert.equal(projects.get(id).reports[0].number, 19);
 });
 
-test('the 3D model has walls, an outside facade, and furniture that stays inside rooms', () => {
+test('the 3D model has walls and an outside facade', () => {
   const school = createSampleSchool();
   assert.ok(findWalls(school).length > 20);
   const { strips } = findFacade(school);
   assert.ok(strips.some((s) => s.dy === -1) && strips.some((s) => s.dx === 1));
-  for (const table of findFurniture(school)) {
-    assert.ok(school.rooms.some((r) => table.x >= r.x && table.y >= r.y
-      && table.x + table.w <= r.x + r.w && table.y + table.h <= r.y + r.h));
+});
+
+test('an earlier map can be brought back, and that can be undone', () => {
+  let time = 1000;
+  const projects = new Projects(fakeStorage(), () => { time += 1; return time; });
+  const { id, blueprint } = projects.openTemplate('school');
+  const smaller = { ...blueprint, exits: blueprint.exits.slice(1) };
+  projects.keepVersion(id);
+  projects.saveMap(id, smaller);
+
+  const [before] = projects.versionsOf(id);
+  assert.ok(projects.restoreVersion(id, before.id));
+
+  assert.deepEqual(projects.get(id).blueprint, blueprint);
+  assert.deepEqual(projects.versionsOf(id)[0].blueprint, smaller);
+});
+
+test('the same map is only kept once, and only the newest 8 versions stay', () => {
+  let time = 1000;
+  const projects = new Projects(fakeStorage(), () => { time += 1; return time; });
+  const { id, blueprint } = projects.openTemplate('school');
+  projects.keepVersion(id);
+  projects.keepVersion(id);
+  assert.equal(projects.versionsOf(id).length, 1);
+
+  for (let i = 1; i <= 12; i++) {
+    projects.saveMap(id, { ...blueprint, metersPerPixel: i });
+    projects.keepVersion(id);
   }
+  assert.equal(projects.versionsOf(id).length, 8);
+  assert.equal(projects.versionsOf(id)[0].blueprint.metersPerPixel, 12);
+});
+
+test('damaged versions and versions of a missing model are ignored', () => {
+  const projects = new Projects(fakeStorage());
+  const { id } = projects.openTemplate('school');
+  projects.update(id, { versions: [null, { id: 'v-1' }, 'text'] });
+  assert.deepEqual(projects.versionsOf(id), []);
+  assert.deepEqual(projects.versionsOf('nothing'), []);
+  assert.equal(projects.restoreVersion(id, 'v-1'), false);
 });

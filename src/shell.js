@@ -15,15 +15,15 @@
   // breadcrumb back to it, and is listed in the All tools menu.
   const MAIN = [['home', 'index.html', 'Home'], ['models', 'workspace.html', 'Workspace'], ['explore', 'explore.html', 'Explore'], ['lessons', 'learn.html', 'Learn'], ['report', 'report.html', 'Reports']];
   const TOOLS = [
-    ['Workspace', 'models', [['models', 'workspace.html', 'Workspace', 'Your saved models and reports'], ['gallery', 'gallery.html', 'Model Gallery', 'Made-up buildings to open'],
-      ['studio', 'studio.html', 'Blueprint Studio', 'Draw a plan or read a picture']]],
-    ['Explore', 'explore', [['explore', 'explore.html', 'Model Explorer', 'Look inside, in eight styles'], ['simulator', 'simulator.html', 'Simulation Lab', 'Run a drill and close an exit'],
-      ['compare', 'compare.html', 'TwinView', 'Two drills at the same time'], ['report', 'report.html', 'Reports', 'Results to print or export']]],
-    ['Learn', 'lessons', [['lessons', 'learn.html', 'Learning Lab', 'Predict, run, find out'], ['access', 'access.html', 'Inclusive Design Lab', 'Who does a building work for?'],
-      ['how', 'how-it-works.html', 'Technology Lab', 'How ClearPath is built'], ['classroom', 'classroom.html', 'Classroom Hub', 'Lesson plans and handouts'],
-      ['worksheet', 'worksheet.html', 'Worksheet', 'Questions to print'], ['posters', 'posters.html', 'Practice posters', 'Directions to print']]],
-    ['Support', 'home', [['present', 'present.html', 'Presentation', 'ClearPath in 90 seconds'], ['help', 'help.html', 'Help Center', 'Shortcuts and fixes'],
-      ['settings', 'settings.html', 'Settings', 'Motion, text and contrast'], ['about', 'about.html', 'Privacy and limits', 'What stays on your computer']]],
+    ['Workspace', 'models', [['models', 'workspace.html', 'Workspace', 'Your saved models and reports', 'grid'], ['gallery', 'gallery.html', 'Model Gallery', 'Made-up buildings to open', 'layers'],
+      ['studio', 'studio.html', 'Blueprint Studio', 'Draw a plan or read a picture', 'pencil']]],
+    ['Explore', 'explore', [['explore', 'explore.html', 'Model Explorer', 'Take models apart, layer by layer', 'cube'], ['simulator', 'simulator.html', 'Simulation Lab', 'Run a drill and close an exit', 'play'],
+      ['compare', 'compare.html', 'TwinView', 'Two drills at the same time', 'twin'], ['report', 'report.html', 'Reports', 'Results to print or export', 'report']]],
+    ['Learn', 'lessons', [['lessons', 'learn.html', 'Learning Lab', 'Predict, run, find out', 'cap'], ['access', 'access.html', 'Inclusive Design Lab', 'Who does a building work for?', 'person'],
+      ['how', 'how-it-works.html', 'Technology Lab', 'How it’s built, and live checks', 'compass'], ['classroom', 'classroom.html', 'Classroom Hub', 'Lesson plans and handouts', 'book'],
+      ['worksheet', 'worksheet.html', 'Worksheet', 'Questions to print', 'pencil'], ['posters', 'posters.html', 'Practice posters', 'Directions to print', 'print']]],
+    ['Support', 'home', [['present', 'present.html', 'Presentation', 'ClearPath in 90 seconds', 'expand'], ['help', 'help.html', 'Help Center', 'Shortcuts and fixes', 'help'],
+      ['settings', 'settings.html', 'Settings', 'Motion, text and contrast', 'settings'], ['about', 'about.html', 'Privacy and limits', 'What stays on your computer', 'info']]],
   ];
 
   // All icons share one grid (24 units) and one line width, so they look related.
@@ -52,8 +52,10 @@
     ${line('reset', '<path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M7.4 2.7 6.3 6.500l3.9.900"/>')}
     ${line('blueprint', '<rect x="3" y="4" width="18" height="16" rx="1.5"/><path d="M3 11h6M12 4v5h5M13 20v-5h8"/>')}
     ${line('plus', '<path d="M12 5v14M5 12h14"/>')}${line('minus', '<path d="M5 12h14"/>')}
+    ${line('more', '<path d="M5.500 12h.1M12 12h.1M18.500 12h.1" stroke-width="3"/>')}
     ${line('expand', '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>')}
     ${line('layers', '<path d="M12 3l9 4.5-9 4.5-9-4.500z"/><path d="M3 12l9 4.5 9-4.500M3 16.5 12 21l9-4.5"/>')}
+    ${line('build', '<path d="M4 20.500h16M6.500 20.500v-7h11v7M8.500 13.500v-5h7v5M12 8.500v-5M9.800 5.500 12 3.300l2.2 2.200"/>')}${line('save', '<path d="M12 4v11M7.500 10.800 12 15.300l4.500-4.500M4.500 19.500h15"/>')}
     ${line('sun', '<circle cx="12" cy="12" r="4"/><path d="M12 2.500v2.500M12 19v2.500M2.5 12H5M19 12h2.500M5.3 5.3 7 7M17 17l1.7 1.700M18.7 5.3 17 7M7 17l-1.7 1.7"/>')}
     ${line('tag', '<path d="M3.5 12V4h8l9 9-8 8z"/><circle cx="7.8" cy="8.2" r="1.3"/>')}
     ${line('info', '<circle cx="12" cy="12" r="9"/><path d="M12 11v5.500M12 7.500v.1"/>')}
@@ -63,7 +65,7 @@
   </svg>`;
   const icon = (id) => `<svg class="icon" aria-hidden="true"><use href="#i-${id}"/></svg>`;
   const link = ([id, href, text], current) => `<a href="${href}"${id === current ? ' aria-current="page"' : ''}>${text}</a>`;
-  const tool = ([id, href, name, about], page) => `<li><a href="${href}"${id === page ? ' aria-current="page"' : ''}><b>${name}</b><small>${about}</small></a></li>`;
+  const tool = ([id, href, name, about, picture], page) => `<li><a href="${href}"${id === page ? ' aria-current="page"' : ''}>${icon(picture)}<b>${name}</b><small>${about}</small></a></li>`;
 
   // Where this page belongs: its place in the header, and the way back to it.
   function placeOf(page) {
@@ -106,8 +108,8 @@
       this.innerHTML = `${SYMBOLS}<a class="skip" href="#content">Skip to the page</a>
         <header><a class="home-link" href="index.html" aria-label="ClearPath home"><svg class="logo" aria-hidden="true"><use href="#logo"/></svg><span class="wordmark">ClearPath</span></a>
         <nav class="main-nav" aria-label="Main">${MAIN.map((item) => link(item, page)).join('')}</nav>
-        <div class="head-tools"><p class="offline-sign" role="status" hidden>Offline: using the saved copy</p><button type="button" class="tools-open" aria-haspopup="dialog">${icon('apps')}<span>All tools</span></button><button type="button" class="search-open magnetic" aria-label="Search and commands" aria-keyshortcuts="Meta+K Control+K">${icon('search')}<kbd>${shortcut}</kbd></button><a class="round magnetic" href="settings.html" aria-label="Settings"${page === 'settings' ? ' aria-current="page"' : ''}>${icon('settings')}</a></div></header>${crumbs}
-        <dialog class="tool-menu" aria-label="All tools"><div>${TOOLS.map(([name, , list]) => `<section><h2>${name}</h2><ul>${list.map((item) => tool(item, page)).join('')}</ul></section>`).join('')}</div><button type="button">Close</button></dialog>`;
+        <div class="head-tools"><p class="offline-sign" role="status" hidden>Offline: using the saved copy</p><button type="button" class="tools-open" aria-haspopup="dialog">${icon('apps')}<span class="on-wide">All tools</span><span class="on-phone">Menu</span></button><button type="button" class="search-open magnetic" aria-label="Search and commands" aria-keyshortcuts="Meta+K Control+K">${icon('search')}<kbd>${shortcut}</kbd></button><a class="round magnetic" href="settings.html" aria-label="Settings"${page === 'settings' ? ' aria-current="page"' : ''}>${icon('settings')}</a></div></header>${crumbs}
+        <dialog class="tool-menu" aria-labelledby="tool-menu-title"><header><h2 id="tool-menu-title">All tools</h2><a href="index.html" class="menu-home">Home</a><button type="button" class="menu-close" aria-label="Close">${icon('close')}</button></header><div class="tool-groups">${TOOLS.map(([name, , list]) => `<section><h3>${name}</h3><ul>${list.map((item) => tool(item, page)).join('')}</ul></section>`).join('')}</div></dialog>`;
       this.querySelectorAll('.main-nav a').forEach((node, i) => { if (MAIN[i][0] === top && top !== page) node.setAttribute('aria-current', 'true'); });
       slideMark(this.querySelector('.main-nav'), 'nav-mark');
       this.openTools(this.querySelector('.tool-menu'), this.querySelector('.tools-open'));
@@ -124,11 +126,45 @@
       const dialogs = () => import('./fx-dialog.js');
       const close = async () => (await dialogs()).closeDialog(menu);
       button.addEventListener('click', async () => (await dialogs()).openDialog(menu, button));
-      menu.querySelector(':scope > button').addEventListener('click', close);
+      menu.querySelector('.menu-close').addEventListener('click', close);
       menu.addEventListener('cancel', (e) => { e.preventDefault(); close(); });
       menu.addEventListener('click', (e) => { if (e.target === menu) close(); });
     }
   });
+
+  // While one page turns into the next, the browser ignores clicks on both of them. So a
+  // click ends that animation at once, and lands on whatever is really under the pointer.
+  let turning = null;
+  let landed = false;
+  const endTurn = () => {
+    if (!turning) return;
+    turning.skipTransition();
+    turning = null;
+  };
+  window.addEventListener('pagereveal', ({ viewTransition }) => {
+    if (!viewTransition) return;
+    turning = viewTransition;
+    viewTransition.ready.catch(() => {}); // it's fine to skip one
+    viewTransition.finished.catch(() => {}).finally(() => { turning = null; });
+  });
+  window.addEventListener('pointerdown', () => { landed = Boolean(turning); endTurn(); }, true);
+  window.addEventListener('keydown', endTurn, true);
+  window.addEventListener('click', (e) => {
+    const missed = landed && e.isTrusted && e.target === root;
+    landed = false;
+    if (!missed) return;
+    const { clientX, clientY, metaKey, ctrlKey, shiftKey } = e;
+    document.elementFromPoint(clientX, clientY)?.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window, clientX, clientY, metaKey, ctrlKey, shiftKey }));
+  }, true);
+
+  // A thin line under the header shows that a click worked, even if the next page is slow.
+  window.addEventListener('click', (e) => {
+    const link = e.target.closest?.('a[href]');
+    if (e.defaultPrevented || !link || link.target || link.hasAttribute('download') || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    const to = new URL(link.href);
+    if (to.origin === location.origin && to.pathname + to.search !== location.pathname + location.search) root.dataset.leaving = '';
+  });
+  window.addEventListener('pageshow', () => { delete root.dataset.leaving; }); // also after the back button
 
   // sw.js keeps a copy of the site. It says so when it had to use that copy.
   const showOffline = (offline) => document.querySelectorAll('.offline-sign').forEach((sign) => { sign.hidden = !offline; });

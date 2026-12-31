@@ -15,15 +15,16 @@ const IDEAS = {
   levels: { term: 'Change of level', meaning: 'A place where the floor height changes. Steps alone leave some people out.' },
 };
 
-// The miniature is made up too. Its notes are about architecture, not drills.
+// The miniature is made up too. Its notes are about architecture, not drills. `layer`
+// is the part a note is about, so the note hides when that part does.
 export const MINIATURE_FEATURES = [
-  { name: 'Bell tower', idea: IDEAS.landmark, at: [4.15, 5.9, 3.1], text: 'You can see it from anywhere on campus, so it helps people know where they are. Architects call this a landmark.' },
-  { name: 'Level front door', idea: IDEAS.entrance, at: [0, 1, 2.6], text: 'The path and the floor inside are the same height. Someone using a wheelchair comes in the same way as everyone else.' },
-  { name: 'Library', idea: IDEAS.daylight, at: [-1.2, 2.3, 2.5], text: 'The glass front lets in daylight and shows what’s inside. The dark lines are frames that hold the panes.' },
-  { name: 'Wide roof', idea: IDEAS.overhang, at: [-3.6, 3.7, 4.2], text: 'The roof reaches past the wall and two wooden posts hold it up. It keeps sun and rain off the doors.' },
-  { name: 'Classrooms on two floors', idea: IDEAS.storey, at: [-8.4, 2.6, -1.9], text: 'Upstairs rooms need stairs or a lift. ClearPath’s drill model only covers one floor, so this building can’t be used in a drill.' },
-  { name: 'Gym', idea: IDEAS.span, at: [8.2, 3.9, -1.9], text: 'A curved roof can cross a big room without posts in the middle. The high windows light the court.' },
-  { name: 'Planted courtyard', idea: IDEAS.courtyard, at: [-8.4, 1.6, 2.9], text: 'A tree with a round bench. Outdoor places like this can be used for class, lunch or waiting.' },
+  { name: 'Bell tower', layer: 'exterior', idea: IDEAS.landmark, at: [4.15, 5.9, 3.1], text: 'You can see it from anywhere on campus, so it helps people know where they are. Architects call this a landmark.' },
+  { name: 'Level front door', layer: 'exterior', idea: IDEAS.entrance, at: [0, 1, 2.6], text: 'The path and the floor inside are the same height. Someone using a wheelchair comes in the same way as everyone else.' },
+  { name: 'Library', layer: 'furniture', idea: IDEAS.daylight, at: [-1.2, 2.3, 2.5], text: 'The glass front lets in daylight and shows what’s inside. The dark lines are frames that hold the panes.' },
+  { name: 'Wide roof', layer: 'roof', idea: IDEAS.overhang, at: [-3.6, 3.7, 4.2], text: 'The roof reaches past the wall and two wooden posts hold it up. It keeps sun and rain off the doors.' },
+  { name: 'Classrooms on two floors', layer: 'furniture', idea: IDEAS.storey, at: [-8.4, 2.6, -1.9], text: 'Upstairs rooms need stairs or a lift. ClearPath’s drill model only covers one floor, so this building can’t be used in a drill.' },
+  { name: 'Gym', layer: 'exterior', idea: IDEAS.span, at: [8.2, 3.9, -1.9], text: 'A curved roof can cross a big room without posts in the middle. The high windows light the court.' },
+  { name: 'Planted courtyard', layer: 'landscaping', idea: IDEAS.courtyard, at: [-8.4, 1.6, 2.9], text: 'A tree with a round bench. Outdoor places like this can be used for class, lunch or waiting.' },
 ];
 
 const metersOf = ({ w, h }) => (Math.max(w, h) * CELL_METERS).toFixed(1);

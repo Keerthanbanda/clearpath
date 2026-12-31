@@ -1,4 +1,5 @@
 // The Technology Lab: the diagram of every part, and the distance map.
+import { startEvidence } from './evidence-panel.js';
 import { element } from './format.js';
 import { isStill } from './motion-setting.js';
 import { PIPELINE, SOURCE } from './pipeline.js';
@@ -47,6 +48,7 @@ $('distance-exits').replaceChildren(...school.exits.map((exit) => {
 }));
 draw();
 startTraceDemo();
+startEvidence();
 
 const TOUR_SECONDS = 5;
 let touring = null;

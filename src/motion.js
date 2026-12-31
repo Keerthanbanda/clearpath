@@ -4,7 +4,7 @@ import { startMagnets } from './fx-magnetic.js';
 import { shatter, startShattering } from './fx-particles.js';
 import { startSurfaces } from './fx-surface.js';
 import { startScrolling, watchArrivals } from './fx-type.js';
-import { hasFinePointer } from './motion-setting.js';
+import { hasFinePointer, settings } from './motion-setting.js';
 import { TAP, play } from './sound.js';
 import { startTooltips } from './tooltips.js';
 
@@ -20,6 +20,8 @@ if (hasFinePointer()) {
 startSurfaces();
 startScrolling();
 document.addEventListener('change', (e) => { if (e.target.matches('input, select')) play(TAP); });
-document.documentElement.classList.add('can-arrive');
+const showArrivals = () => document.documentElement.classList.toggle('can-arrive', settings().words);
+showArrivals();
+window.addEventListener('clearpath-settings', showArrivals);
 watchArrivals();
 startTooltips();

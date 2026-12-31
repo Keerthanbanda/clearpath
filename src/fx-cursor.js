@@ -1,7 +1,7 @@
 // The liquid glass drop that travels with the pointer, and the light it leaves
 // behind. The normal pointer always stays visible, so nothing gets harder to use.
 import { Spring, clamp, pointer, start } from './fx.js';
-import { allows, settings } from './motion-setting.js';
+import { allows, roomForCursor, settings } from './motion-setting.js';
 
 const SIZE = 24;
 const PRECISE = 'input:not([type=checkbox],[type=radio]), textarea, select, #drawing, [data-precise]';
@@ -45,7 +45,7 @@ export function startCursor() {
 
   const frame = (elapsed) => {
     const { target } = pointer;
-    const usable = pointer.mouse && allows('cursor') && !target?.closest?.(PRECISE);
+    const usable = pointer.mouse && allows('cursor') && roomForCursor() && !target?.closest?.(PRECISE);
     if (usable && !shown) { at.x.value = pointer.x; at.y.value = pointer.y; }
     shown = usable;
     const control = target?.closest?.(CONTROL);
@@ -88,7 +88,7 @@ export function startTrail() {
       canvas.width = Math.round(innerWidth * ratio);
       canvas.height = Math.round(innerHeight * ratio);
     }
-    const usable = pointer.mouse && allows('trail') && !pointer.target?.closest?.(PRECISE);
+    const usable = pointer.mouse && allows('trail') && roomForCursor() && !pointer.target?.closest?.(PRECISE);
     // Faster movement breaks off more light. Standing still makes none.
     owed += usable && pointer.speed > 90 ? clamp(pointer.speed / 26, 0, 70) * settings().intensity * elapsed : 0;
     const fresh = Math.min(Math.floor(owed), MOST_SPARKS - sparks.length);

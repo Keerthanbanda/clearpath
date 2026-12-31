@@ -76,6 +76,7 @@ export class TwinView {
   createView(lane, school) {
     try {
       const view = openRenderer3D(lane.canvas, lane.labels, school, { showNames: false, frame: FRAME });
+      lane.canvas = view.canvas; // a new one if the graphics card failed
       turnByDragging(lane.labels, view);
       lane.labels.addEventListener('pointermove', () => { this.leader = lane; });
       lane.labels.addEventListener('keydown', (e) => {
@@ -100,7 +101,7 @@ export class TwinView {
       lane.recording = new Recording(setup);
       if (!lane.view) {
         lane.view = this.createView(lane, setup.school);
-        new ResizeObserver(() => { lane.view.resize(); this.wake(); }).observe(lane.space);
+        new ResizeObserver(() => this.resizeLane(lane)).observe(lane.space);
       } else if (lane.view.school !== setup.school) {
         const { turn, tilt, zoom } = lane.view;
         lane.view.setSchool(setup.school);
@@ -111,6 +112,13 @@ export class TwinView {
     this.leader = this.lanes[0];
     this.playing = false;
     this.seek(0);
+  }
+
+  // Changing a canvas's size clears it, so it's drawn again before anyone can see that.
+  resizeLane({ view, recording }) {
+    view.resize();
+    view.draw(recording.simulation, recording.closedExits, 0, performance.now());
+    this.wake();
   }
 
   get done() {
@@ -221,6 +229,8 @@ export class TwinView {
       }
       view.draw(recording.simulation, recording.closedExits, simulated, now);
     });
+    // A page can show a still picture until the first real one.
+    if (this.lanes.some(({ view }) => view.ratio)) this.box.classList.add('has-drawn');
   }
 
   show() {

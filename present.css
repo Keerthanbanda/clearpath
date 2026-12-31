@@ -9,7 +9,10 @@
 #show:is([data-part="2"], [data-part="6"], [data-part="7"]) .model { opacity: 1; }
 .model > * { position: absolute; inset: 0; width: 100%; height: 100%; }
 .model .poster { object-fit: cover; }
-.has-model .model .poster { display: none; }
+.model canvas { opacity: 0; transition: opacity .5s; }
+.has-model .model canvas { opacity: 1; }
+#show .view-status { position: absolute; right: 20px; bottom: 18px; visibility: hidden; }
+#show:is([data-part="2"], [data-part="6"], [data-part="7"]) .view-status { visibility: visible; }
 .part { z-index: 2; visibility: hidden; opacity: 0; transition: opacity .5s, visibility .5s; pointer-events: none; }
 .part.on { visibility: visible; opacity: 1; }
 .part.on :is(a, select, input, label, .room) { pointer-events: auto; }
@@ -26,6 +29,11 @@
 #show[data-part="4"] .drill { left: 0; top: 27vh; }
 #show[data-part="4"] .says { top: 13.5vh; right: clamp(28px, 5vw, 96px); display: grid; grid-template-columns: 1.3fr 1fr; align-items: end; gap: 20px 5vw; width: auto; }
 #show[data-part="4"] .says h2 { font-size: clamp(32px, min(3.8vw, 7vh), 76px); }
+/* A picture of the first moment, until the drill itself is ready to draw */
+.first-frame { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.drill .twin { opacity: 0; transition: none; }
+.drill .twin.has-drawn { opacity: 1; transition: grid-template-columns .6s var(--out); }
+.first-frame:has(+ .twin.has-drawn) { display: none; }
 .drill .twin { position: absolute; inset: 0; display: grid; height: 100%; }
 .reading img, .sheet-plan { display: block; }
 .sheet-plan { position: absolute; right: 5vw; top: 50%; width: min(50vw, 108vh); background: var(--porcelain); transform: translateY(-50%); transition: transform 1.1s var(--out), opacity .8s; }

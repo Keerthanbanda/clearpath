@@ -15,15 +15,16 @@
   <link rel="stylesheet" href="twin.css">
   <link rel="stylesheet" href="plan.css">
   <link rel="stylesheet" href="present.css">
-  <link rel="preload" as="image" type="image/webp" href="models/miniature/poster.webp">
+  <link rel="preload" as="image" type="image/webp" href="models/first-drill.webp" fetchpriority="high">
   <script src="src/shell.js"></script>
 </head>
 <body class="present">
   <site-symbols></site-symbols>
-  <main id="show" data-part="0">
-    <div class="model"><img class="poster" src="models/miniature/poster.webp" width="1920" height="1080" alt=""><canvas id="miniature" role="img" aria-label="Miniature of a made-up school"></canvas></div>
+  <main id="show" data-part="1">
+    <div class="model"><img class="poster" fetchpriority="low" src="models/miniature/poster.webp" width="1920" height="1080" alt=""><canvas id="miniature" role="img" aria-label="Miniature of a made-up school"></canvas></div>
+    <div id="view-status"></div>
 
-    <section class="part with-drill" aria-labelledby="p1">
+    <section class="part with-drill on" aria-labelledby="p1">
       <div class="says"><h1 id="p1">A fire drill only shows you one way out.</h1><p>It doesn’t show what happens when that exit is closed, or who can’t use its steps.</p></div>
     </section>
     <section class="part on-model" aria-labelledby="p2">
@@ -53,7 +54,7 @@
       <div class="says"><h2 id="p7">Every student deserves a way out they understand.</h2><p>Next: trying it with a real class, and buildings with more than one floor.</p>
         <div class="actions"><a class="button go" href="workspace.html">Try it yourself</a><a class="button" href="index.html">Back to the home page</a></div></div>
     </section>
-    <div class="drill" id="drill" aria-hidden="true"><div class="twin" id="twin"></div><div id="playback" hidden></div></div>
+    <div class="drill on" id="drill" aria-hidden="true"><img class="first-frame" src="models/first-drill.webp" width="835" height="828" alt=""><div class="twin" id="twin"></div><div id="playback" hidden></div></div>
   </main>
 
   <div class="controls" role="group" aria-label="Presentation">

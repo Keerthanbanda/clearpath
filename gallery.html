@@ -18,17 +18,18 @@
 <body>
   <site-header page="gallery"></site-header>
   <main id="content" class="wrap">
-    <section class="page-top">
-      <h1 data-words>Model Gallery</h1>
-      <p class="lead">Every building here is made up. Open one to run a drill, or change its map and make it yours.</p>
+    <section class="gallery-top">
+      <div><h1>Model Gallery</h1><p class="lead">Every building here is made up. Open one to look around, run a drill, or make it yours.</p></div>
+      <fieldset class="chips" id="types"><legend class="visually-hidden">Type of building</legend></fieldset>
     </section>
-    <a class="campus" href="explore.html#miniature">
-      <img src="models/miniature/poster.webp" width="1920" height="1080" alt="A miniature school with a glass library, a bell tower and planted courtyards">
-      <span><strong>ClearPath campus</strong><span>A detailed model to look around in. Drills aren’t possible here.</span></span>
-    </a>
-    <fieldset class="chips" id="types"><legend>Type of building</legend></fieldset>
     <p id="shown" class="visually-hidden" role="status"></p>
-    <ul id="buildings"></ul>
+    <ul id="buildings">
+      <li class="building campus" data-type="School">
+        <a class="stand" href="explore.html#miniature" tabindex="-1" aria-hidden="true"><img src="models/miniature/studio-00.webp" width="1280" height="800" alt=""></a>
+        <div><h2>ClearPath campus</h2><p>A detailed school to look around in, with a glass library, a bell tower and planted courtyards. It’s for exploring, so drills aren’t possible here.</p>
+          <div class="building-ways"><a class="button go" href="explore.html#miniature"><span>Look around</span><svg aria-hidden="true"><use href="#arrow"/></svg></a></div></div>
+      </li>
+    </ul>
   </main>
   <site-footer></site-footer>
   <script type="module" src="src/motion.js"></script>

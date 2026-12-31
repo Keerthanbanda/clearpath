@@ -3,7 +3,7 @@
 const KEY = 'clearpath-effects';
 const systemSetting = window.matchMedia('(prefers-reduced-motion: reduce)');
 const NORMAL = Object.freeze({
-  cursor: true, trail: true, particles: true, magnetic: true, tilt: true, scroll: true, pages: true, ambient: true,
+  cursor: true, trail: true, particles: true, magnetic: true, tilt: true, ripples: true, words: true, scroll: true, pages: true, assembly: true, ambient: true,
   intensity: 1, quality: 'auto', textSize: 1, contrast: false,
 });
 
@@ -31,7 +31,12 @@ export function changeSettings(changes) {
 export const resetSettings = () => changeSettings(NORMAL);
 export const isStill = () => systemSetting.matches || document.documentElement.dataset.motion === 'still';
 export const hasFinePointer = () => window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-export const allows = (effect) => !isStill() && current[effect];
+// The glass drop and its trail are for a real mouse on a full-size window only.
+export const roomForCursor = () => hasFinePointer() && window.matchMedia('(min-width: 861px)').matches;
+// While Settings plays one effect, only that one runs, even if its switch is off.
+let trying = null;
+export const tryOnly = (effect) => { trying = effect; };
+export const allows = (effect) => !isStill() && (trying ? effect === trying : current[effect]);
 
 // How sharp and detailed the 3D should be. "auto" goes easy on phones and small computers.
 export function quality() {

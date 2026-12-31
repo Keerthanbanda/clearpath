@@ -1,25 +1,25 @@
-// The getting-started panel in the workspace. It never covers the page, and stays
-// away once it has been closed.
-const KEY = 'clearpath-welcomed';
+// The three ways to begin. They take the place of the project list until there is a
+// project, and can be brought back from the tools.
 const $ = (id) => document.getElementById(id);
-const isDone = () => { try { return localStorage.getItem(KEY) === 'yes'; } catch { return false; } };
-const markDone = () => { try { localStorage.setItem(KEY, 'yes'); } catch { /* it will show again next time */ } };
+let wanted = false; // asked for by hand
 
-export function startPanel() {
-  const panel = $('start');
-  panel.hidden = isDone();
+export function showStart(hasProjects) {
+  $('start').hidden = hasProjects && !wanted;
+  $('start-hide').hidden = !hasProjects;
+  $('show-start').hidden = !hasProjects;
+}
+
+export function listenToStart() {
+  $('start-tour').addEventListener('click', async () => (await import('./demo.js')).startDemo());
   $('start-hide').addEventListener('click', () => {
-    markDone();
-    panel.hidden = true;
-    $('resume').focus();
-  });
-  $('start-tour').addEventListener('click', async () => {
-    markDone();
-    (await import('./demo.js')).startDemo();
+    wanted = false;
+    showStart(true);
+    $('show-start').focus();
   });
   $('show-start').addEventListener('click', () => {
-    panel.hidden = false;
-    panel.scrollIntoView({ block: 'center' });
-    $('start-tour').focus({ preventScroll: true });
+    wanted = true;
+    showStart(true);
+    $('start').scrollIntoView({ block: 'center' });
+    $('start').querySelector('a').focus({ preventScroll: true });
   });
 }

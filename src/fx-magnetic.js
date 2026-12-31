@@ -7,6 +7,7 @@ import { allows, settings } from './motion-setting.js';
 const REACH = 62; // pixels around the button
 const FARTHEST = 9;
 const MAGNETS = '.button, .magnetic';
+const HOLD_STILL = '[data-precise], form, fieldset, dialog'; // drawing tools and forms
 const known = new WeakMap();
 let boxes = [];
 let measuredAt = 0;
@@ -25,7 +26,7 @@ const partsOf = (node) => {
 function measure(now) {
   if (now - measuredAt < 250) return;
   measuredAt = now;
-  boxes = [...document.querySelectorAll(MAGNETS)].map((node) => {
+  boxes = [...document.querySelectorAll(MAGNETS)].filter((node) => !node.closest(HOLD_STILL)).map((node) => {
     const part = partsOf(node);
     const box = node.getBoundingClientRect();
     const [w, h] = [node.offsetWidth, node.offsetHeight];
@@ -66,7 +67,7 @@ export function startMagnets() {
   window.addEventListener('scroll', () => { measuredAt = 0; }, { passive: true, capture: true });
   window.addEventListener('pointerdown', (e) => {
     const node = e.target.closest?.(MAGNETS);
-    if (node) partsOf(node).down = true;
+    if (node && !node.closest(HOLD_STILL)) partsOf(node).down = true;
     start(frame);
   });
   ['pointerup', 'pointercancel'].forEach((type) => window.addEventListener(type, () => {

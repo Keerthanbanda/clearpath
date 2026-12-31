@@ -64,9 +64,9 @@ dialog::backdrop { background: #12372866; backdrop-filter: blur(7px); animation:
 
 /* Moving between pages: the new page rises like an arch-shaped curtain */
 @view-transition { navigation: auto; }
-::view-transition-old(root) { animation: recede .42s cubic-bezier(.5, 0, .8, .4) both; }
-::view-transition-new(root) { animation: curtain .62s var(--out) both; }
-::view-transition-group(model-stage) { animation-duration: .6s; animation-timing-function: var(--out); }
+::view-transition-old(root) { animation: recede .3s cubic-bezier(.5, 0, .8, .4) both; }
+::view-transition-new(root) { animation: curtain .44s var(--out) both; }
+::view-transition-group(model-stage) { animation-duration: .44s; animation-timing-function: var(--out); }
 @keyframes recede { to { filter: blur(9px) brightness(1.04); transform: scale(.985); opacity: .55; } }
 @keyframes curtain { from { clip-path: inset(100% 0 0 0 round 50vw 50vw 0 0); } to { clip-path: inset(0 0 0 0 round 0); } }
 @keyframes enter { from { opacity: 0; } }

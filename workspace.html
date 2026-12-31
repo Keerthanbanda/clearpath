@@ -20,55 +20,68 @@
 <body>
   <site-header page="models"></site-header>
 
-  <main id="content" class="wrap">
-    <section class="page-top resume">
-      <div>
-        <h1 data-words>Your workspace</h1>
-        <p class="lead">Models are saved in this browser only. Clearing its website data removes them, so export the ones you want to keep.</p>
-        <div class="actions">
-          <a class="button go" id="resume" href="simulator.html"><span id="resume-text"></span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
-          <a class="button" href="studio.html?new"><span>Create a practice model</span></a>
-        </div>
+  <main id="content" class="wrap workspace">
+    <section class="desk-top">
+      <div><h1>Your workspace</h1><p class="hint">Saved in this browser only. <a href="help.html#saved">How to keep a copy</a></p></div>
+      <div class="actions">
+        <a class="button go" href="studio.html?new"><svg aria-hidden="true"><use href="#i-plus"/></svg><span>Create a project</span></a>
+        <a class="button" href="gallery.html"><svg aria-hidden="true"><use href="#i-cube"/></svg><span>Open a practice template</span></a>
       </div>
-      <a id="resume-picture" href="simulator.html" data-tilt></a>
     </section>
 
-    <section id="start" class="start" aria-labelledby="start-title" hidden>
-      <div><h2 id="start-title">New here? Pick a way in.</h2><p class="hint">Please don’t draw a real school. ClearPath is for made-up buildings.</p></div>
-      <ul>
-        <li><button type="button" id="start-tour"><b>Take the tour</b><small>About three minutes</small></button></li>
-        <li><a href="simulator.html?template=school&amp;build"><b>Run a drill</b><small>In a sample school</small></a></li>
-        <li><a href="studio.html?new"><b>Draw a plan</b><small>Or add a picture of one</small></a></li>
-      </ul>
-      <button type="button" id="start-hide" aria-label="Hide getting started"><svg aria-hidden="true"><use href="#i-close"/></svg></button>
-    </section>
+    <div class="desk">
+      <div class="desk-main">
+        <section id="start" class="start" aria-labelledby="start-title" hidden>
+          <h2 id="start-title">Start your first project</h2>
+          <p class="hint">Please don’t draw a real school. ClearPath is for made-up buildings.</p>
+          <ul>
+            <li><a href="simulator.html?template=school&amp;build"><svg aria-hidden="true"><use href="#i-play"/></svg><b>Run a drill</b><small>In a sample school</small></a></li>
+            <li><a href="studio.html?new"><svg aria-hidden="true"><use href="#i-pencil"/></svg><b>Draw a plan</b><small>Or add a picture of one</small></a></li>
+            <li><button type="button" id="start-tour"><svg aria-hidden="true"><use href="#i-compass"/></svg><b>Take the tour</b><small>About three minutes</small></button></li>
+          </ul>
+          <button type="button" id="start-hide" aria-label="Hide getting started"><svg aria-hidden="true"><use href="#i-close"/></svg></button>
+        </section>
 
-    <section id="projects-section">
-      <div class="section-head">
-        <h2>Models</h2>
-        <div class="find-models" id="find-models"><input type="search" id="search" placeholder="Find a model" aria-label="Find a model"><select id="sort" aria-label="Sort models"><option value="recent">Newest first</option><option value="name">By name</option><option value="people">Most students</option></select></div>
-        <button id="reset-data" type="button">Clear everything</button>
+        <section id="projects-section" aria-labelledby="projects-title">
+          <div class="section-head">
+            <h2 id="projects-title">Recent projects</h2>
+            <div class="find-models" id="find-models"><input type="search" id="search" placeholder="Find a project" aria-label="Find a project"><select id="sort" aria-label="Sort projects"><option value="recent">Recent first</option><option value="name">By name</option><option value="people">Most students</option></select></div>
+          </div>
+          <p id="none-found" class="hint" role="status" hidden>No project has that name.</p>
+          <ul id="projects"></ul>
+        </section>
+
+        <section aria-labelledby="gallery-title">
+          <div class="section-head"><h2 id="gallery-title">Model Gallery</h2><a href="gallery.html">See all of the buildings</a></div>
+          <ul id="previews" class="previews"></ul>
+        </section>
       </div>
-      <div id="empty" class="empty grid-paper" hidden>
-        <h3>No models yet</h3>
-        <p>Open a sample building or draw your own, and it will show up here.</p>
-      </div>
-      <p id="none-found" class="hint" hidden>No model has that name.</p>
-      <ul id="projects"></ul>
-    </section>
 
-    <section id="templates-section">
-      <div class="section-head"><h2>Model Gallery</h2><a href="gallery.html">See all of the buildings</a></div>
-      <ul id="templates"></ul>
-    </section>
-
-    <section class="glance">
-      <div><h2>Lessons</h2><p id="lessons-done"></p><progress id="lessons-bar" value="0" aria-label="Lessons finished"></progress><a id="next-lesson" href="learn.html"></a></div>
-      <div id="reports-section"><h2>Recent reports</h2><ol id="recent-reports"></ol><p id="no-reports" class="hint">None yet. <a href="report.html">Make the first one</a> to see what closing each exit does.</p></div>
-      <div><h2>Tools</h2><ul class="tool-links"><li><a href="present.html">90-second presentation</a></li><li><a href="explore.html">Model Explorer</a></li><li><a href="compare.html">TwinView</a></li><li><a href="classroom.html">Classroom Hub</a></li><li><a href="settings.html">Display settings</a></li><li><button type="button" id="show-start" class="text-button">Show getting started</button></li></ul></div>
-    </section>
-
+      <aside class="desk-side" aria-label="Progress, reports and tools">
+        <section><h2>Learning</h2><p id="lessons-done"></p><progress id="lessons-bar" value="0" aria-label="Lessons finished"></progress><a id="next-lesson" href="learn.html"></a></section>
+        <section><h2>Recently viewed</h2><ul id="viewed" class="viewed"></ul><p id="no-viewed" class="hint">Models you look at in the <a href="explore.html">Model Explorer</a> are listed here.</p></section>
+        <section><h2>Reports</h2><ol id="recent-reports"></ol><p id="no-reports" class="hint">A report shows what closing each exit does. <a href="report.html">Make the first one</a></p></section>
+        <section><h2>Tools</h2>
+          <ul class="tool-links">
+            <li><a href="simulator.html"><svg aria-hidden="true"><use href="#i-play"/></svg>Simulation Lab</a></li>
+            <li><a href="explore.html"><svg aria-hidden="true"><use href="#i-cube"/></svg>Model Explorer</a></li>
+            <li><a href="compare.html"><svg aria-hidden="true"><use href="#i-twin"/></svg>TwinView</a></li>
+            <li><a href="classroom.html"><svg aria-hidden="true"><use href="#i-book"/></svg>Classroom Hub</a></li>
+            <li><a href="present.html"><svg aria-hidden="true"><use href="#i-expand"/></svg>Presentation</a></li>
+            <li><a href="settings.html"><svg aria-hidden="true"><use href="#i-settings"/></svg>Settings</a></li>
+          </ul>
+          <p class="desk-foot"><button type="button" id="show-start" class="text-button">Show getting started</button><button type="button" id="reset-data" class="text-button">Clear everything</button></p>
+        </section>
+      </aside>
+    </div>
   </main>
+
+  <dialog id="history" aria-labelledby="history-title">
+    <h2 id="history-title"></h2>
+    <p id="history-text"></p>
+    <ul id="versions"></ul>
+    <form method="dialog" class="actions"><button value="cancel">Close</button></form>
+  </dialog>
 
   <dialog id="dialog">
     <form method="dialog">

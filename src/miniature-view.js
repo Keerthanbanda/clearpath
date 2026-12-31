@@ -3,6 +3,7 @@
 // floor plan and has nothing to do with the simulation.
 import { recoverGraphics } from './gl-recovery.js';
 import { createProgram, createSetter, createShadowMap, createTarget, createTexture } from './gl.js';
+import { usualLayers } from './model-layers.js';
 import * as shaders from './miniature-shaders.js';
 import { DEGREES, MIDDLE, cameraFor } from './miniature-camera.js';
 import { lookAt, multiply, orthographic, project } from './view3d-math.js';
@@ -10,6 +11,7 @@ import { lookAt, multiply, orthographic, project } from './view3d-math.js';
 const MODEL = new URL('../models/miniature.bin.gz', import.meta.url);
 const [HEADER, BYTES] = [20, 16];
 const SUN_REACH = 15.5;
+const TRIAL = { width: 320, height: 200, leaves: 0.45 };
 const hex = (color) => [1, 3, 5].map((i) => parseInt(color.slice(i, i + 2), 16) / 255);
 const COLORS = ['#e6dac9', '#dcc09a', '#cfa476', '#1f4633', '#8fa78a', '#4b4526', '#a99f92', '#ffe2b0',
   '#5f7f69', '#6f8d6f', '#fbf7ee', '#51463a', '#d8cbb7', '#cbb089', '#9a6a42', '#e6dcc8',
@@ -62,6 +64,9 @@ async function loadModel(onProgress) {
   return new Response(reply.body.pipeThrough(counter).pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
 }
 
+// The order the graphics card program lists them in.
+const LAYER_ORDER = ['roof', 'exterior', 'structure', 'furniture', 'landscaping', 'floor'];
+
 export class MiniatureView {
   static async open(canvas, onProgress = () => {}) {
     // The file comes first. If it can't load, the canvas is still free for the pictures.
@@ -79,7 +84,7 @@ export class MiniatureView {
       canvas, gl, turn: -0.12, tilt: 0.16, zoom: 1, pan: [0, 0], frame: [0, 0], fit: [0.94, 0.86], build: 1, leafShare: 1, sharpness: 2,
       look: { paper: 0, clay: 0, clear: 0, explode: 0, cut: 0, lines: 0 },
       light: { sun: 1, warmth: 0.5, sky: 1, lamps: 0.6, angle: 0, dapple: 1 },
-      spot: { x: 0.5, y: 0.5, power: 0 }, room: true,
+      spot: { x: 0.5, y: 0.5, power: 0 }, room: true, layers: usualLayers({ roof: 1 }),
     });
     this.openGraphics();
     recoverGraphics(canvas, async () => { this.solid = null; this.openGraphics(); this.fill(await loadModel(() => {})); });
@@ -162,6 +167,26 @@ export class MiniatureView {
     this.ratio = ratio;
   }
 
+  // Milliseconds for one small picture with half the leaves. Reading a pixel back makes
+  // the browser wait until the drawing is really done.
+  timeOnePicture() {
+    const { gl, leafShare } = this;
+    this.leafShare = TRIAL.leaves;
+    this.setSize(TRIAL.width, TRIAL.height, 1);
+    const draw = () => {
+      this.shadowKey = null;
+      const from = performance.now();
+      this.draw(0);
+      gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
+      return performance.now() - from;
+    };
+    draw(); // the first one also prepares the graphics card
+    const time = draw();
+    this.leafShare = leafShare;
+    this.resize();
+    return time;
+  }
+
   placeCamera() {
     const { canvas: { width, height }, look } = this;
     Object.assign(this, cameraFor({ ...this, aspect: width / height, explode: look.explode }));
@@ -206,7 +231,7 @@ export class MiniatureView {
 
   // The shadows only change when something moves, so they're kept between frames.
   drawShadows(shared) {
-    const key = [this.build, this.look.explode, this.look.cut, this.light.angle, this.leafShare].join();
+    const key = [this.build, this.look.explode, this.look.cut, this.light.angle, this.leafShare, ...Object.values(this.layers)].join();
     if (key === this.shadowKey) return;
     this.shadowKey = key;
     const { gl, shadow, count } = this;
@@ -239,6 +264,7 @@ export class MiniatureView {
       lampPower: light.lamps * 1.7, dapple: light.dapple * 0.62 * (1 - look.paper), clay: look.clay, paper: look.paper, clear: look.clear,
       paperColor: [0.996, 0.973, 0.937], colors: COLORS, bigger: this.leafShare < 1 ? 1.35 : 1,
       spotlight: this.spotPlace(), spotPower: this.spot.power, shadows: 0, foliage: 1, forShadow: 0,
+      shown: LAYER_ORDER.map((name) => this.layers[name]), landscaping: this.layers.landscaping,
     };
     gl.enable(gl.DEPTH_TEST);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
