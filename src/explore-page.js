@@ -3,7 +3,7 @@ import { buildSchool } from './blueprint.js';
 import { element } from './format.js';
 import { start } from './fx.js';
 import { listenForInspector } from './inspector.js';
-import { MINIATURE_FEATURES, featuresOf } from './model-features.js';
+import { MINIATURE_FEATURES, featuresOf, oneOfEach } from './model-features.js';
 import { isStill } from './motion-setting.js';
 import { registerCommands } from './palette.js';
 import { LIGHTS, MiniatureStage } from './miniature-stage.js';
@@ -12,7 +12,7 @@ import { Stage } from './stage.js';
 import { projects } from './store.js';
 import { TEMPLATES } from './templates.js';
 import { pictureOf } from './thumbnail.js';
-import { fillStylePicker } from './view-styles.js';
+import { STYLES, fillStylePicker } from './view-styles.js';
 
 const AWAKE_MILLISECONDS = 1200;
 const DOT_LIFT = 34; // pixels
@@ -20,6 +20,9 @@ const CUT_AT = 2.8; // meters
 const isPhone = window.matchMedia('(max-width: 860px)').matches; // the panels sit below the model there
 const PANELS = 740; // pixels of width the panels on both sides cover
 const VIEW = { turn: 0.16, tilt: 0.24, zoom: 1, frame: isPhone ? [-0.12, 0] : [0, -0.02], fit: isPhone ? [0.84, 0.8] : [Math.max(1 - PANELS / innerWidth, 0.4), 0.8], build: 1 };
+// Educational has a note at the top, so the model stands lower.
+const LOWER = isPhone ? {} : { frame: [0, -0.24], fit: [VIEW.fit[0], 0.62] };
+const SCHOOL_FRAME = isPhone ? [-0.94, 0.7, -0.8, 0.8] : [-0.46, 0.4, -0.66, 0.74];
 const MINIATURE = {
   id: 'miniature', kind: 'sample', name: 'ClearPath campus', facts: 'A school in miniature', people: 0, rooms: 0,
   about: 'A made-up school, built like a model you’d see in a museum. It’s here to explore, not to run drills in: the drill model only covers one floor.',
@@ -49,6 +52,8 @@ let awakeUntil = 0;
 let turning = false;
 
 const onMiniature = () => current?.id === MINIATURE.id;
+const styleNow = () => $('styles').querySelector(':checked').value;
+const learning = () => styleNow() === 'learn';
 const wake = () => { awakeUntil = performance.now() + AWAKE_MILLISECONDS; start(frameSchool); };
 
 function frameSchool(elapsed, now) {
@@ -76,15 +81,42 @@ function placeSpots() {
     dot.hidden = onMiniature() && miniature.view.look.cut > 0.5 && at[1] > CUT_AT;
     const lift = onMiniature() ? 0 : DOT_LIFT; // clear of the room names and exit signs
     dot.style.transform = `translate(${spot.x}px, ${spot.y - lift}px) translate(-50%, -50%)`;
+    if (learning() && i === chosen) drawPointer(spot, box);
   });
 }
 
+// The line from the note to the part it's about.
+function drawPointer({ x, y }, box) {
+  const note = $('idea').getBoundingClientRect();
+  const [fromX, fromY] = [note.left - box.left + note.width / 2, note.bottom - box.top];
+  const line = $('idea-line');
+  line.hidden = y < fromY;
+  line.style.transform = `translate(${fromX}px, ${fromY}px) rotate(${Math.atan2(y - fromY, x - fromX)}rad) scaleX(${Math.hypot(x - fromX, y - fromY)})`;
+}
+
 function choose(i) {
-  chosen = chosen === i ? null : i;
+  chosen = chosen === i && !learning() ? null : i; // Educational always has a note open
   const feature = features[chosen];
   $('feature-title').textContent = feature?.name ?? 'Look closer';
   $('feature-text').textContent = feature?.text ?? 'Pick a dot on the model, or a name below.';
   document.querySelectorAll('#spots button, #features button').forEach((node) => node.setAttribute('aria-pressed', String(Number(node.dataset.i) === chosen)));
+  showIdea(feature);
+}
+
+function showIdea(feature) {
+  const shown = learning() && Boolean(feature?.idea);
+  $('content').classList.toggle('learning', shown);
+  $('idea').hidden = !shown;
+  if (!shown) { $('idea-line').hidden = true; return; }
+  $('idea-count').textContent = `Idea ${chosen + 1} of ${features.length}`;
+  $('idea-term').textContent = feature.idea.term;
+  $('idea-meaning').textContent = feature.idea.meaning;
+  $('idea-example').textContent = `Here: ${feature.name}. ${feature.text}`;
+  wake();
+}
+
+function stepIdea(by) {
+  choose((chosen + by + features.length) % features.length);
 }
 
 function showFeatures() {
@@ -107,7 +139,7 @@ function showFeatures() {
     return row;
   }));
   chosen = -1;
-  choose(-1);
+  choose(learning() ? 0 : -1);
 }
 
 async function openMiniature() {
@@ -132,7 +164,7 @@ async function openMiniature() {
 function openSchool(school) {
   drill = new Simulation({ school });
   drill.students = [];
-  if (!stage) stage = new Stage(school, () => {}, { frame: isPhone ? [-0.94, 0.7, -0.8, 0.8] : [-0.46, 0.4, -0.66, 0.74] });
+  if (!stage) stage = new Stage(school, () => {}, { frame: SCHOOL_FRAME });
   else stage.setSchool(school);
   stage.setNames($('labels').getAttribute('aria-pressed') === 'true');
   stage.resize();
@@ -151,17 +183,36 @@ async function open(id, { build = true } = {}) {
   if (onMiniature()) await openMiniature();
   else openSchool(current.school);
   $('about').textContent = current.about;
-  features = onMiniature() ? (miniature ? MINIATURE_FEATURES : []) : featuresOf(current.school);
-  showFeatures();
+  refreshFeatures();
   applyStyle();
   if (build) rebuild();
   wake();
 }
 
+function refreshFeatures() {
+  const all = onMiniature() ? (miniature ? MINIATURE_FEATURES : []) : featuresOf(current.school);
+  features = learning() ? oneOfEach(all) : all;
+  showFeatures();
+}
+
+function setLabels(on) {
+  $('labels').setAttribute('aria-pressed', String(on));
+  $('spots').hidden = !on;
+  stage?.setNames(on);
+  wake();
+}
+
+function pickStyle() {
+  if (learning()) setLabels(true);
+  refreshFeatures();
+  applyStyle();
+}
+
 function applyStyle() {
-  const style = $('styles').querySelector(':checked').value;
-  if (onMiniature()) miniature?.go({ style, light });
+  const style = styleNow();
+  if (onMiniature()) miniature?.go({ style, light, frame: VIEW.frame, fit: VIEW.fit, ...(learning() ? LOWER : {}) });
   else {
+    if (stage.solid && !isPhone) stage.solid.frame = learning() ? [-0.46, 0.4, -0.72, 0.3] : SCHOOL_FRAME;
     stage.setStyle(style);
     stage.solid?.setLight(light);
   }
@@ -178,7 +229,7 @@ function reset() {
   setTurning(false);
   if (onMiniature()) {
     miniature.view.pan = [0, 0];
-    miniature.go(VIEW);
+    miniature.go({ ...VIEW, ...(learning() ? LOWER : {}) });
   } else stage.faceForward();
   wake();
 }
@@ -217,17 +268,13 @@ function showModels() {
 }
 
 function listen() {
-  fillStylePicker($('styles'), 'view', applyStyle);
+  fillStylePicker($('styles'), 'view', pickStyle, Object.entries(STYLES));
+  $('idea-back').addEventListener('click', () => stepIdea(-1));
+  $('idea-next').addEventListener('click', () => stepIdea(1));
   $('search').addEventListener('input', showModels);
   $('filter').addEventListener('change', showModels);
   $('sort').addEventListener('change', showModels);
-  $('labels').addEventListener('click', () => {
-    const on = $('labels').getAttribute('aria-pressed') !== 'true';
-    $('labels').setAttribute('aria-pressed', String(on));
-    $('spots').hidden = !on;
-    stage?.setNames(on);
-    wake();
-  });
+  $('labels').addEventListener('click', () => setLabels($('labels').getAttribute('aria-pressed') !== 'true'));
   $('orbit').addEventListener('click', () => setTurning(!turning));
   $('light').addEventListener('click', () => {
     const names = Object.keys(LIGHTS);
@@ -247,11 +294,18 @@ function listen() {
   registerCommands([
     { name: 'Reset the camera', icon: 'reset', run: reset },
     { name: 'Build this model again', icon: 'layers', run: rebuild },
+    { name: 'Educational view', icon: 'info', words: 'learn architecture ideas notes', run: startLearning },
     ...models.map((m) => ({ name: `Explore ${m.name}`, icon: 'cube', words: 'open model', run: () => open(m.id) })),
   ]);
 }
 
+function startLearning() {
+  $('styles').querySelector('[value=learn]').checked = true;
+  pickStyle();
+}
+
 listen();
+if (new URLSearchParams(location.search).get('view') === 'learn') $('styles').querySelector('[value=learn]').checked = true;
 const first = open(location.hash.slice(1), { build: false });
 showModels();
 await first;

@@ -27,10 +27,10 @@ ten steps. Nothing in it is recorded.
 | **Blueprint Studio** | Go from a drawing to a building in eight steps. Anything the reader guessed at gets a question mark until you've looked at it. Undo, redo, zoom, grid, and full keyboard control |
 | **Simulation Lab** | Run a drill, close exits or block a hallway, change what the model assumes, jump to any moment |
 | **TwinView** | Two setups with one crowd, one clock and one camera, each side in its own style, with observations worked out from the results |
-| **Model Explorer** | Four sample buildings, your own models and the campus, in seven styles: studio, blueprint, clay, transparent, cutaway, exploded and top-down |
+| **Model Explorer** | Four sample buildings, your own models and the campus, in eight styles: studio, blueprint, clay, transparent, cutaway, exploded, top-down, and an educational one with notes on ideas from architecture |
 | **Learning Lab** | Ten short lessons, with an optional quiz before and after |
 | **Accessibility Explorer** | How much farther is the walk to an exit without steps? And what else do people need? |
-| **Reports** | Close every exit once, see what changed, and print the result with its assumptions and questions to discuss |
+| **Reports** | Close every exit once, see what changed, and print the result with its assumptions and questions to discuss. Name, sort and search saved reports |
 | **Classroom Hub** | A class guide, a symbol sheet, vocabulary, a chart exercise, a worksheet and posters, for teachers or students |
 | **Technology Lab** | A diagram of every part, with a link to its code |
 | **Help** | Answers questions by searching its own topics. It isn't a chatbot, and it won't give emergency directions |
@@ -138,7 +138,8 @@ The server is Node.js and only hands out files (plus the optional Claude reader)
 - `src/activities.js` and `src/activity-tools.js` are the six basics lessons, `src/quiz.js` is the quiz, and `src/handouts.js` the class pages.
 - `src/demo-steps.js` is the guided demo. Each step presses the real buttons and waits for the real result.
 - `src/ask.js` finds the help topic that fits a question. `sw.js` keeps the offline copy.
-- `src/view-styles.js` describes the seven viewing styles.
+- `src/view-styles.js` describes the viewing styles, and `src/model-features.js` the notes on the models.
+- `src/gl-recovery.js` brings a 3D view back if the graphics card drops it. `src/report-list.js` is the list of saved reports.
 - `src/main.js` and `src/plan-panel.js` run the simulator's controls.
 - `src/fire.js` turns burning cells into walls before a run.
 - `src/exit-test.js` closes each exit for the report, inside `src/report-worker.js`.
@@ -160,13 +161,14 @@ The server is Node.js and only hands out files (plus the optional Claude reader)
 
 ## Testing
 
-`npm test` runs 109 automatic tests: the simulation, planner, plan reader, saving, undo and redo,
+`npm test` runs 115 automatic tests: the simulation, planner, plan reader, saving, undo and redo,
 lessons, quiz, help, comparisons, the server and links between pages.
 
 We also ran the app in Chromium and checked:
 
 - every page at 320, 390, 768, 1024 and 1440 pixels wide, for anything cut off or without a label
 - the guided demo from start to finish
+- the 3D views after the graphics card drops them, on purpose
 - the main pages with WebGL turned off and reduced motion on
 - offline, by stopping the server and then opening pages, reading a plan and making a report
 - printed reports, comparisons and class pages

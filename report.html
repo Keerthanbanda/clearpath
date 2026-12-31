@@ -55,7 +55,10 @@
       <p class="hint">Times are averages over simulated crowds in a made-up building. They assume people start walking 4 to 16 seconds after the alarm, which is quicker than many real drills. They don’t predict a real evacuation or show that a building is safe.</p>
       <div class="actions no-print"><a class="button go" href="worksheet.html"><span>Make a worksheet</span><svg aria-hidden="true"><use href="#arrow"/></svg></a><button class="button" type="button" data-make><span>Run the drills again</span></button></div>
     </div>
-    <section id="saved" class="no-print" hidden><h2>Saved reports</h2><ol id="saved-reports"></ol></section>
+    <section id="saved" class="no-print" hidden><h2>Saved reports</h2>
+      <div class="report-finder"><input type="search" id="find-report" placeholder="Find a report" aria-label="Find a report"><select id="report-building" aria-label="Which buildings"><option value="all">Every building</option><option value="this">Only this building</option></select><select id="report-order" aria-label="Sort reports"><option value="newest">Newest first</option><option value="building">By building</option><option value="quickest">Quickest first</option></select></div>
+      <ol id="saved-reports"></ol><p id="no-match" class="hint" hidden>No report matches.</p>
+      <p class="hint">Saved in this browser. The newest 12 for each building are kept.</p></section>
   </main>
 
   <site-footer></site-footer>

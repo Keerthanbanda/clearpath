@@ -136,6 +136,11 @@ export class Projects {
     return this.update(id, { reports: reports.slice(0, MOST_REPORTS) });
   }
 
+  // A blank name goes back to the date.
+  renameReport(id, reportId, name) {
+    return this.update(id, { reports: this.get(id).reports.map((report) => (report.id === reportId ? { ...report, name: cleanName(name, '') } : report)) });
+  }
+
   removeReport(id, reportId) {
     return this.update(id, { reports: this.get(id).reports.filter((report) => report.id !== reportId) });
   }

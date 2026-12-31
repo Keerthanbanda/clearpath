@@ -122,7 +122,7 @@ function showReports(all) {
   $('no-reports').hidden = reports.length > 0;
   $('recent-reports').replaceChildren(...reports.map((report) => {
     const item = element('li');
-    const link = element('a', report.project.name);
+    const link = element('a', report.name || report.project.name);
     link.href = `report.html?project=${report.project.id}&report=${report.id}`;
     item.append(link, element('span', `Everyone out in ${formatTime(report.exits.open.seconds)}`), element('span', dayOf(report.createdAt), 'label'));
     return item;

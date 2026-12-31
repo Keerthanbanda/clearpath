@@ -37,11 +37,23 @@
 #features button:hover { background: #ffffff8c; }
 #features [aria-pressed=true] b { background: var(--gold); }
 .details .button { width: 100%; }
-.explorer .styles { position: absolute; z-index: 2; left: 50%; bottom: 20px; transform: translateX(-50%); }
+.explorer .styles { position: absolute; z-index: 2; left: 326px; right: 20px; bottom: 20px; width: fit-content; margin: 0 auto; }
 .explorer .details { transition: transform .6s var(--out), opacity .3s, visibility 0s .4s; transform-origin: right center; }
 .explorer.wide .details { transform: translateX(40px) scale(.9); opacity: 0; visibility: hidden; }
 .explorer:not(.wide) .details { transition: transform .6s var(--out), opacity .3s; }
-@media (max-width: 1280px) and (min-width: 861px) { .explorer > :is(.gallery-panel, .details) { width: 240px; } .explorer .styles span { padding: 0 9px; font-size: 14.5px; } }
+.idea { position: absolute; z-index: 2; left: calc(50% - 26px); top: 20px; width: clamp(300px, calc(100% - 760px), 620px); padding: 14px 20px 16px; border-radius: 18px; background: var(--forest); color: var(--porcelain); transform: translateX(-50%); }
+.idea[hidden], #idea-line[hidden] { display: none; }
+.idea h2 { margin-top: 2px; color: inherit; font-size: 27px; }
+.idea p { font-size: 16px; line-height: 1.4; }
+.idea :is(.label, .hint) { color: var(--sand); }
+.idea .hint { margin-top: 6px; font-size: 15px; }
+.idea-steps { display: flex; gap: 8px; margin-top: 12px; }
+.idea-steps button { min-height: 44px; border-color: #ffffff59; background: none; color: inherit; }
+.idea-steps button:hover { background: #ffffff1f; }
+#idea-line { position: absolute; left: 0; top: -1px; width: 1px; height: 2px; background: var(--gold); transform-origin: 0 50%; pointer-events: none; }
+.learning :is(#feature-title, #feature-text) { display: none; }
+.learning #spots [aria-pressed=false] span { display: none; }
+@media (max-width: 1280px) and (min-width: 861px) { .explorer > :is(.gallery-panel, .details) { width: 240px; } .explorer .styles { left: 270px; right: 10px; } .explorer .details { max-height: calc(100% - 96px); } .explorer .styles span { padding: 0 7px; font-size: 14px; } .explorer.learning .details { display: none; } .idea { left: calc(50% + 90px); width: clamp(300px, calc(100% - 400px), 620px); } }
 @media (max-width: 860px) {
   .explorer { height: auto; overflow: visible; }
   .viewport { position: relative; height: 360px; overflow: hidden; }
@@ -49,8 +61,10 @@
   .explorer .tool-rail button { width: 40px; min-height: 40px; }
   #spots button { width: 26px; min-height: 26px; font-size: 13px; }
   #spots span { display: none; }
+  .idea { position: static; width: auto; margin: 10px; transform: none; }
+  #idea-line { display: none; }
   #inspector-toggle, .explorer #zoom-in, .explorer #zoom-out { display: none; }
-  .explorer .styles { position: static; transform: none; flex-wrap: nowrap; overflow-x: auto; margin: 10px; }
+  .explorer .styles { position: static; width: auto; flex-wrap: nowrap; overflow-x: auto; margin: 10px; }
   .explorer > :is(.gallery-panel, .details) { position: static; width: auto; max-height: none; margin: 10px; }
 }
 .poster { background: url(models/miniature/poster.webp) 80% / cover; }

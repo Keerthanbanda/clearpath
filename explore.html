@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Model Explorer | ClearPath</title>
-  <meta name="description" content="Look around and inside made-up buildings in seven viewing styles.">
+  <meta name="description" content="Look around and inside made-up buildings in eight viewing styles.">
   <meta name="theme-color" content="#122f21">
   <link rel="icon" href="samples/icon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -22,9 +22,15 @@
     <div class="viewport" id="viewport">
       <canvas id="miniature-view" tabindex="0" role="img" aria-label="The ClearPath campus, a made-up school, in 3D. Drag or use the arrow keys to turn it."></canvas>
       <div id="school-space" hidden><canvas id="map" hidden></canvas><canvas id="map3d" aria-hidden="true"></canvas><canvas id="labels3d" tabindex="0" role="img" aria-label="The building in 3D. Drag or use the arrow keys to turn it."></canvas></div>
+      <i id="idea-line" hidden></i>
       <div id="spots"></div>
       <div class="loader" id="loader" role="status"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="guides" pathLength="1" d="M0 22h24M12-1v24M1.6 0v23M22.4 0v23M0 8.6h24"/><path class="solid" d="M12 1.6 1.6 8.6V22h6.2v-8.2a4.2 4.2 0 0 1 8.4 0V22h6.2V8.6z"/><path pathLength="1" d="M12 1.6 1.6 8.6V22h6.2v-8.2a4.2 4.2 0 0 1 8.4 0V22h6.2V8.6z"/></svg><span id="loader-text">Loading the model</span></div>
     </div>
+
+    <section id="idea" class="idea" aria-label="An idea from architecture" hidden>
+      <div aria-live="polite"><p id="idea-count" class="label"></p><h2 id="idea-term"></h2><p id="idea-meaning"></p><p id="idea-example" class="hint"></p></div>
+      <div class="idea-steps"><button type="button" id="idea-back">Back</button><button type="button" id="idea-next">Next idea</button></div>
+    </section>
 
     <section class="gallery-panel" aria-label="Models" data-liquid>
       <h1>Model Explorer</h1>

@@ -82,6 +82,17 @@ test('a full browser storage reports failure instead of crashing', () => {
   assert.equal(projects.saved, false);
 });
 
+test('a saved report can be named, and a blank name goes back to the date', () => {
+  const projects = setUp();
+  const { id } = projects.create({ name: 'A', ...TEMPLATES[0].create() });
+  projects.addReport(id, { number: 1 });
+  const [report] = projects.get(id).reports;
+  projects.renameReport(id, report.id, '  Before the new door  ');
+  assert.equal(projects.get(id).reports[0].name, 'Before the new door');
+  projects.renameReport(id, report.id, '   ');
+  assert.equal(projects.get(id).reports[0].name, '');
+});
+
 test('only the newest reports are kept', () => {
   const projects = setUp();
   const { id } = projects.openTemplate('school');

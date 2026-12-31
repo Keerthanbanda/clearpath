@@ -6,6 +6,7 @@ import { element, formatTime } from './format.js';
 import { lineChart } from './line-chart.js';
 import { countTo } from './motion.js';
 import { assumptionsOf } from './observations.js';
+import { showReportList } from './report-list.js';
 import { DONE, play as playSound } from './sound.js';
 import { fillModelPicker, openCurrent, projects } from './store.js';
 import { pictureOf } from './thumbnail.js';
@@ -119,24 +120,11 @@ function showReport(report) {
 }
 
 function showList(current) {
-  const reports = savedReports();
-  $('saved').hidden = reports.length === 0;
-  $('saved-reports').replaceChildren(...reports.map((report) => {
-    const item = element('li');
-    const link = element('a', new Date(report.createdAt).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' }));
-    link.href = `?project=${project.id}&report=${report.id}`;
-    if (report.id === current) link.setAttribute('aria-current', 'true');
-    const remove = element('button', 'Delete');
-    remove.type = 'button';
-    remove.setAttribute('aria-label', `Delete the report from ${link.textContent}`);
-    remove.addEventListener('click', () => {
-      projects.removeReport(project.id, report.id);
-      if (report.id === current) location.search = `?project=${project.id}`;
-      else showList(current);
-    });
-    item.append(link, element('span', `Everyone out in ${formatTime(report.exits.open.seconds)}`), remove);
-    return item;
-  }));
+  const parts = { box: $('saved'), list: $('saved-reports'), search: $('find-report'), order: $('report-order'), building: $('report-building'), none: $('no-match') };
+  showReportList(parts, projects, {
+    project: project.id, current,
+    onDelete: ({ id, projectId }) => { if (id === current && projectId === project.id) location.search = `?project=${project.id}`; },
+  });
 }
 
 function make() {

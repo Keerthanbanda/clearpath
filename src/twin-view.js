@@ -7,7 +7,7 @@ import { openRenderer3D } from './renderer3d-soft.js';
 import { TICK_SECONDS } from './simulation.js';
 import { turnByDragging } from './stage.js';
 import { isStill } from './motion-setting.js';
-import { STYLES } from './view-styles.js';
+import { everyStyle } from './view-styles.js';
 
 const LONGEST_FRAME = 0.1;
 const FLAT_SECONDS = 0.8;
@@ -33,7 +33,7 @@ function createLane(letter) {
 function stylePicker(letter, onPick) {
   const label = element('label', '', 'lane-style');
   const select = element('select');
-  select.append(...Object.entries(STYLES).map(([id, { name }]) => new Option(name, id)));
+  select.append(...everyStyle.map(([id, { name }]) => new Option(name, id)));
   select.addEventListener('change', () => onPick(select.value));
   label.append(element('span', `View ${letter} as`), select);
   return label;

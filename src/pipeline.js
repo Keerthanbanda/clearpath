@@ -19,7 +19,7 @@ export const PIPELINE = [
     more: 'The random choices come from a numbered seed, so the same setup always gives the same drill. That’s how the timeline can jump to any moment: it runs the drill again up to that point.', files: ['src/simulation.js', 'src/recording.js', 'src/planner.js'] },
   { id: 'rendering', name: 'Draw it in 3D', art: 'M32 9L54 21V43L32 55L10 43V21ZM10 21L32 33L54 21M32 33V55',
     short: 'Our own 3D code draws the walls, light and shadows on the graphics chip. No game engine.',
-    more: 'It uses WebGL2. If the browser doesn’t have it, a second renderer sorts the shapes from back to front and paints them on a normal canvas. The seven styles only change the drawing, never the drill.', files: ['src/renderer3d.js', 'src/renderer3d-soft.js', 'src/shaders.js', 'src/view-styles.js'] },
+    more: 'It uses WebGL2. If the browser doesn’t have it, a second renderer sorts the shapes from back to front and paints them on a normal canvas. The viewing styles only change the drawing, never the drill.', files: ['src/renderer3d.js', 'src/renderer3d-soft.js', 'src/shaders.js', 'src/view-styles.js'] },
   { id: 'charts', name: 'Measure and chart', art: 'M12 10V50H54M16 44C28 43 28 20 40 18L52 17',
     short: 'One crowd can be lucky, so ClearPath runs several and takes the average.',
     more: 'Comparisons use five crowds and reports use six. The runs happen in a background worker, so the page doesn’t freeze.', files: ['src/drill.js', 'src/exit-test.js', 'src/observations.js', 'src/line-chart.js'] },
