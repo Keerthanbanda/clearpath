@@ -84,3 +84,6 @@ dialog::backdrop { background: #122f2166; backdrop-filter: blur(7px); animation:
 [data-motion=still]::view-transition-group(*), [data-motion=still]::view-transition-old(*), [data-motion=still]::view-transition-new(*) { animation: none !important; }
 [data-motion=still] :is([data-arrive], [data-words] .word > span) { opacity: 1 !important; transform: none !important; }
 [data-motion=still] .glass-drop { display: none; }
+
+/* Shown on top of a 3D view that stopped working. */
+.graphics-notice { position: absolute; z-index: 3; left: 50%; top: 50%; display: grid; justify-items: center; gap: 12px; width: min(340px, calc(100% - 32px)); padding: 20px 24px; border: 1px solid var(--sand); border-radius: 18px; background: var(--porcelain); color: var(--ink); text-align: center; transform: translate(-50%, -50%); }

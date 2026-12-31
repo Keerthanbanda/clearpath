@@ -23,7 +23,8 @@ export class HomeScene {
       scene.wake();
       parts.box.classList.add('ready');
       parts.box.classList.toggle('pictures', Boolean(scene.stage.view.isPictures));
-      parts.miniature.addEventListener('webglcontextlost', (e) => { e.preventDefault(); parts.box.classList.remove('ready'); });
+      parts.miniature.addEventListener('webglcontextlost', () => { parts.box.classList.remove('ready'); });
+      parts.miniature.addEventListener('recovered', () => parts.box.classList.add('ready'));
     } catch (error) {
       console.warn(error.message); // the still picture behind the canvas stays
       parts.box.classList.add('still-picture');

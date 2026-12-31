@@ -1,6 +1,7 @@
 // The school miniature: a decorative model for the home page and Model Explorer.
 // It was sculpted by tools/miniature and is lit and drawn live here. It isn't a
 // floor plan and has nothing to do with the simulation.
+import { recoverGraphics } from './gl-recovery.js';
 import { createProgram, createSetter, createShadowMap, createTarget, createTexture } from './gl.js';
 import * as shaders from './miniature-shaders.js';
 import { DEGREES, MIDDLE, cameraFor } from './miniature-camera.js';
@@ -77,6 +78,12 @@ export class MiniatureView {
       light: { sun: 1, warmth: 0.5, sky: 1, lamps: 0.6, angle: 0, dapple: 1 },
       spot: { x: 0.5, y: 0.5, power: 0 }, room: true,
     });
+    this.openGraphics();
+    recoverGraphics(canvas, async () => { this.solid = null; this.openGraphics(); this.fill(await loadModel(() => {})); });
+  }
+
+  openGraphics() {
+    const { gl } = this;
     const program = (vertex, fragment) => {
       const made = createProgram(gl, vertex, fragment);
       return createSetter(gl, made);

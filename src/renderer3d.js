@@ -13,6 +13,7 @@ import { getRoutes, walkingPath } from './routes.js';
 import {
   DEPTH_FRAGMENT, DEPTH_VERTEX, FLOOR_FRAGMENT, FLOOR_VERTEX, SCHOOL_LIGHTS, SOLID_FRAGMENT, SOLID_VERTEX,
 } from './shaders.js';
+import { recoverGraphics } from './gl-recovery.js';
 import { blendLook, lookOf, sameLook } from './view-styles.js';
 import { boxShape, personShape } from './shapes3d.js';
 import { SIGN_GREEN, SIGN_PIXELS, SIGN_RED } from './signs.js';
@@ -63,6 +64,7 @@ export class Renderer3D {
     Object.assign(this, { canvas, labels, showNames, signs, frame, flatFrame, flat: 0, build: 1, furniture: 1, look: lookOf('studio'), lookGoal: lookOf('studio'), light: morning, lightGoal: morning });
     this.context = labels.getContext('2d');
     this.openGraphics();
+    if (this.gl) recoverGraphics(canvas, () => { this.openGraphics(); this.drawPlanPicture(); });
     this.setSchool(school);
   }
 

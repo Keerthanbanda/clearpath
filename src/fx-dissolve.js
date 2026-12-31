@@ -3,6 +3,7 @@
 // far along it is, so scrolling can drive it forward and backward.
 import { clamp, smooth } from './fx.js';
 import { canUseWebGL2, createProgram, createSetter, createTexture } from './gl.js';
+import { recoverGraphics } from './gl-recovery.js';
 import { quality, settings } from './motion-setting.js';
 
 const VERTEX = `#version 300 es
@@ -46,7 +47,16 @@ class GraphicsDissolve {
   constructor(canvas) {
     const gl = canvas.getContext('webgl2', { alpha: true, premultipliedAlpha: true });
     if (!gl) throw new Error('The particle effect needs WebGL2');
-    Object.assign(this, { canvas, gl, set: createSetter(gl, createProgram(gl, VERTEX, FRAGMENT)), pictures: [createTexture(gl, gl.LINEAR), createTexture(gl, gl.LINEAR)], points: gl.createVertexArray() });
+    Object.assign(this, { canvas, gl });
+    this.openGraphics();
+    recoverGraphics(canvas, () => this.openGraphics(), { quiet: true });
+  }
+
+  openGraphics() {
+    const { gl } = this;
+    this.set = createSetter(gl, createProgram(gl, VERTEX, FRAGMENT));
+    this.pictures = [createTexture(gl, gl.LINEAR), createTexture(gl, gl.LINEAR)];
+    this.points = gl.createVertexArray();
   }
 
   // Pictures are canvases the same shape as this one. `null` means nothing there.
