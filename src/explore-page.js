@@ -384,7 +384,8 @@ function startLearning() {
 }
 
 listen();
-if (new URLSearchParams(location.search).get('view') === 'learn') $('styles').querySelector('[value=learn]').checked = true;
+const asked = new URLSearchParams(location.search).get('view'); // a link can open a style
+if (Object.hasOwn(STYLES, asked ?? '')) $('styles').querySelector(`[value=${asked}]`).checked = true;
 const first = open(location.hash.slice(1), { build: false });
 showModels();
 await first;

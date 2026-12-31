@@ -33,7 +33,7 @@ Neither one is a recording, and both work without the internet after a first vis
 | **Simulation Lab** | Run a drill, close exits or block a hallway, change what the model assumes, jump to any moment |
 | **TwinView** | Two setups with one crowd, one clock and one camera, each side in its own style, with observations worked out from the results |
 | **Workspace** | Your models, reports, lessons and recently viewed buildings. Each map keeps up to eight earlier versions to go back to |
-| **Model Gallery** | Seven made-up buildings, from a small classroom building to a library, sorted by type |
+| **Model Gallery** | Seven made-up buildings, from a small classroom building to a library, sorted by type, and the campus in four styles |
 | **Model Explorer** | The gallery's buildings, your own models and the campus, in eight styles: studio, blueprint, clay, transparent, cutaway, exploded, top-down, and an educational one with notes on ideas from architecture. Eight layers can be taken off one at a time, and any view can be saved as a picture |
 | **Learning Lab** | Ten short lessons, a review of what you've finished, and an optional quiz before and after |
 | **Inclusive Design Lab** | Change a ramp, a sign, an alarm, a door and a screen to see who each version leaves out, then compare the walk to an exit with and without steps |
@@ -166,7 +166,7 @@ The server is Node.js and only hands out files (plus the optional Claude reader)
 - `src/present-timeline.js` says what the presentation shows at each second, and `src/present-scenes.js` runs the real parts it shows.
 - `src/design-topics.js` holds the sums and questions of the Inclusive Design Lab, and `src/design-lab.js` draws them.
 - `src/lesson-list.js` joins every lesson into one list for the review page and the reports. `src/saved-data.js` removes saved work.
-- `src/templates.js` describes the seven gallery buildings. `src/trace-show.js` reads the sample plan live for three different pages.
+- `src/templates.js` describes the seven gallery buildings, and `src/campus-views.js` shows the campus in four styles. `src/trace-show.js` reads the sample plan live for three different pages.
 - The home page is one scroll. `src/home-scroll.js` works out what to show at each scroll position, `src/home-scene.js`
   draws it, and the other `src/home-*.js` files run one chapter each. `src/fx-dissolve.js` turns one model into the next in small pieces.
 - Browsers without WebGL2 still get a picture. `src/renderer3d-soft.js` draws the school models on a normal 2D canvas, and
@@ -192,7 +192,7 @@ The server is Node.js and only hands out files (plus the optional Claude reader)
 
 ## Testing
 
-`npm test` runs 159 automatic tests: the simulation, planner, plan reader, saving, undo and redo,
+`npm test` runs 160 automatic tests: the simulation, planner, plan reader, saving, undo and redo,
 lessons, quiz, help, comparisons, the server and links between pages.
 
 We also ran the app in Chromium and checked:

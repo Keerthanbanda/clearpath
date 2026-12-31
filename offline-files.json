@@ -42,6 +42,7 @@
   "src/ask.js",
   "src/blueprint.js",
   "src/building-items.js",
+  "src/campus-views.js",
   "src/classroom-page.js",
   "src/clean-picture.js",
   "src/compare-page.js",

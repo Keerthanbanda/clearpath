@@ -20,23 +20,30 @@
 .building-ways .button { min-height: 48px; padding: 0 20px; }
 .building-ways a:not(.button) { padding: 10px 0; font-weight: 600; }
 
-/* The room: a wall, a floor, and a white stand under each model */
-.stand { position: relative; display: block; height: clamp(230px, 21vw, 310px); overflow: hidden; border-radius: 16px; background: linear-gradient(#e9ecdf, #d9ddca); }
-.stand::before { content: ""; position: absolute; inset: 24% 5% 0; background: linear-gradient(#f6f1e7, #fffdf8 82%, #e8dfcf 82%, #efe7d9); clip-path: polygon(11% 0, 89% 0, 100% 82%, 100% 100%, 0 100%, 0 82%); }
-.stand::after { content: ""; position: absolute; inset: 42% 17% 14%; border-radius: 50%; background: #3b2c1840; filter: blur(14px); }
-.stand img { position: absolute; z-index: 1; left: 50%; bottom: 12%; width: auto; height: 82%; max-width: none; transform: translateX(-50%); transition: transform .7s var(--out); }
+/* The room: a wall with light from above, a floor, and a white stand under each model */
+.stand { --front: 48px; position: relative; display: block; height: clamp(230px, 21vw, 310px); overflow: hidden; border-radius: 16px; background: radial-gradient(75% 80% at 50% -12%, #fffdf6, #fffdf600), linear-gradient(#dfe4d3, #e6eadb 58%, #cdd3bf 58%, #d9decb); }
+.stand::before, .stand::after { content: ""; position: absolute; left: 4%; right: 4%; }
+.stand::before { top: 17%; bottom: var(--front); background: linear-gradient(#efe9dd, #fffefb); clip-path: polygon(10% 0, 90% 0, 100% 100%, 0 100%); }
+.stand::after { bottom: 0; height: var(--front); background: linear-gradient(#ebe2d2, #f3ecdf); box-shadow: inset 0 1px #fffefb; }
+.plaque { position: absolute; z-index: 2; inset: auto 6% 0; display: grid; place-items: center; height: var(--front); color: #3f5146; font-size: 15px; font-weight: 600; text-align: center; }
+.stand img { position: absolute; z-index: 1; left: 50%; bottom: calc(var(--front) + 1%); width: auto; height: 78%; max-width: none; filter: drop-shadow(0 9px 7px #3b2c1859); transform: translateX(-50%); transition: transform .7s var(--out); }
 .stand img:not([src]) { visibility: hidden; }
-.stand:hover img { transform: translate(-50%, -6px); }
+.stand:hover img { transform: translate(-50%, -5px); }
 
-.campus { grid-column: span 2; display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: 0 clamp(20px, 2.4vw, 36px); }
+/* The featured school. Its pictures already have a shadow, which fades out before the edge. */
+.campus { grid-column: span 2; display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 0 clamp(20px, 2.4vw, 36px); }
 .campus .stand { height: 100%; min-height: clamp(260px, 25vw, 380px); }
-.campus .stand::before { inset: 60% 4% 0; background: linear-gradient(#f6f1e7, #fffdf8 34%, #e8dfcf 34%, #efe7d9); clip-path: polygon(5% 0, 95% 0, 100% 34%, 100% 100%, 0 100%, 0 34%); }
-.campus .stand::after { inset: 62% 12% 26%; }
-.campus .stand img { bottom: 19%; width: 100%; height: auto; }
+.campus .stand::before { top: 58%; clip-path: polygon(6% 0, 94% 0, 100% 100%, 0 100%); }
+.campus .stand img { bottom: calc(var(--front) + 1%); width: 100%; height: auto; filter: none; -webkit-mask-image: linear-gradient(#000 84%, #0000 97%); mask-image: linear-gradient(#000 84%, #0000 97%); transition: transform .7s var(--out), opacity .45s; }
+.campus .stand img.arriving { opacity: 0; }
 .campus > div { justify-content: center; padding: 0; }
 .campus h2 { font-size: clamp(30px, 2.8vw, 42px); }
 .campus p { margin-top: 12px; }
-.campus .building-ways { margin-top: 10px; }
+.campus-views { display: grid; grid-template-columns: repeat(2, minmax(0, 150px)); margin-top: 18px; }
+.campus-views legend { margin-bottom: 8px; padding: 0; font-weight: 600; }
+.campus-views span { justify-content: center; padding: 0 8px; font-size: 16px; }
+.campus .campus-note { min-height: 3em; margin-top: 8px; }
+.campus .building-ways { margin-top: 0; padding-top: 4px; }
 
 @media (max-width: 1000px) {
   #buildings { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -45,6 +52,6 @@
 @media (max-width: 620px) {
   #buildings { grid-template-columns: minmax(0, 1fr); gap: 34px; }
   .campus { grid-column: auto; display: flex; }
-  .stand, .campus .stand { flex: none; height: 62vw; min-height: 0; }
+  .stand, .campus .stand { --front: 38px; flex: none; height: 62vw; min-height: 0; }
   .campus > div { padding-top: 16px; }
 }

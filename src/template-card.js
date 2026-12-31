@@ -14,7 +14,7 @@ export function templateCard(template) {
   // The button below goes to the same place, so the picture isn't announced twice.
   const stand = Object.assign(element('a', '', 'stand'), { href: `explore.html#${template.id}`, tabIndex: -1 });
   stand.setAttribute('aria-hidden', 'true');
-  stand.append(laterImage(school, template.name));
+  stand.append(laterImage(school, template.name), element('span', factsOf(school), 'plaque'));
   const words = element('div');
   const open = Object.assign(element('a', 'Look around', 'button'), { href: `explore.html#${template.id}` });
   const run = Object.assign(element('a', 'Run a drill'), { href: `simulator.html?template=${template.id}&build` });
@@ -22,7 +22,7 @@ export function templateCard(template) {
   run.setAttribute('aria-label', `Run a drill: ${template.name}`);
   const ways = element('div', '', 'building-ways');
   ways.append(open, run);
-  words.append(element('h2', template.name), element('p', template.about), element('small', factsOf(school), 'label'), ways);
+  words.append(element('h2', template.name), element('p', template.about), element('small', factsOf(school), 'visually-hidden'), ways);
   item.append(stand, words);
   return item;
 }

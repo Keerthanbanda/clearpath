@@ -1,7 +1,9 @@
 // The 3D models: materials, furniture, planting, layers, and the pictures that stand in for live 3D.
 import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
 import test from 'node:test';
 import { buildSchool } from '../src/blueprint.js';
+import { CAMPUS_VIEWS, linkTo, pictureOf } from '../src/campus-views.js';
 import { findFurniture, findLandscape, kindOfRoom } from '../src/furnish.js';
 import { dustAt } from '../src/fx-dust.js';
 import { COLORS, KINDS, PAINT, splitKind, withKind } from '../src/materials.js';
@@ -12,6 +14,7 @@ import { fileNameOf } from '../src/model-picture.js';
 import { noteModel, recentModels } from '../src/recent-models.js';
 import { TEMPLATES } from '../src/templates.js';
 import { STATUS, statusOf } from '../src/view-status.js';
+import { STYLES } from '../src/view-styles.js';
 
 const PLAIN = { paper: 0, clay: 0, clear: 0, explode: 0, cut: 0, lines: 0 };
 const DAY = { sky: 1 };
@@ -150,4 +153,12 @@ test('dust in the Reveal depends only on how far the school is built, so it play
   assert.ok(dustAt(0.45).length > 5, 'some gold dust while the walls rise');
   assert.ok(dustAt(0.8).some(({ leaf }) => leaf), 'some leaves when the trees arrive');
   for (const quiet of [0, 0.3, 1]) assert.equal(dustAt(quiet).length, 0, `nothing in the air at ${quiet}`);
+});
+
+test('each view of the featured school has a picture and opens the same style in the Explorer', () => {
+  for (const view of Object.keys(CAMPUS_VIEWS)) {
+    assert.ok(existsSync(new URL(`../${pictureOf(view)}`, import.meta.url)), `${view} has a picture`);
+    assert.ok(STYLES[view], `the Explorer knows ${view}`);
+    assert.match(linkTo(view), /#miniature$/);
+  }
 });
