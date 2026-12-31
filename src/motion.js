@@ -6,6 +6,7 @@ import { startSurfaces } from './fx-surface.js';
 import { startScrolling, watchArrivals } from './fx-type.js';
 import { hasFinePointer } from './motion-setting.js';
 import { TAP, play } from './sound.js';
+import { startTooltips } from './tooltips.js';
 
 export { countTo, watchArrivals } from './fx-type.js';
 
@@ -21,3 +22,4 @@ startScrolling();
 document.addEventListener('change', (e) => { if (e.target.matches('input, select')) play(TAP); });
 document.documentElement.classList.add('can-arrive');
 watchArrivals();
+startTooltips();

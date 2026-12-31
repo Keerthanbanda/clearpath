@@ -3,6 +3,7 @@ import { element, formatTime } from './format.js';
 import { isStill } from './motion-setting.js';
 import { Scenes } from './present-scenes.js';
 import { LENGTH, PARTS, partAt, startOf, stepFrom } from './present-timeline.js';
+import { startTooltips } from './tooltips.js';
 
 const $ = (id) => document.getElementById(id);
 const sections = [...document.querySelectorAll('.part')];
@@ -101,3 +102,4 @@ document.addEventListener('visibilitychange', () => { last = performance.now(); 
 
 setPlaying(playing);
 scenes.load().then(draw);
+startTooltips();

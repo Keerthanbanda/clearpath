@@ -240,3 +240,7 @@ footer .built { grid-column: 1 / -1; padding-top: 18px; border-top: 1px solid #f
   tr, figure { break-inside: avoid; }
 }
 @media print { .crumbs, .glass-drop, .fx-layer, .fx-pieces { display: none !important; } }
+.tooltip { position: fixed; inset: auto; margin: 0; padding: 6px 11px; max-width: 240px; border: 0; border-radius: 6px; background: var(--ink); color: var(--porcelain); font: 600 calc(14px * var(--text-size))/1.3 var(--sans); pointer-events: none; }
+@media (prefers-reduced-motion: no-preference) { .tooltip:popover-open { animation: tip-in .16s var(--out); } }
+@keyframes tip-in { from { opacity: 0; } }
+@media print { .tooltip { display: none; } }

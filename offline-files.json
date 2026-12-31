@@ -155,6 +155,7 @@
   "src/template-card.js",
   "src/templates.js",
   "src/thumbnail.js",
+  "src/tooltips.js",
   "src/trace-demo.js",
   "src/trace-show.js",
   "src/trace.js",

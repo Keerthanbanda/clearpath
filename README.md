@@ -184,7 +184,7 @@ The server is Node.js and only hands out files (plus the optional Claude reader)
 
 ## Testing
 
-`npm test` runs 134 automatic tests: the simulation, planner, plan reader, saving, undo and redo,
+`npm test` runs 138 automatic tests: the simulation, planner, plan reader, saving, undo and redo,
 lessons, quiz, help, comparisons, the server and links between pages.
 
 We also ran the app in Chromium and checked:

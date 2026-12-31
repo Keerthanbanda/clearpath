@@ -78,7 +78,7 @@ tbody th { width: 25%; font-weight: 800; font-size: 19px; }
 .poster-top { display: flex; align-items: center; gap: 18px; padding: 16px 20px; background: var(--green); color: var(--white); }
 .poster-top svg { flex: none; width: 84px; height: 84px; }
 .poster-room { font-size: 19px; font-weight: 600; }
-.poster h2 { font-size: 36px; }
+.poster h2 { font-size: 36px; color: inherit; }
 .poster-map { display: grid; place-items: center; height: 330px; margin: 18px; }
 .poster-practice { align-self: start; margin-left: auto; padding: 5px 11px 2px; border: 2px solid var(--mint); font-weight: 800; }
 .poster-notes { display: grid; grid-template-columns: 1fr 1fr; margin-top: auto; border-top: 2px solid var(--ink); }
