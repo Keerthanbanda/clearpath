@@ -52,9 +52,16 @@
 
     <div class="settings-layout">
       <div>
-        <section><h2>3D graphics</h2>
+        <section id="graphics"><h2>3D graphics</h2>
           <fieldset class="choice-row" data-choice><legend>Quality</legend><div class="switch"><label><input type="radio" name="quality" value="auto"><span>Automatic</span></label><label><input type="radio" name="quality" value="low"><span>Low</span></label><label><input type="radio" name="quality" value="medium"><span>Medium</span></label><label><input type="radio" name="quality" value="high"><span>High</span></label></div></fieldset>
           <p class="hint">Lower quality helps older computers and saves battery.</p>
+          <fieldset class="choice-row" data-choice><legend>Show the ClearPath campus as</legend><div class="switch"><label><input type="radio" name="campus" value="auto"><span>Whatever works</span></label><label><input type="radio" name="campus" value="live"><span>Live 3D</span></label><label><input type="radio" name="campus" value="pictures"><span>Pictures</span></label></div></fieldset>
+          <p class="hint">Pictures use less battery, but you can’t tilt them or take them apart. Practice buildings are always live.</p>
+        </section>
+        <section id="graphics-check"><h2>Check your graphics</h2>
+          <p>If a model looks different from what you expected, this finds out why. It draws the real models once on this computer. Nothing is sent anywhere.</p>
+          <p class="run-row"><button type="button" id="check-graphics">Check my graphics</button><span id="check-note" role="status"></span></p>
+          <div id="graphics-report" hidden></div>
         </section>
         <section id="offline"><h2>Without the internet</h2>
           <p>After your first visit, this browser keeps a copy of every page. The campus model and the part that reads room names are bigger, so they’re only saved if you ask.</p>
@@ -62,9 +69,12 @@
           <progress id="save-bar" max="1" value="0" aria-label="Files saved" hidden></progress>
         </section>
         <section class="remove-all" id="saved-data"><h2>What’s saved here</h2>
-          <p>Your models, reports, finished lessons and settings are kept in this browser and nowhere else. On a shared computer, remove them when you’re done.</p>
+          <p>Your projects, notes, kept pictures, reports, finished lessons and settings are kept in this browser and nowhere else. On a shared computer, remove them when you’re done.</p>
+          <p id="saved-now" class="hint"></p>
+          <p class="run-row"><button type="button" id="export-all">Download my projects</button><span id="export-note" role="status"></span></p>
+          <p class="hint">The file holds maps, names and notes. Pictures and reports aren’t in it.</p>
           <p class="run-row"><button type="button" id="remove-all">Remove everything saved</button><span id="remove-note" role="status"></span></p>
-          <div class="sure" id="remove-sure" role="group" aria-labelledby="remove-question" hidden><p id="remove-question"><b>Remove every model, report and finished lesson? This can’t be undone.</b></p><p class="run-row"><button type="button" id="remove-yes">Yes, remove it all</button><button type="button" id="remove-no">Keep my work</button></p></div>
+          <div class="sure" id="remove-sure" role="group" aria-labelledby="remove-question" hidden><p id="remove-question"><b>Remove every project, picture, report and finished lesson? This can’t be undone.</b></p><p class="run-row"><button type="button" id="remove-yes">Yes, remove it all</button><button type="button" id="remove-no">Keep my work</button></p></div>
         </section>
         <p class="run-row"><button type="button" id="reset">Reset every setting</button><span id="reset-note" role="status"></span></p>
       </div>

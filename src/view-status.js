@@ -2,6 +2,7 @@
 // explain more and, when live 3D is missing, to try it again.
 import { element } from './format.js';
 import { askForLiveAnyway, graphicsKind } from './gl.js';
+import { changeSettings } from './motion-setting.js';
 
 const CAN = 'You can turn them, zoom in and change the style. Tilting needs live 3D.';
 export const STATUS = {
@@ -9,6 +10,7 @@ export const STATUS = {
   none: { name: 'Preview pictures', text: `This browser can’t draw live 3D, so these are pictures of the same model, taken ahead of time. ${CAN}`, tip: 'Turning on “hardware acceleration” in the browser’s settings often fixes it.', button: 'Try live 3D again' },
   slow: { name: 'Preview pictures', text: `Live 3D would be very slow on this computer, so these are pictures of the same model, taken ahead of time. ${CAN}`, button: 'Use live 3D anyway' },
   failed: { name: 'Preview pictures', text: `Live 3D stopped with an error, so these are pictures of the same model, taken ahead of time. ${CAN}`, button: 'Try live 3D again' },
+  chosen: { name: 'Preview pictures', text: `You chose pictures in Settings, so these were taken of the same model ahead of time. ${CAN}`, button: 'Use live 3D again' },
   still: { name: 'Still picture', text: 'The model couldn’t be loaded, so this is one picture of it. It doesn’t move.', button: 'Load the model again' },
 };
 export const statusOf = (stage) => (!stage ? 'still' : stage.view.isPictures ? stage.view.why : 'live');
@@ -37,6 +39,7 @@ export function showViewStatus(box, stage) {
   });
   document.addEventListener('pointerdown', (event) => { if (!box.contains(event.target)) open(false); });
   if (button) more.append(retryButton(id, button));
+  if (id !== 'live') more.append(Object.assign(element('a', 'Check your graphics'), { href: 'settings.html#graphics' }));
   box.dataset.status = id === 'live' ? 'live' : 'pictures';
   box.classList.add('view-status');
   box.replaceChildren(sign, more);
@@ -49,6 +52,7 @@ function retryButton(id, label) {
   result.setAttribute('role', 'status');
   retry.addEventListener('click', () => {
     if (id === 'slow') askForLiveAnyway();
+    if (id === 'chosen') changeSettings({ campus: 'auto' });
     if (id === 'none' && graphicsKind({ again: true }) === 'none') {
       result.textContent = 'Still not available here. The pictures keep working.';
       return;

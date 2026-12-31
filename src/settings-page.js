@@ -1,7 +1,12 @@
 // Every display choice in one place. Each one is saved in this browser.
 import { showEffects } from './effect-list.js';
+import { openGraphicsPanel } from './graphics-panel.js';
 import { saveLargeFiles } from './offline.js';
+import { downloadText } from './download.js';
+import { removeAllPictures } from './picture-store.js';
+import { toFile } from './project-file.js';
 import { removeOfflineCopy, removeSaved } from './saved-data.js';
+import { projects } from './store.js';
 import { changeSettings, isStill, resetSettings, roomForCursor, settings } from './motion-setting.js';
 
 const $ = (id) => document.getElementById(id);
@@ -68,6 +73,17 @@ $('save-large').addEventListener('click', async () => {
   $('save-bar').hidden = true;
   $('save-large').disabled = false;
 });
+openGraphicsPanel({ button: $('check-graphics'), note: $('check-note'), box: $('graphics-report') });
+function showSaved() {
+  const all = projects.all;
+  const count = (number, word) => `${number} ${word}${number === 1 ? '' : 's'}`;
+  $('saved-now').textContent = `Here now: ${count(all.length, 'project')} and ${count(all.reduce((sum, { reports }) => sum + reports.length, 0), 'report')}.`;
+  $('export-all').disabled = all.length === 0;
+}
+$('export-all').addEventListener('click', () => {
+  downloadText('clearpath-projects.clearpath.json', toFile(projects.all), 'application/json');
+  $('export-note').textContent = 'Downloaded. Open the file from your workspace to bring everything back.';
+});
 function askToRemove(asking) {
   $('remove-sure').hidden = !asking;
   $('remove-all').hidden = asking;
@@ -78,6 +94,8 @@ $('remove-no').addEventListener('click', () => askToRemove(false));
 $('remove-yes').addEventListener('click', async () => {
   try {
     removeSaved([localStorage, sessionStorage]);
+    await removeAllPictures();
+    showSaved();
     await removeOfflineCopy();
     askToRemove(false);
     $('remove-note').textContent = 'Removed. Nothing from ClearPath is saved here now.';
@@ -90,3 +108,4 @@ $('remove-yes').addEventListener('click', async () => {
 window.addEventListener('clearpath-settings', show);
 systemIsStill.addEventListener('change', show);
 show();
+showSaved();

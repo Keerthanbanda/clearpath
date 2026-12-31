@@ -1,7 +1,11 @@
 // Small WebGL2 helpers: programs, textures, and shapes that are drawn many times.
 export const NUMBERS_PER_ITEM = 9; // position, size, color
+export const TOO_SLOW = 120; // milliseconds for one small picture of the campus; above this, pictures feel better
+const LOOK_AGAIN = 4; // milliseconds
+const LONGEST_DRAWING = 6000;
+const pause = (ms) => new Promise((done) => { setTimeout(done, ms); });
 
-export function createProgram(gl, vertex, fragment) {
+function startProgram(gl, vertex, fragment) {
   const program = gl.createProgram();
   [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]].forEach(([type, source]) => {
     const shader = gl.createShader(type);
@@ -10,10 +14,48 @@ export function createProgram(gl, vertex, fragment) {
     gl.attachShader(program, shader);
   });
   gl.linkProgram(program);
+  return program;
+}
+
+function finishProgram(gl, program) {
   if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
     throw new Error(`3D view: ${gl.getProgramInfoLog(program)}`);
   }
   return program;
+}
+
+export const createProgram = (gl, vertex, fragment) => finishProgram(gl, startProgram(gl, vertex, fragment));
+
+// Asking whether a program is ready makes the page wait for it, and links stop working
+// meanwhile. So this starts them all, and only asks in a way that doesn't wait.
+export async function createPrograms(gl, sources) {
+  const extra = gl.getExtension('KHR_parallel_shader_compile');
+  const started = Object.entries(sources).map(([name, [vertex, fragment]]) => [name, startProgram(gl, vertex, fragment)]);
+  const ready = ([, program]) => gl.getProgramParameter(program, extra.COMPLETION_STATUS_KHR);
+  while (extra && !started.every(ready)) {
+    if (gl.isContextLost()) throw new Error('3D view: the graphics card stopped');
+    await pause(LOOK_AGAIN);
+  }
+  const finished = [];
+  for (const [name, program] of started) {
+    if (!extra) await pause(0); // lets a click through between two programs
+    finished.push([name, finishProgram(gl, program)]);
+  }
+  return Object.fromEntries(finished);
+}
+
+// Milliseconds until the graphics card has really finished drawing. The page stays free.
+export async function timeDrawing(gl, draw) {
+  const from = performance.now();
+  draw();
+  const fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+  gl.flush();
+  while (gl.clientWaitSync(fence, 0, 0) === gl.TIMEOUT_EXPIRED) {
+    if (performance.now() - from > LONGEST_DRAWING || gl.isContextLost()) return Infinity;
+    await pause(LOOK_AGAIN);
+  }
+  gl.deleteSync(fence);
+  return performance.now() - from;
 }
 
 export function createTexture(gl, filter) {
