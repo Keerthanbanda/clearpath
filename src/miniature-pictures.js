@@ -9,7 +9,7 @@ import { project } from './view3d-math.js';
 
 const FOLDER = new URL('../models/miniature/', import.meta.url);
 const SOFT_EDGE = 0.07;
-const AT_ONCE = 4; // downloads
+const AT_ONCE = 2; // downloads, so other pages and files never wait behind these
 const GIVE_UP = 12; // missing pictures before we stop asking for more
 const PATIENCE = 12000; // milliseconds to wait for the first picture
 const AHEAD = 0.75; // radians to either side that are fetched before they're needed
@@ -34,15 +34,41 @@ export class MiniaturePictures {
       canvas, page, turn: CENTER, tilt: PICTURE.tilt, zoom: 1, pan: [0, 0], nudge: [0, 0], frame: [0, 0], fit: [0.94, 0.86], build: 1,
       look: { paper: 0, clay: 0, clear: 0, explode: 0, cut: 0, lines: 0 }, light: { sky: 1 }, spot: { x: 0.5, y: 0.5, power: 0 }, room: true,
       isPictures: true, mixer: document.createElement('canvas'), pictures: new Map(), asked: new Set(), loading: 0, missing: 0, shown: [], before: [], since: 0,
+      arriving: new Map(), leaving: false,
     });
+    window.addEventListener('clearpath-leaving', () => this.stopLoading());
+    window.addEventListener('pageshow', ({ persisted }) => { if (persisted) this.carryOn(); });
+    window.addEventListener('clearpath-staying', () => this.carryOn());
   }
 
-  load(name) {
+  // Someone clicked a link. The next page gets the whole connection.
+  stopLoading() {
+    this.leaving = true;
+    this.arriving.forEach((image, name) => {
+      image.onerror = null;
+      image.removeAttribute('src');
+      this.asked.delete(name);
+    });
+    this.arriving.clear();
+    this.loading = 0;
+  }
+
+  carryOn() {
+    if (!this.leaving) return;
+    this.leaving = false;
+    this.loadMore();
+  }
+
+  load(name, urgent = true) {
     this.asked.add(name);
     return new Promise((done, fail) => {
       const image = new Image();
-      image.onload = () => { this.pictures.set(name, image); this.onPicture?.(); done(image); };
-      image.onerror = () => fail(new Error(`The picture ${name} could not be loaded`));
+      if (!urgent) {
+        image.fetchPriority = 'low';
+        this.arriving.set(name, image);
+      }
+      image.onload = () => { this.arriving.delete(name); this.pictures.set(name, image); this.onPicture?.(); done(image); };
+      image.onerror = () => { this.arriving.delete(name); fail(new Error(`The picture ${name} could not be loaded`)); };
       image.src = new URL(`${name}.webp`, FOLDER);
     });
   }
@@ -58,11 +84,11 @@ export class MiniaturePictures {
   }
 
   loadMore() {
-    while (this.loading < AT_ONCE && this.missing < GIVE_UP) {
+    while (!this.leaving && this.loading < AT_ONCE && this.missing < GIVE_UP) {
       const name = this.nextWanted();
       if (!name) return;
       this.loading += 1;
-      this.load(name).catch(() => {
+      this.load(name, false).catch(() => {
         this.missing += 1;
         if (this.missing === GIVE_UP) console.warn('Some pictures of the campus didn’t load, so it turns less smoothly.');
       }).finally(() => { this.loading -= 1; this.loadMore(); });

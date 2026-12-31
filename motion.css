@@ -62,26 +62,24 @@ dialog::backdrop { background: #12372866; backdrop-filter: blur(7px); animation:
 .command[aria-selected=true] { background: var(--forest); color: var(--porcelain); }
 .command[aria-selected=true] svg { color: var(--gold); }
 
-/* Moving between pages: the new page rises like an arch-shaped curtain */
-@view-transition { navigation: auto; }
-::view-transition-old(root) { animation: recede .3s cubic-bezier(.5, 0, .8, .4) both; }
-::view-transition-new(root) { animation: curtain .44s var(--out) both; }
-::view-transition-group(model-stage) { animation-duration: .44s; animation-timing-function: var(--out); }
-@keyframes recede { to { filter: blur(9px) brightness(1.04); transform: scale(.985); opacity: .55; } }
-@keyframes curtain { from { clip-path: inset(100% 0 0 0 round 50vw 50vw 0 0); } to { clip-path: inset(0 0 0 0 round 0); } }
+/* Moving between pages: the browser changes the page by itself, and then an arch-shaped
+   curtain lifts off the new one. Clicks go through it, and the old page isn't involved. */
+[data-arriving] body::after { content: ""; position: fixed; z-index: 40; inset: 69px 0 0; background: linear-gradient(#f7efe4, #efe3d2); clip-path: inset(0 0 100%); visibility: hidden; pointer-events: none; animation: curtain .5s var(--out) both; }
+@keyframes curtain { from { clip-path: inset(0 0 8% 0 round 0 0 50vw 50vw / 0 0 24vh 24vh); visibility: visible; } to { clip-path: inset(0 0 100% 0 round 0 0 50vw 50vw / 0 0 24vh 24vh); visibility: hidden; } }
+[data-pages=plain] body::after { display: none; }
+@media (max-width: 860px) { [data-arriving] body::after { top: 59px; } }
+@keyframes picture-in { from { opacity: 0; } }
 @keyframes enter { from { opacity: 0; } }
-[data-pages=plain]::view-transition-group(*), [data-pages=plain]::view-transition-old(*), [data-pages=plain]::view-transition-new(*) { animation: none !important; }
 
 /* No motion: the computer's setting, or the visitor's */
 @media (prefers-reduced-motion: reduce) {
-  *, ::before, ::after, ::backdrop, ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { transition: none !important; animation: none !important; }
+  *, ::before, ::after, ::backdrop { transition: none !important; animation: none !important; }
   .can-arrive :is([data-arrive], [data-words] .word > span) { opacity: 1 !important; transform: none !important; }
   .glass-drop { display: none; }
   html { scroll-behavior: auto; }
 }
 [data-motion=still] { scroll-behavior: auto; }
 [data-motion=still] :is(*, ::before, ::after, ::backdrop) { transition: none !important; animation: none !important; }
-[data-motion=still]::view-transition-group(*), [data-motion=still]::view-transition-old(*), [data-motion=still]::view-transition-new(*) { animation: none !important; }
 [data-motion=still] :is([data-arrive], [data-words] .word > span) { opacity: 1 !important; transform: none !important; }
 [data-motion=still] .glass-drop { display: none; }
 

@@ -50,6 +50,7 @@ canvas { display: block; }
 .skip { position: absolute; left: 12px; top: -80px; z-index: 20; padding: 12px 18px; background: var(--forest); color: var(--white); }
 .skip:focus { top: 12px; }
 :focus-visible { outline: 3px solid var(--second); outline-offset: 3px; }
+main:focus { outline: none; } /* it only gets the keyboard from “Skip to the page” */
 
 /* Buttons */
 button { position: relative; font: inherit; cursor: pointer; min-height: 44px; padding: 0 16px; border: 1.5px solid var(--rule); border-radius: 8px; background: var(--porcelain); color: var(--ink); font-weight: 600; transition: background .2s, color .2s, border-color .2s, box-shadow .2s; }
@@ -95,14 +96,17 @@ input.toggle:disabled { opacity: .45; }
 
 /* Header, breadcrumbs and footer */
 site-header, site-footer { display: block; }
-header { display: flex; align-items: center; height: 68px; padding: 0 var(--gutter); background: #f7efe4; border-bottom: 1px solid #e6d9c6; view-transition-name: header; }
+header { display: flex; align-items: center; height: 68px; padding: 0 var(--gutter); background: #f7efe4; border-bottom: 1px solid #e6d9c6; }
 .home-link { display: flex; align-items: center; gap: 11px; color: var(--forest); text-decoration: none; }
 .logo { flex: none; width: 40px; height: 40px; }
 .wordmark { font: 400 32px/1 var(--serif); letter-spacing: -.01em; }
 .main-nav { position: relative; display: flex; align-self: stretch; margin-left: clamp(18px, 3vw, 46px); }
 .main-nav::before { content: ""; align-self: center; width: 1px; height: 32px; margin-right: clamp(10px, 2vw, 28px); background: var(--sand); }
-.main-nav a { display: grid; place-items: center; padding: 0 clamp(12px, 1.7vw, 28px); color: var(--ink); font-size: 17.5px; font-weight: 600; text-decoration: none; }
-.nav-mark { position: absolute; left: 0; bottom: 0; width: 100px; height: 3px; background: var(--gold); transform-origin: left; opacity: 0; transition: transform .5s var(--out), opacity .25s; pointer-events: none; }
+.main-nav a { position: relative; display: grid; place-items: center; padding: 0 clamp(12px, 1.7vw, 28px); color: var(--ink); font-size: 17.5px; font-weight: 600; text-decoration: none; }
+.nav-mark { position: absolute; left: 0; bottom: 0; width: 100px; height: 3px; background: var(--gold); transform-origin: left; opacity: 0; pointer-events: none; }
+.nav-mark.can-slide { transition: transform .5s var(--out), opacity .25s; }
+.main-nav a::after { content: ""; position: absolute; bottom: 0; height: 3px; width: 100%; background: var(--sand); opacity: 0; transition: opacity .2s; pointer-events: none; }
+.main-nav a:is(:hover, :focus-visible):not([aria-current])::after { opacity: 1; }
 .head-tools { display: flex; align-items: center; gap: 8px; margin-left: auto; }
 .search-open { display: flex; align-items: center; gap: 10px; border-color: transparent; background: none; color: var(--forest); }
 .search-open:hover:not(:disabled) { border-color: var(--sand); background: var(--porcelain); }
@@ -122,7 +126,7 @@ kbd { padding: 1px 7px; border: 1px solid var(--sand); border-radius: 6px; font:
 /* Every page of the app, in four groups. The names are spelled out in full here so no
    page's own heading style can reach in. */
 dialog.tool-menu { width: min(1080px, calc(100vw - 24px)); max-width: none; max-height: calc(100dvh - 24px); padding: 0; overflow: hidden auto; overscroll-behavior: contain; }
-dialog.tool-menu > header { position: sticky; top: 0; z-index: 1; display: flex; flex-wrap: nowrap; align-items: center; gap: 12px; height: auto; padding: 12px 14px 12px 30px; border-bottom: 1px solid var(--line); background: var(--porcelain); view-transition-name: none; }
+dialog.tool-menu > header { position: sticky; top: 0; z-index: 1; display: flex; flex-wrap: nowrap; align-items: center; gap: 12px; height: auto; padding: 12px 14px 12px 30px; border-bottom: 1px solid var(--line); background: var(--porcelain); }
 dialog.tool-menu h2#tool-menu-title { margin: 0 auto 0 0; font: 400 28px/1.2 var(--serif); letter-spacing: 0; }
 .menu-home { padding: 10px 14px; color: var(--forest); font-weight: 600; }
 .menu-close { display: grid; place-items: center; width: 46px; height: 46px; padding: 0; }
@@ -144,6 +148,9 @@ dialog.tool-menu .tool-groups h3 { margin: 0 8px 8px; padding-bottom: 8px; borde
 /* A link was clicked and the next page is on its way */
 site-header > header { position: relative; }
 [data-leaving] site-header > header::after { content: ""; position: absolute; left: 0; bottom: -1px; width: 100%; height: 3px; background: var(--gold); transform-origin: left; animation: leaving 1.6s var(--out) both; }
+.slow-page { position: fixed; z-index: 50; left: 50%; bottom: 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; width: max-content; max-width: calc(100vw - 32px); padding: 12px 14px 12px 20px; border-radius: 18px; background: var(--forest); color: var(--porcelain); box-shadow: var(--shadow); transform: translateX(-50%); }
+.slow-page a { color: var(--porcelain); font-weight: 700; }
+.slow-page button { min-height: 40px; border-color: #ffffff59; background: none; color: inherit; }
 @keyframes leaving { from { transform: scaleX(0); } to { transform: scaleX(.92); } }
 
 footer { display: grid; grid-template-columns: minmax(0, 1.5fr) auto auto; gap: 28px clamp(32px, 6vw, 96px); padding: 52px var(--gutter) 34px; background: var(--forest); color: #d9e0d0; font-size: 15px; }
@@ -189,6 +196,13 @@ footer .built { grid-column: 1 / -1; padding-top: 18px; border-top: 1px solid #f
   .tools-open .on-phone { display: inline; }
   .tools-open .on-wide { display: none; }
 }
+@media (max-width: 370px) {
+  .home-link { gap: 8px; }
+  .logo { width: 27px; height: 27px; }
+  .wordmark { font-size: 23px; }
+  .head-tools { gap: 2px; }
+  .tools-open .icon { display: none; }
+}
 /* How the model is being drawn: live, or as pictures */
 .view-status { z-index: 3; font-size: 14px; }
 .view-status-sign { display: flex; align-items: center; gap: 8px; min-height: 34px; padding: 0 12px; border: 1px solid var(--sand); border-radius: 17px; background: #fff9f0eb; font-size: 14px; font-weight: 600; }
@@ -229,7 +243,7 @@ footer .built { grid-column: 1 / -1; padding-top: 18px; border-top: 1px solid #f
 .curve-now, .curve-a { stroke: var(--mint); }
 .curve-b { stroke: #e3b75f; }
 .curve-before { stroke: #ffffff73; stroke-dasharray: 5 4; }
-.track input { appearance: none; display: block; width: 100%; height: 18px; margin: -7px 0 0; background: linear-gradient(90deg, var(--gold) var(--done, 0%), #ffffff47 0) center / 100% 4px no-repeat; cursor: pointer; }
+.track input { appearance: none; display: block; width: 100%; height: 24px; margin: -10px 0 -3px; background: linear-gradient(90deg, var(--gold) var(--done, 0%), #ffffff47 0) center / 100% 4px no-repeat; cursor: pointer; }
 .track input::-webkit-slider-thumb { appearance: none; width: 18px; height: 18px; border: 3px solid var(--gold); border-radius: 50%; background: var(--porcelain); transition: transform .3s var(--out); }
 .track input:active::-webkit-slider-thumb { transform: scale(1.35); }
 .track input::-moz-range-thumb { width: 12px; height: 12px; border: 3px solid var(--gold); border-radius: 50%; background: var(--porcelain); }
@@ -241,9 +255,16 @@ footer .built { grid-column: 1 / -1; padding-top: 18px; border-top: 1px solid #f
 .playback :focus-visible, .playback .switch input:focus-visible + span { outline-color: var(--gold); }
 @media (max-width: 860px) {
   .playback { position: sticky; bottom: 0; grid-template-columns: 1fr auto auto auto; gap: 8px; padding: 10px 12px; }
-  .playback .play-button { min-width: 0; min-height: 48px; font-size: 16px; line-height: 1.1; }
-  .playback .play-button svg { display: none; }
+  .playback .play-button { justify-content: center; min-width: 0; min-height: 48px; font-size: 16px; line-height: 1.1; }
   .track { grid-column: 1 / -1; order: 5; margin: 0; }
+}
+
+/* On a phone the start button gets a row with the two round ones, and the speeds sit beside the timeline */
+@media (max-width: 560px) {
+  .playback { display: flex; flex-wrap: wrap; }
+  .playback .play-button { flex: 1 1 calc(100% - 110px); }
+  .track { flex: 1 1 110px; order: 5; }
+  .playback .switch { order: 6; }
 }
 
 /* Charts */
@@ -283,3 +304,9 @@ footer .built { grid-column: 1 / -1; padding-top: 18px; border-top: 1px solid #f
 @media (prefers-reduced-motion: no-preference) { .tooltip:popover-open { animation: tip-in .16s var(--out); } }
 @keyframes tip-in { from { opacity: 0; } }
 @media print { .tooltip { display: none; } }
+
+/* Parts a script fills in. They stay hidden until they're full, so nothing jumps, and show
+   themselves after a moment if the script never gets there. */
+main:is(.wrap, .lab) { min-height: calc(100vh - 69px); }
+html [data-filling][data-filling] { visibility: hidden; animation: show-anyway 0s 4s forwards !important; }
+@keyframes show-anyway { to { visibility: visible; } }

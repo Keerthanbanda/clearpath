@@ -3,7 +3,8 @@
 const CACHE = 'clearpath-1';
 const LIST = 'offline-files.json';
 const FONTS = 'https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Figtree:wght@400;500;600;700;800&display=swap';
-const AT_ONCE = 8; // downloads
+const AT_ONCE = 2; // downloads, so the page someone is opening never waits behind these
+const PATIENCE = 3000; // milliseconds before a page opens from the saved copy instead
 
 async function saveAll(files, onEach = () => {}) {
   const cache = await caches.open(CACHE);
@@ -11,7 +12,7 @@ async function saveAll(files, onEach = () => {}) {
   const worker = async () => {
     while (waiting.length > 0) {
       const file = waiting.shift();
-      const response = await fetch(file, { cache: 'no-cache' });
+      const response = await fetch(file, { cache: 'no-cache', priority: 'low' });
       if (!response.ok) throw new Error(`${file} could not be saved`);
       await cache.put(file, response);
       onEach();
@@ -49,16 +50,36 @@ self.addEventListener('activate', (event) => {
   })());
 });
 
-async function answer(request) {
-  const cache = await caches.open(CACHE);
+const keyOf = (request) => {
   const url = new URL(request.url);
   const key = url.origin === location.origin ? url.origin + url.pathname : request.url;
+  return key.endsWith('/') ? `${key}index.html` : key;
+};
+const savedCopy = async (request) => (await caches.open(CACHE)).match(keyOf(request));
+
+// The answer goes to the page at once. Saving a copy happens afterwards, and it's fine
+// if that fails, for example because the disk is full.
+async function fromNetwork(event) {
+  const response = await fetch(event.request);
+  if (response.ok) {
+    const copy = response.clone();
+    event.waitUntil(caches.open(CACHE).then((cache) => cache.put(keyOf(event.request), copy))
+      .catch((error) => console.warn('No copy was saved:', error.message)));
+  }
+  return response;
+}
+
+async function answer(event) {
+  const { request } = event;
+  const network = fromNetwork(event);
+  event.waitUntil(network.catch(() => {})); // even if the saved copy is used first
   try {
-    const response = await fetch(request);
-    if (response.ok) await cache.put(key, response.clone());
-    return response;
+    if (request.mode !== 'navigate') return await network;
+    // Following a link must never hang on a slow connection.
+    const late = new Promise((done) => { setTimeout(done, PATIENCE); });
+    return await Promise.race([network, late]) ?? await savedCopy(request) ?? await network;
   } catch (error) {
-    const saved = await cache.match(key.endsWith('/') ? `${key}index.html` : key);
+    const saved = await savedCopy(request);
     if (!saved) throw error;
     (await self.clients.matchAll()).forEach((client) => client.postMessage({ offline: true }));
     return saved;
@@ -68,7 +89,7 @@ async function answer(request) {
 self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
   const ours = url.origin === location.origin && !url.pathname.includes('/api/');
-  if (event.request.method === 'GET' && (ours || url.hostname.startsWith('fonts.'))) event.respondWith(answer(event.request));
+  if (event.request.method === 'GET' && (ours || url.hostname.startsWith('fonts.'))) event.respondWith(answer(event));
 });
 
 // Settings can ask for the large files too: the campus model and the name reader.

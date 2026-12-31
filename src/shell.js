@@ -9,6 +9,12 @@
   if (recall('clearpath-sound') === 'on') root.dataset.sound = 'on';
   if (effects.pages === false) root.dataset.pages = 'plain';
   if (effects.contrast === true) root.toggleAttribute('data-contrast', true);
+  // Which page the visitor just came from, if it was one of ours. The curtain and the line
+  // under the header links use it. Neither can hold up a link: both play after arriving.
+  const FROM = 'clearpath-from';
+  const cameFrom = (() => { try { const id = sessionStorage.getItem(FROM); sessionStorage.removeItem(FROM); return id; } catch { return null; } })();
+  if (cameFrom && effects.pages !== false) root.dataset.arriving = '';
+  setTimeout(() => { delete root.dataset.arriving; }, 1200);
   if ([0.9, 1, 1.12, 1.25].includes(effects.textSize)) root.style.setProperty('--text-size', effects.textSize);
 
   // The header has five links. Every other page belongs to one of them, shows a
@@ -59,6 +65,7 @@
     ${line('sun', '<circle cx="12" cy="12" r="4"/><path d="M12 2.500v2.500M12 19v2.500M2.5 12H5M19 12h2.500M5.3 5.3 7 7M17 17l1.7 1.700M18.7 5.3 17 7M7 17l-1.7 1.7"/>')}
     ${line('tag', '<path d="M3.5 12V4h8l9 9-8 8z"/><circle cx="7.8" cy="8.2" r="1.3"/>')}
     ${line('info', '<circle cx="12" cy="12" r="9"/><path d="M12 11v5.500M12 7.500v.1"/>')}
+    ${line('star', '<path style="fill:var(--star, none)" d="M12 3.6l2.6 5.300 5.800.850-4.200 4.100 1 5.800L12 16.900l-5.200 2.750 1-5.800-4.200-4.100 5.800-.850z"/>')}
     ${line('help', '<circle cx="12" cy="12" r="9"/><path d="M9.3 9.300a2.7 2.7 0 1 1 4 2.400c-.9.5-1.3 1-1.3 2M12 16.700v.1"/>')}
     ${line('person', '<circle cx="12" cy="6" r="2.7"/><path d="M12 9.500V15M7.5 11.5 12 10.300l4.5 1.200M9 21l3-6 3 6"/>')}
     ${line('print', '<path d="M7 9V3.500h10V9M7 17H4V9h16v8h-3M7 14h10v6.500H7z"/>')}
@@ -76,21 +83,21 @@
     return { top: top === 'home' ? null : top, crumbs: name ? `<nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="${href}">${text}</a></li><li aria-current="page">${name}</li></ol></nav>` : '' };
   }
 
-  // One underline slides between the links instead of each having its own.
-  function slideMark(nav, name) {
+  // The gold line marks the page you're on, and nothing else. It never moves because of a
+  // hover or a click: after a page change it slides over from where the last page's was.
+  function slideMark(nav) {
     const mark = document.createElement('i');
     mark.className = 'nav-mark';
-    mark.style.viewTransitionName = name;
     nav.append(mark);
-    const show = (item) => {
+    const place = (item) => {
+      if (item?.offsetWidth === 0) return; // the links are in the menu on a small screen
       mark.style.opacity = item ? '1' : '0';
       if (item) mark.style.transform = `translateX(${item.offsetLeft}px) scaleX(${item.offsetWidth / 100})`;
     };
-    const current = () => show(nav.querySelector('[aria-current]'));
-    nav.addEventListener('pointerover', (e) => { if (e.target.closest('a')) show(e.target.closest('a')); });
-    nav.addEventListener('focusin', (e) => show(e.target.closest('a')));
-    ['pointerleave', 'focusout'].forEach((type) => nav.addEventListener(type, current));
-    current();
+    const current = () => place(nav.querySelector('[aria-current]'));
+    const before = cameFrom && nav.querySelectorAll('a')[MAIN.findIndex(([id]) => id === placeOf(cameFrom).top)];
+    if (before) place(before);
+    requestAnimationFrame(() => { mark.classList.add('can-slide'); current(); });
     document.fonts?.ready.then(current);
     window.addEventListener('resize', current);
   }
@@ -111,8 +118,16 @@
         <div class="head-tools"><p class="offline-sign" role="status" hidden>Offline: using the saved copy</p><button type="button" class="tools-open" aria-haspopup="dialog">${icon('apps')}<span class="on-wide">All tools</span><span class="on-phone">Menu</span></button><button type="button" class="search-open magnetic" aria-label="Search and commands" aria-keyshortcuts="Meta+K Control+K">${icon('search')}<kbd>${shortcut}</kbd></button><a class="round magnetic" href="settings.html" aria-label="Settings"${page === 'settings' ? ' aria-current="page"' : ''}>${icon('settings')}</a></div></header>${crumbs}
         <dialog class="tool-menu" aria-labelledby="tool-menu-title"><header><h2 id="tool-menu-title">All tools</h2><a href="index.html" class="menu-home">Home</a><button type="button" class="menu-close" aria-label="Close">${icon('close')}</button></header><div class="tool-groups">${TOOLS.map(([name, , list]) => `<section><h3>${name}</h3><ul>${list.map((item) => tool(item, page)).join('')}</ul></section>`).join('')}</div></dialog>`;
       this.querySelectorAll('.main-nav a').forEach((node, i) => { if (MAIN[i][0] === top && top !== page) node.setAttribute('aria-current', 'true'); });
-      slideMark(this.querySelector('.main-nav'), 'nav-mark');
+      slideMark(this.querySelector('.main-nav'));
       this.openTools(this.querySelector('.tool-menu'), this.querySelector('.tools-open'));
+      // Some pages keep the open building or lesson in the address, so this leaves the address alone.
+      this.querySelector('.skip').addEventListener('click', (e) => {
+        const main = document.querySelector('#content');
+        if (!main) return;
+        e.preventDefault();
+        main.tabIndex = -1;
+        main.focus();
+      });
       const openPalette = async (trigger) => (await import('./palette.js')).openPalette(trigger);
       this.querySelector('.search-open').addEventListener('click', (e) => openPalette(e.currentTarget));
       window.addEventListener('keydown', (e) => {
@@ -132,39 +147,42 @@
     }
   });
 
-  // While one page turns into the next, the browser ignores clicks on both of them. So a
-  // click ends that animation at once, and lands on whatever is really under the pointer.
-  let turning = null;
-  let landed = false;
-  const endTurn = () => {
-    if (!turning) return;
-    turning.skipTransition();
-    turning = null;
+  // Following a link is the browser's job, and nothing here can stop or delay it. The page
+  // only shows that the click worked, stops its own downloads so the next page gets the
+  // whole connection, and offers help if that page still hasn't come.
+  const SLOW = 3500; // milliseconds
+  const pageId = () => document.querySelector('site-header')?.getAttribute('page') ?? 'present';
+  let help = null;
+  const stay = () => {
+    clearTimeout(help?.timer);
+    help?.box?.remove();
+    help = null;
+    if (!('leaving' in root.dataset)) return;
+    delete root.dataset.leaving;
+    window.dispatchEvent(new Event('clearpath-staying'));
   };
-  window.addEventListener('pagereveal', ({ viewTransition }) => {
-    if (!viewTransition) return;
-    turning = viewTransition;
-    viewTransition.ready.catch(() => {}); // it's fine to skip one
-    viewTransition.finished.catch(() => {}).finally(() => { turning = null; });
-  });
-  window.addEventListener('pointerdown', () => { landed = Boolean(turning); endTurn(); }, true);
-  window.addEventListener('keydown', endTurn, true);
-  window.addEventListener('click', (e) => {
-    const missed = landed && e.isTrusted && e.target === root;
-    landed = false;
-    if (!missed) return;
-    const { clientX, clientY, metaKey, ctrlKey, shiftKey } = e;
-    document.elementFromPoint(clientX, clientY)?.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window, clientX, clientY, metaKey, ctrlKey, shiftKey }));
-  }, true);
-
-  // A thin line under the header shows that a click worked, even if the next page is slow.
+  function offerHelp(href) {
+    const box = document.createElement('div');
+    box.className = 'slow-page';
+    box.setAttribute('role', 'status');
+    box.innerHTML = '<p>The next page is slow to open.</p><a>Try again</a><button type="button">Stay here</button>';
+    box.querySelector('a').href = href;
+    box.querySelector('button').addEventListener('click', () => { window.stop(); stay(); });
+    document.body.append(box);
+    help.box = box;
+  }
   window.addEventListener('click', (e) => {
     const link = e.target.closest?.('a[href]');
-    if (e.defaultPrevented || !link || link.target || link.hasAttribute('download') || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    if (e.defaultPrevented || !link || link.target || link.hasAttribute('download') || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     const to = new URL(link.href);
-    if (to.origin === location.origin && to.pathname + to.search !== location.pathname + location.search) root.dataset.leaving = '';
+    if (to.origin !== location.origin || to.pathname + to.search === location.pathname + location.search) return;
+    stay();
+    try { sessionStorage.setItem(FROM, pageId()); } catch { /* the next page opens without the curtain */ }
+    root.dataset.leaving = '';
+    window.dispatchEvent(new Event('clearpath-leaving'));
+    help = { timer: setTimeout(offerHelp, SLOW, link.href) };
   });
-  window.addEventListener('pageshow', () => { delete root.dataset.leaving; }); // also after the back button
+  window.addEventListener('pageshow', stay); // also after the back button
 
   // sw.js keeps a copy of the site. It says so when it had to use that copy.
   const showOffline = (offline) => document.querySelectorAll('.offline-sign').forEach((sign) => { sign.hidden = !offline; });
@@ -173,13 +191,17 @@
   window.addEventListener('DOMContentLoaded', () => { if (!navigator.onLine) showOffline(true); });
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.addEventListener('message', ({ data }) => { if (data?.offline) showOffline(true); });
-    window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch((error) => console.warn('No offline copy:', error.message)));
+    // Saving the site can wait until this page has everything it needs.
+    const save = () => navigator.serviceWorker.register('sw.js').catch((error) => console.warn('No offline copy:', error.message));
+    window.addEventListener('load', () => setTimeout(save, 4000));
   }
 
-  // The guided demo carries on from page to page until it's finished or closed.
+  // A guided tour carries on from page to page until it's finished or closed.
   const demoIsOn = () => { try { return sessionStorage.getItem('clearpath-demo') !== null; } catch { return false; } };
   window.addEventListener('DOMContentLoaded', async () => {
-    if (new URLSearchParams(location.search).has('demo')) (await import('./demo.js')).startDemo();
+    const asked = new URLSearchParams(location.search);
+    const tour = asked.has('demo') ? 'full' : asked.has('tour') ? 'short' : null;
+    if (tour) (await import('./demo.js')).startDemo(tour);
     else if (demoIsOn()) (await import('./demo.js')).openDemo();
   });
 

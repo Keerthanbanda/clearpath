@@ -4,7 +4,7 @@ const KEY = 'clearpath-effects';
 const systemSetting = window.matchMedia('(prefers-reduced-motion: reduce)');
 const NORMAL = Object.freeze({
   cursor: true, trail: true, particles: true, magnetic: true, tilt: true, ripples: true, words: true, scroll: true, pages: true, assembly: true, ambient: true,
-  intensity: 1, quality: 'auto', textSize: 1, contrast: false,
+  intensity: 1, quality: 'auto', campus: 'auto', textSize: 1, contrast: false,
 });
 
 function read() {

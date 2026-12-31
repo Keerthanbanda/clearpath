@@ -2,8 +2,9 @@
 // It was sculpted by tools/miniature and is lit and drawn live here. It isn't a
 // floor plan and has nothing to do with the simulation.
 import { recoverGraphics } from './gl-recovery.js';
-import { createProgram, createSetter, createShadowMap, createTarget, createTexture } from './gl.js';
+import { createPrograms, createSetter, createShadowMap, createTarget, createTexture, timeDrawing } from './gl.js';
 import { usualLayers } from './model-layers.js';
+import { ORIGINAL, campusFinish } from './model-materials.js';
 import * as shaders from './miniature-shaders.js';
 import { DEGREES, MIDDLE, cameraFor } from './miniature-camera.js';
 import { lookAt, multiply, orthographic, project } from './view3d-math.js';
@@ -11,21 +12,22 @@ import { lookAt, multiply, orthographic, project } from './view3d-math.js';
 const MODEL = new URL('../models/miniature.bin.gz', import.meta.url);
 const [HEADER, BYTES] = [20, 16];
 const SUN_REACH = 15.5;
-const TRIAL = { width: 320, height: 200, leaves: 0.45 };
+const TRIAL = { width: 320, height: 200, leaves: 0.45, times: 3 };
 const hex = (color) => [1, 3, 5].map((i) => parseInt(color.slice(i, i + 2), 16) / 255);
 const COLORS = ['#e6dac9', '#dcc09a', '#cfa476', '#1f4633', '#8fa78a', '#4b4526', '#a99f92', '#ffe2b0',
   '#5f7f69', '#6f8d6f', '#fbf7ee', '#51463a', '#d8cbb7', '#cbb089', '#9a6a42', '#e6dcc8',
   '#7d8588', '#8a9f50', '#c08a56', '#cfc1ab'].flatMap(hex);
 
-// Soft leaf shadows, painted once. White means shade.
+const drawingOf = (size) => Object.assign(document.createElement('canvas'), { width: size, height: size }).getContext('2d');
+
+// Soft leaf shadows, painted once. White means shade. The leaves are drawn sharp and blurred all
+// together: blurring each of the 1,782 by itself kept the browser from drawing anything for seconds.
 function foliagePicture() {
-  const size = 512;
-  const canvas = Object.assign(document.createElement('canvas'), { width: size, height: size });
-  const c = canvas.getContext('2d');
-  c.fillStyle = '#000';
-  c.fillRect(0, 0, size, size);
-  c.filter = 'blur(4.5px)';
-  c.fillStyle = '#fff';
+  const [size, edge] = [512, 16]; // the edge gives the blur something to mix in where the picture repeats
+  const sharp = drawingOf(size + edge * 2);
+  sharp.fillRect(0, 0, size + edge * 2, size + edge * 2);
+  sharp.translate(edge, edge);
+  sharp.fillStyle = '#fff';
   let seed = 7;
   const random = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
   for (let branch = 0; branch < 9; branch++) {
@@ -39,13 +41,16 @@ function foliagePicture() {
       x += Math.cos(turn) * 9;
       y += Math.sin(turn) * 9;
       [-size, 0, size].forEach((dx) => [-size, 0, size].forEach((dy) => {
-        c.beginPath();
-        c.ellipse(x + dx + Math.cos(turn + side) * far, y + dy + Math.sin(turn + side) * far, 15 * leaf, 6.5 * leaf, turn + side * open, 0, 7);
-        c.fill();
+        sharp.beginPath();
+        sharp.ellipse(x + dx + Math.cos(turn + side) * far, y + dy + Math.sin(turn + side) * far, 15 * leaf, 6.5 * leaf, turn + side * open, 0, 7);
+        sharp.fill();
       }));
     }
   }
-  return canvas;
+  const soft = drawingOf(size);
+  soft.filter = 'blur(4.5px)';
+  soft.drawImage(sharp.canvas, -edge, -edge);
+  return soft.canvas;
 }
 
 // Counts the bytes as they arrive, so the loading picture shows real progress.
@@ -72,7 +77,10 @@ export class MiniatureView {
     // The file comes first. If it can't load, the canvas is still free for the pictures.
     const model = await loadModel(onProgress);
     const view = new MiniatureView(canvas);
+    await view.openGraphics();
     view.fill(model);
+    await timeDrawing(view.gl, () => {}); // resizing before the card has caught up would freeze the page
+    view.resize();
     return view;
   }
 
@@ -84,25 +92,23 @@ export class MiniatureView {
       canvas, gl, turn: -0.12, tilt: 0.16, zoom: 1, pan: [0, 0], frame: [0, 0], fit: [0.94, 0.86], build: 1, leafShare: 1, sharpness: 2,
       look: { paper: 0, clay: 0, clear: 0, explode: 0, cut: 0, lines: 0 },
       light: { sun: 1, warmth: 0.5, sky: 1, lamps: 0.6, angle: 0, dapple: 1 },
-      spot: { x: 0.5, y: 0.5, power: 0 }, room: true, layers: usualLayers({ roof: 1 }),
+      spot: { x: 0.5, y: 0.5, power: 0 }, room: true, layers: usualLayers({ roof: 1 }), finish: campusFinish(ORIGINAL),
     });
-    this.openGraphics();
-    recoverGraphics(canvas, async () => { this.solid = null; this.openGraphics(); this.fill(await loadModel(() => {})); });
+    recoverGraphics(canvas, async () => { this.solid = null; await this.openGraphics(); this.fill(await loadModel(() => {})); this.resize(); });
   }
 
-  openGraphics() {
+  async openGraphics() {
     const { gl } = this;
-    const program = (vertex, fragment) => {
-      const made = createProgram(gl, vertex, fragment);
-      return createSetter(gl, made);
-    };
-    this.setSolid = program(shaders.SOLID_VERTEX, shaders.SOLID_FRAGMENT);
-    this.setLeaf = program(shaders.LEAF_VERTEX, shaders.LEAF_FRAGMENT);
-    this.setShadow = program(shaders.SHADOW_VERTEX, shaders.SHADOW_FRAGMENT);
-    this.setEdge = program(shaders.SOLID_VERTEX, shaders.EDGE_FRAGMENT);
-    this.setLines = program(shaders.FULL_VERTEX, shaders.LINES_FRAGMENT);
-    this.setRoom = program(shaders.FULL_VERTEX, shaders.ROOM_FRAGMENT);
-    this.setGround = program(shaders.GROUND_VERTEX, shaders.GROUND_FRAGMENT);
+    const programs = await createPrograms(gl, {
+      setSolid: [shaders.SOLID_VERTEX, shaders.SOLID_FRAGMENT],
+      setLeaf: [shaders.LEAF_VERTEX, shaders.LEAF_FRAGMENT],
+      setShadow: [shaders.SHADOW_VERTEX, shaders.SHADOW_FRAGMENT],
+      setEdge: [shaders.SOLID_VERTEX, shaders.EDGE_FRAGMENT],
+      setLines: [shaders.FULL_VERTEX, shaders.LINES_FRAGMENT],
+      setRoom: [shaders.FULL_VERTEX, shaders.ROOM_FRAGMENT],
+      setGround: [shaders.GROUND_VERTEX, shaders.GROUND_FRAGMENT],
+    });
+    Object.entries(programs).forEach(([name, made]) => { this[name] = createSetter(gl, made); });
     this.shadow = createShadowMap(gl, 2048);
     this.target = createTarget(gl);
     this.foliage = createTexture(gl, gl.LINEAR);
@@ -152,7 +158,6 @@ export class MiniatureView {
     gl.vertexAttribPointer(4, 4, gl.BYTE, true, BYTES, 8);
     gl.vertexAttribPointer(5, 4, gl.UNSIGNED_BYTE, true, BYTES, 12);
     gl.bindVertexArray(null);
-    this.resize();
   }
 
   resize() {
@@ -162,29 +167,26 @@ export class MiniatureView {
   }
 
   setSize(width, height, ratio) {
-    this.canvas.width = Math.round(width * ratio);
-    this.canvas.height = Math.round(height * ratio);
+    const [w, h] = [Math.round(width * ratio), Math.round(height * ratio)];
+    if (this.canvas.width !== w) this.canvas.width = w;
+    if (this.canvas.height !== h) this.canvas.height = h;
     this.ratio = ratio;
   }
 
-  // Milliseconds for one small picture with half the leaves. Reading a pixel back makes
-  // the browser wait until the drawing is really done.
-  timeOnePicture() {
+  // Milliseconds for one small picture with half the leaves.
+  async timeOnePicture() {
     const { gl, leafShare } = this;
+    this.timing = true;
+    this.canvas.style.visibility = 'hidden'; // a small test picture, not one to look at
     this.leafShare = TRIAL.leaves;
     this.setSize(TRIAL.width, TRIAL.height, 1);
-    const draw = () => {
-      this.shadowKey = null;
-      const from = performance.now();
-      this.draw(0);
-      gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
-      return performance.now() - from;
-    };
-    draw(); // the first one also prepares the graphics card
-    const time = draw();
+    const draw = () => { this.shadowKey = null; this.draw(0); };
+    const times = [];
+    for (let i = 0; i < TRIAL.times; i++) times.push(await timeDrawing(gl, draw));
     this.leafShare = leafShare;
+    this.timing = false;
     this.resize();
-    return time;
+    return Math.min(...times.slice(1)); // the first one also prepares the graphics card
   }
 
   placeCamera() {
@@ -251,6 +253,7 @@ export class MiniatureView {
   }
 
   draw(now) {
+    if (!this.timing && this.canvas.style.visibility) this.canvas.style.visibility = '';
     const { gl, look, light, count, canvas } = this;
     if (!canvas.width || !this.solid) return;
     this.placeCamera();
@@ -262,7 +265,7 @@ export class MiniatureView {
       sunColor: [2.45, 2.45 * (0.94 - 0.2 * warm), 2.45 * (0.83 - 0.5 * warm)].map((v) => v * light.sun),
       skyTint: [1, 0.965 - 0.03 * warm, 0.93 - 0.08 * warm].map((v) => v * light.sky * 0.56),
       lampPower: light.lamps * 1.7, dapple: light.dapple * 0.62 * (1 - look.paper), clay: look.clay, paper: look.paper, clear: look.clear,
-      paperColor: [0.996, 0.973, 0.937], colors: COLORS, bigger: this.leafShare < 1 ? 1.35 : 1,
+      paperColor: [0.996, 0.973, 0.937], colors: [...this.finish.outside, ...COLORS.slice(3)], inside: this.finish.inside, tint: this.finish.tint, boards: this.finish.boards, panels: this.finish.panels, bigger: this.leafShare < 1 ? 1.35 : 1,
       spotlight: this.spotPlace(), spotPower: this.spot.power, shadows: 0, foliage: 1, forShadow: 0,
       shown: LAYER_ORDER.map((name) => this.layers[name]), landscaping: this.layers.landscaping,
     };

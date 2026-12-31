@@ -1,11 +1,12 @@
 // Moves the miniature between views: camera, viewing style, light and assembly all
 // glide to wherever they are asked to go. Shared by the home page and Model Explorer.
 import { clamp, mix, pointer, start } from './fx.js';
-import { allows, hasFinePointer, isStill, quality } from './motion-setting.js';
-import { canUseWebGL2, graphicsKind, wantsLiveAnyway } from './gl.js';
+import { allows, hasFinePointer, isStill, quality, settings } from './motion-setting.js';
+import { TOO_SLOW, canUseWebGL2, graphicsKind, wantsLiveAnyway } from './gl.js';
 import { MiniaturePictures } from './miniature-pictures.js';
 import { MiniatureView } from './miniature-view.js';
 import { lookWithLayers, usualLayers } from './model-layers.js';
+import { ORIGINAL, blendFinish, campusFinish } from './model-materials.js';
 import { STYLES, lookOf } from './view-styles.js';
 
 export const LIGHTS = {
@@ -21,30 +22,36 @@ const [LOWEST, HIGHEST] = [0.03, 1.36];
 const BUILD_SECONDS = 4.2;
 const SHARPNESS = { low: 1, medium: 1.5, high: 2 };
 
-const TOO_SLOW = 120; // milliseconds for one small picture
 const CLOSEST = { live: 4, pictures: 1.7 }; // zooming further would only blur a picture
 const PARALLAX = [0.035, 0.02];
 
 // The live model, or pictures of it when live 3D is missing, broken or too slow here.
-// `why` is what the page tells the visitor.
+// `why` is what the page tells the visitor. `milliseconds` and `problem` are for the
+// graphics check in Settings.
 async function openView(canvas, onProgress) {
-  let why = graphicsKind() === 'software' ? 'slow' : 'none';
-  let free = canvas;
-  if (canUseWebGL2()) {
+  const { campus } = settings();
+  const insists = campus === 'live' || wantsLiveAnyway();
+  const wanted = campus !== 'pictures' && (canUseWebGL2() || (insists && graphicsKind() === 'software'));
+  let why = campus === 'pictures' ? 'chosen' : graphicsKind() === 'software' ? 'slow' : 'none';
+  let [free, milliseconds, problem] = [canvas, null, null];
+  if (wanted) {
     try {
       const view = await MiniatureView.open(canvas, onProgress);
-      if (wantsLiveAnyway() || view.timeOnePicture() < TOO_SLOW) return view;
+      milliseconds = await view.timeOnePicture();
+      if (insists || milliseconds < TOO_SLOW) return Object.assign(view, { milliseconds });
       why = 'slow';
       view.gl.getExtension('WEBGL_lose_context')?.loseContext();
     } catch (error) {
       console.warn(`Showing pictures of the campus instead. ${error.message}`);
       why = 'failed';
+      problem = error.message;
     }
     // A canvas that has been used for 3D can't show pictures, so a new one takes its place.
     free = canvas.cloneNode();
+    free.style.visibility = '';
     canvas.replaceWith(free);
   }
-  return Object.assign(await MiniaturePictures.open(free, onProgress), { why });
+  return Object.assign(await MiniaturePictures.open(free, onProgress), { why, milliseconds, problem });
 }
 
 export class MiniatureStage {
@@ -57,6 +64,8 @@ export class MiniatureStage {
     stage.view.onPicture = () => stage.wake(); // one more picture arrived
     stage.goal = { turn: -0.12, tilt: 0.12, zoom: 1, frame: [0, 0], fit: [0.94, 0.88], build: 1, style: 'studio', light: 'morning' };
     stage.layers = usualLayers({ roof: 1 });
+    stage.finish = campusFinish(ORIGINAL);
+    stage.view.finish = stage.finish;
     stage.applyQuality();
     stage.listen();
     return stage;
@@ -73,6 +82,13 @@ export class MiniatureStage {
   setLayers(layers) {
     this.layers = layers;
     if (isStill() && this.canTilt) this.view.layers = { ...layers };
+    this.wake();
+  }
+
+  // Show the campus in another material from the Material Studio. Pictures can't change.
+  setMaterial(material, { now = isStill() } = {}) {
+    this.finish = campusFinish(material);
+    if (now) this.view.finish = this.finish;
     this.wake();
   }
 
@@ -111,9 +127,13 @@ export class MiniatureStage {
       turn: goal.turn + hand.turn * hold,
       tilt: clamp(STYLES[style].tilt ?? goal.tilt + hand.tilt * hold, LOWEST, HIGHEST),
       zoom: Math.min(goal.zoom * hand.zoom ** hold, this.closest),
-      look: lookWithLayers(byHand && hand.style ? STYLES[hand.style].look : goal.look ?? lookOf(goal.style), this.layers),
+      look: this.withFinish(lookWithLayers(byHand && hand.style ? STYLES[hand.style].look : goal.look ?? lookOf(goal.style), this.layers)),
       light: LIGHTS[byHand && hand.light]?.light ?? goal.glow ?? LIGHTS[goal.light].light,
     };
+  }
+
+  withFinish(look) {
+    return this.finish.clear ? { ...look, clear: Math.max(look.clear, this.finish.clear) } : look;
   }
 
   letGo() {
@@ -139,8 +159,17 @@ export class MiniatureStage {
     start(this.frame);
   }
 
-  step(elapsed, now) {
+  // Holds everything still, for example while a presentation is paused.
+  freeze(on) {
+    if (on === Boolean(this.frozen)) return;
+    this.frozen = on;
+    this.wake();
+  }
+
+  step(elapsed, clock) {
     if (!this.canvas.isConnected || this.paused) return false;
+    if (!this.frozen) this.time = clock;
+    const now = this.time ?? clock;
     const { view } = this;
     if (this.orbiting && !isStill()) this.turnFor(elapsed * 0.32);
     const goal = this.wanted();
@@ -151,6 +180,10 @@ export class MiniatureStage {
     ['frame', 'fit'].forEach((name) => { view[name] = view[name].map((v, i) => glide(v, goal[name][i])); });
     view.look = Object.fromEntries(Object.entries(view.look).map(([name, v]) => [name, glide(v, goal.look[name])]));
     view.light = Object.fromEntries(Object.entries(view.light).map(([name, v]) => [name, glide(v, goal.light[name])]));
+    if (view.finish !== this.finish) {
+      view.finish = blendFinish(view.finish, this.finish, share);
+      gap = 1;
+    }
     if (view.layers) view.layers = Object.fromEntries(Object.entries(view.layers).map(([name, v]) => [name, glide(v, this.layers[name])]));
     if (this.led && !this.rebuilding) view.build = glide(view.build, goal.build);
     else if (view.build !== goal.build) {
@@ -158,11 +191,11 @@ export class MiniatureStage {
       view.build += clamp(goal.build - view.build, -most * 2, goal.build === 1 ? most : most * 2);
       gap = 1;
     } else this.rebuilding = false;
-    const alive = allows('ambient') && quality() !== 'low' && !view.isPictures;
+    const alive = !this.frozen && allows('ambient') && quality() !== 'low' && !view.isPictures;
     // The camera drifts a little on its own, and a little with the pointer.
     const { turn, tilt } = view;
     this.calm = mix(this.calm, 1, share * 0.25); // the drift comes back slowly after a cut
-    const follows = this.sway && allows('ambient') && quality() !== 'low';
+    const follows = this.sway && !this.frozen && allows('ambient') && quality() !== 'low';
     if (follows) {
       const inside = pointer.mouse ? [(pointer.x / innerWidth - 0.5), (pointer.y / innerHeight - 0.5)] : [0, 0];
       this.follow = (this.follow ?? [0, 0]).map((v, i) => glide(v, mix(v, inside[i], 0.6)));

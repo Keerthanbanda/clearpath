@@ -16,7 +16,7 @@ const blend = (a, b, share) => a.map((value, i) => mix(value, b[i], share));
 // Where the building stands in the picture. On a phone the words are below it.
 const PLACES = {
   wide: { hero: { frame: [0.32, -0.02], fit: [0.64, 0.9] }, reveal: { frame: [-0.36, -0.02], fit: [0.58, 0.9] }, begin: { frame: [0.35, -0.06], fit: [0.6, 0.86] } },
-  phone: { hero: { frame: [0, 0.3], fit: [0.94, 0.52] }, reveal: { frame: [0, 0.36], fit: [0.94, 0.54] }, begin: { frame: [0, 0.36], fit: [0.94, 0.52] } },
+  phone: { hero: { frame: [0, 0.36], fit: [0.94, 0.52] }, reveal: { frame: [0, 0.36], fit: [0.94, 0.54] }, begin: { frame: [0, 0.36], fit: [0.94, 0.52] } },
 };
 const HERO = { turn: -0.12, tilt: 0.21 };
 const ABOVE = { turn: -0.34, tilt: 1.08 }; // looking down at the drawing

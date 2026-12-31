@@ -82,11 +82,14 @@ export const EFFECTS = [
     const picture = box.querySelector('img');
     await over(2.8, (t) => picture.style.setProperty('--seen', (0.5 + 0.5 * Math.cos(t * Math.PI * 2)).toFixed(3)));
   } },
-  { group: 'page', id: 'pages', name: 'Page transitions', about: 'The next page rises like a curtain. The page is ready before it moves.', sample: () => { const pages = element('div', '', 'sample-pages'); pages.append(element('i'), element('i')); return pages; }, supported: () => 'startViewTransition' in document, play: async () => {
-    const { pages } = document.documentElement.dataset;
-    delete document.documentElement.dataset.pages;
-    await document.startViewTransition(() => {}).finished;
-    if (pages) document.documentElement.dataset.pages = pages;
+  { group: 'page', id: 'pages', name: 'Page transitions', about: 'A curtain lifts off the next page. The page is there before it moves, and you can click straight away.', sample: () => { const pages = element('div', '', 'sample-pages'); pages.append(element('i'), element('i')); return pages; }, play: async () => {
+    const root = document.documentElement.dataset;
+    const { pages } = root;
+    delete root.pages;
+    root.arriving = '';
+    await wait(0.6);
+    delete root.arriving;
+    if (pages) root.pages = pages;
   } },
   { group: 'model', id: 'assembly', name: 'Models that build themselves', about: 'A model is drawn, then stands up. Turned off, it’s simply there.', touch: true, sample: campusPicture, play: async (box) => {
     const stage = await campusIn(box);
