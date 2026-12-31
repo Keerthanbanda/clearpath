@@ -8,10 +8,11 @@ const OLD_MARGIN = 60;
 const LONGEST_NAME = 60;
 const MOST_REPORTS = 12;
 const MOST_VERSIONS = 8;
+export const LONGEST_NOTES = 4000;
 const EMPTY = { currentId: null, projects: [] };
 
 const isNumber = Number.isFinite;
-const isBlueprint = (b) => b && isNumber(b.metersPerPixel) && b.metersPerPixel > 0
+export const isBlueprint = (b) => b && isNumber(b.metersPerPixel) && b.metersPerPixel > 0
   && [b.spaces, b.doors, b.exits].every(Array.isArray)
   && b.spaces.every((s) => typeof s.name === 'string' && [s.left, s.top, s.right, s.bottom].every(isNumber));
 const isProject = (p) => p && typeof p.id === 'string' && typeof p.name === 'string'
@@ -73,11 +74,11 @@ export class Projects {
     return projects.find((project) => project.id === currentId) ?? projects[0] ?? this.openTemplate('school');
   }
 
-  create({ name, blueprint, size, template = null }) {
+  create({ name, blueprint, size, template = null, notes = '' }) {
     const time = this.now();
     const project = {
       id: `p-${time.toString(36)}-${Math.random().toString(36).slice(2, 7)}`,
-      name: cleanName(name, 'Untitled model'), blueprint, size, template,
+      name: cleanName(name, 'Untitled model'), blueprint, size, template, notes, favorite: false,
       plan: null, reports: [], createdAt: time, updatedAt: time,
     };
     const { projects } = this.read();
@@ -100,12 +101,21 @@ export class Projects {
   }
 
   update(id, changes) {
+    return this.mark(id, { ...changes, updatedAt: this.now() });
+  }
+
+  // Changes something about a project without calling the project itself changed.
+  mark(id, changes) {
     const data = this.read();
-    return this.write({
-      ...data,
-      projects: data.projects.map((project) => (project.id === id
-        ? { ...project, ...changes, updatedAt: this.now() } : project)),
-    });
+    return this.write({ ...data, projects: data.projects.map((project) => (project.id === id ? { ...project, ...changes } : project)) });
+  }
+
+  setFavorite(id, favorite) {
+    return this.mark(id, { favorite });
+  }
+
+  setNotes(id, notes) {
+    return this.mark(id, { notes: String(notes).slice(0, LONGEST_NOTES) });
   }
 
   rename(id, name) {
@@ -140,8 +150,8 @@ export class Projects {
   }
 
   duplicate(id) {
-    const { name, blueprint, size } = this.get(id);
-    return this.create({ name: `${name} copy`, blueprint, size });
+    const { name, blueprint, size, notes } = this.get(id);
+    return this.create({ name: `${name} copy`, blueprint, size, notes });
   }
 
   remove(id) {

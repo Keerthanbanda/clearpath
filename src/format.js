@@ -23,3 +23,6 @@ export function element(tag, text = '', className = '') {
   node.className = className;
   return node;
 }
+
+// Shows the parts of a page that were waiting for their contents (see [data-filling] in site.css).
+export const showFilled = () => document.querySelectorAll('[data-filling]').forEach((part) => part.removeAttribute('data-filling'));

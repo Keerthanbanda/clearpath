@@ -36,20 +36,25 @@ export function projectCard(project, on) {
   const { school } = buildSchool(project.blueprint);
   const item = element('li', '', 'project');
   item.dataset.id = project.id;
-  const open = () => on.go(project.id, school ? 'simulator.html' : 'studio.html');
+  const open = () => on.open(project.id);
   const picture = button('', open, `Open ${project.name}`);
   picture.className = 'project-picture';
   picture.append(school ? pictureFor(project, school) : element('span', 'Not finished yet', 'hint'));
+
+  const star = button('', () => { on.favorite(project); star.setAttribute('aria-pressed', String(!project.favorite)); }, `Favorite: ${project.name}`);
+  star.className = 'favorite';
+  star.setAttribute('aria-pressed', String(Boolean(project.favorite)));
+  star.append(symbol('i-star'));
 
   const words = element('div', '', 'project-words');
   words.append(element('h3', project.name),
     element('p', school ? factsOf(school) : 'The map needs a few fixes', 'hint'),
     element('p', `Changed ${dayOf(project.updatedAt)}`, 'label'));
   const tools = element('div', '', 'project-tools');
-  const actions = [['Rename', on.rename], ['Duplicate', on.duplicate], ['Earlier versions', on.history], ['Delete', on.remove]];
-  tools.append(button(school ? 'Run a drill' : 'Finish the map', open, `${school ? 'Run a drill in' : 'Finish'} ${project.name}`),
-    button('Edit map', () => on.go(project.id, 'studio.html'), `Edit the map of ${project.name}`), menu(project, actions));
-  item.append(picture, words, tools);
+  const actions = [['Edit map', () => on.go(project.id, 'studio.html')], ['Rename', on.rename], ['Duplicate', on.duplicate], ['Earlier versions', on.history], ['Download', on.download], ['Delete', on.remove]];
+  tools.append(button('Open project', open, `Open project: ${project.name}`),
+    button(school ? 'Run a drill' : 'Finish map', () => on.go(project.id, school ? 'simulator.html' : 'studio.html'), `${school ? 'Run a drill in' : 'Finish the map of'} ${project.name}`), menu(project, actions));
+  item.append(picture, star, words, tools);
   return item;
 }
 

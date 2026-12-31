@@ -42,14 +42,14 @@
     <section id="studio-work" class="work" hidden>
       <div class="stage" data-precise>
         <div id="toolbar" class="toolbar" role="toolbar" aria-label="Drawing tools">
-          <button type="button" data-pick-tool="select"><svg viewBox="0 0 20 20"><path d="M5 3l10 7-4.5 1L8 15.5z"/></svg>Select</button>
-          <button type="button" data-pick-tool="room"><svg viewBox="0 0 20 20"><path d="M3 4h14v12H3z"/></svg>Room</button>
-          <button type="button" data-pick-tool="hallway"><svg viewBox="0 0 20 20"><path d="M2 7h16M2 13h16"/></svg>Hallway</button>
-          <button type="button" data-pick-tool="door"><svg viewBox="0 0 20 20"><path d="M2 15h4M14 15h4M6 15V6a9 9 0 0 1 8 9"/></svg>Door</button>
-          <button type="button" data-pick-tool="exit"><svg viewBox="0 0 24 24" class="solid"><use href="#runner"/></svg>Exit</button>
-          <button type="button" data-pick-tool="hand"><svg viewBox="0 0 20 20"><path d="M10 2v16M2 10h16M10 2L7.5 4.5M10 2l2.5 2.5M10 18l-2.5-2.5M10 18l2.5-2.5M2 10l2.5-2.5M2 10l2.5 2.5M18 10l-2.5-2.5M18 10l-2.5 2.5"/></svg>Move view</button>
-          <button type="button" id="undo"><svg viewBox="0 0 20 20"><path d="M7 4L3 8l4 4M3 8h9a4 4 0 0 1 0 8H8"/></svg>Undo</button>
-          <button type="button" id="redo"><svg viewBox="0 0 20 20"><path d="M13 4l4 4-4 4M17 8H8a4 4 0 0 0 0 8h4"/></svg>Redo</button>
+          <button type="button" data-pick-tool="select"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3l10 7-4.5 1L8 15.5z"/></svg>Select</button>
+          <button type="button" data-pick-tool="room"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 4h14v12H3z"/></svg>Room</button>
+          <button type="button" data-pick-tool="hallway"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 7h16M2 13h16"/></svg>Hallway</button>
+          <button type="button" data-pick-tool="door"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 15h4M14 15h4M6 15V6a9 9 0 0 1 8 9"/></svg>Door</button>
+          <button type="button" data-pick-tool="exit"><svg viewBox="0 0 24 24" class="solid" aria-hidden="true"><use href="#runner"/></svg>Exit</button>
+          <button type="button" data-pick-tool="hand"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v16M2 10h16M10 2L7.5 4.5M10 2l2.5 2.5M10 18l-2.5-2.5M10 18l2.5-2.5M2 10l2.5-2.5M2 10l2.5 2.5M18 10l-2.5-2.5M18 10l-2.5 2.5"/></svg>Move view</button>
+          <button type="button" id="undo"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4L3 8l4 4M3 8h9a4 4 0 0 1 0 8H8"/></svg>Undo</button>
+          <button type="button" id="redo"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M13 4l4 4-4 4M17 8H8a4 4 0 0 0 0 8h4"/></svg>Redo</button>
         </div>
         <div class="drawing-space" id="drawing-space">
           <svg id="drawing" data-tool="select" aria-label="Your floor plan"></svg>
@@ -80,7 +80,7 @@
             <p id="no-problems" class="ready">Everyone has a way out.</p>
           </div>
           <div data-on="build"><img id="built" alt="Your building in 3D" width="640" height="420"><dl id="tally"></dl><p id="not-ready" class="left-behind">The map still has a problem. Go back to Test the map to see it.</p>
-            <button id="run-school" class="button go" type="button"><span>Build it in 3D</span><svg aria-hidden="true"><use href="#arrow"/></svg></button></div>
+            <button id="run-school" disabled class="button go" type="button"><span>Build it in 3D</span><svg aria-hidden="true"><use href="#arrow"/></svg></button></div>
           <div class="step-buttons" id="step-buttons"><button type="button" id="step-back">Back</button><button type="button" id="step-next" class="primary"></button></div>
         </section>
 
@@ -104,7 +104,7 @@
         </form>
       </aside>
     </section>
-    <input id="picture-file" class="visually-hidden" type="file" accept="image/png,image/jpeg,image/webp" tabindex="-1">
+    <input id="picture-file" class="visually-hidden" type="file" aria-label="Choose a picture of a plan" accept="image/png,image/jpeg,image/webp" tabindex="-1">
   </main>
 
   <site-footer></site-footer>

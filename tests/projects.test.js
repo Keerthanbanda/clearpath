@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { buildSchool } from '../src/blueprint.js';
 import { findFacade, findWalls } from '../src/model3d.js';
-import { Projects, planOf, schoolOf } from '../src/projects.js';
+import { LONGEST_NOTES, Projects, planOf, schoolOf } from '../src/projects.js';
 import { createSampleSchool } from '../src/school.js';
 import { Simulation } from '../src/simulation.js';
 import { TEMPLATES } from '../src/templates.js';
@@ -146,4 +146,16 @@ test('damaged versions and versions of a missing model are ignored', () => {
   assert.deepEqual(projects.versionsOf(id), []);
   assert.deepEqual(projects.versionsOf('nothing'), []);
   assert.equal(projects.restoreVersion(id, 'v-1'), false);
+});
+
+test('a favorite or a note doesn’t count as changing the project', () => {
+  const projects = setUp();
+  const { id, updatedAt } = projects.openTemplate('school');
+  assert.equal(projects.setFavorite(id, true), true);
+  projects.setNotes(id, `Try a ramp. ${'x'.repeat(9000)}`);
+  const saved = projects.get(id);
+  assert.equal(saved.favorite, true);
+  assert.equal(saved.notes.length, LONGEST_NOTES);
+  assert.equal(saved.updatedAt, updatedAt);
+  assert.equal(projects.get(projects.duplicate(id).id).notes, saved.notes);
 });

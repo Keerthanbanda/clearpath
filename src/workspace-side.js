@@ -6,7 +6,7 @@ import { LESSONS } from './lessons.js';
 import { finishedLessons } from './progress.js';
 import { recentModels } from './recent-models.js';
 import { projects } from './store.js';
-import { templateById } from './templates.js';
+import { templateById, templatePicture } from './templates.js';
 import { laterImage } from './thumbnail.js';
 
 const ALL_LESSONS = [...ACTIVITIES, ...LESSONS];
@@ -22,7 +22,12 @@ export function showLessons() {
   const left = ALL_LESSONS.filter(({ id }) => !finished.has(id));
   const done = ALL_LESSONS.length - left.length;
   $('lessons-done').textContent = `${done} of ${ALL_LESSONS.length} lessons finished`;
-  Object.assign($('lessons-bar'), { max: ALL_LESSONS.length, value: done });
+  $('lesson-ticks').replaceChildren(...ALL_LESSONS.map(({ id, title }) => {
+    const item = element('li', finished.has(id) ? title : `${title}, not finished`);
+    item.className = finished.has(id) ? 'done' : '';
+    item.title = item.textContent;
+    return item;
+  }));
   const [next] = left.length > 0 ? left : ALL_LESSONS;
   $('next-lesson').href = `learn.html#${next.id}`;
   $('next-lesson').textContent = left.length > 0 ? `Next: ${next.title}` : 'Go through them again';
@@ -36,7 +41,7 @@ function viewedItem(id) {
   if (!school && id !== CAMPUS.id) return null;
   const item = element('li');
   const link = Object.assign(element('a'), { href: `explore.html#${id}` });
-  const picture = school ? laterImage(school, name) : campusImage();
+  const picture = school ? laterImage(school, name, templateById(id) ? templatePicture(id) : null) : campusImage();
   picture.alt = ''; // the name is right next to it
   link.append(picture, element('span', name));
   item.append(link);

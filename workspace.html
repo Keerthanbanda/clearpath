@@ -21,15 +21,18 @@
   <site-header page="models"></site-header>
 
   <main id="content" class="wrap workspace">
-    <section class="desk-top">
-      <div><h1>Your workspace</h1><p class="hint">Saved in this browser only. <a href="help.html#saved">How to keep a copy</a></p></div>
+    <section class="desk-top" id="desk-top">
+      <div><h1 id="workspace-title" tabindex="-1">Your workspace</h1><p class="hint">Saved in this browser only. <a href="help.html#saved">How to keep a copy</a></p></div>
       <div class="actions">
         <a class="button go" href="studio.html?new"><svg aria-hidden="true"><use href="#i-plus"/></svg><span>Create a project</span></a>
         <a class="button" href="gallery.html"><svg aria-hidden="true"><use href="#i-cube"/></svg><span>Open a practice template</span></a>
+        <button type="button" id="open-file" class="text-button">Open a project file</button>
+        <input type="file" id="file" accept=".json,application/json" aria-label="Project file" tabindex="-1" hidden>
       </div>
     </section>
 
-    <div class="desk">
+    <p id="desk-note" class="desk-note" role="status"></p>
+    <div class="desk" id="desk" data-filling>
       <div class="desk-main">
         <section id="start" class="start" aria-labelledby="start-title" hidden>
           <h2 id="start-title">Start your first project</h2>
@@ -37,7 +40,7 @@
           <ul>
             <li><a href="simulator.html?template=school&amp;build"><svg aria-hidden="true"><use href="#i-play"/></svg><b>Run a drill</b><small>In a sample school</small></a></li>
             <li><a href="studio.html?new"><svg aria-hidden="true"><use href="#i-pencil"/></svg><b>Draw a plan</b><small>Or add a picture of one</small></a></li>
-            <li><button type="button" id="start-tour"><svg aria-hidden="true"><use href="#i-compass"/></svg><b>Take the tour</b><small>About three minutes</small></button></li>
+            <li><button type="button" id="start-tour"><svg aria-hidden="true"><use href="#i-compass"/></svg><b>Take the short tour</b><small>About a minute</small></button></li>
           </ul>
           <button type="button" id="start-hide" aria-label="Hide getting started"><svg aria-hidden="true"><use href="#i-close"/></svg></button>
         </section>
@@ -45,7 +48,7 @@
         <section id="projects-section" aria-labelledby="projects-title">
           <div class="section-head">
             <h2 id="projects-title">Recent projects</h2>
-            <div class="find-models" id="find-models"><input type="search" id="search" placeholder="Find a project" aria-label="Find a project"><select id="sort" aria-label="Sort projects"><option value="recent">Recent first</option><option value="name">By name</option><option value="people">Most students</option></select></div>
+            <div class="find-models" id="find-models"><input type="search" id="search" placeholder="Find a project" aria-label="Find a project"><select id="sort" aria-label="Sort projects"><option value="recent">Recent first</option><option value="favorite">Favorites first</option><option value="name">By name</option><option value="people">Most students</option></select></div>
           </div>
           <p id="none-found" class="hint" role="status" hidden>No project has that name.</p>
           <ul id="projects"></ul>
@@ -58,7 +61,7 @@
       </div>
 
       <aside class="desk-side" aria-label="Progress, reports and tools">
-        <section><h2>Learning</h2><p id="lessons-done"></p><progress id="lessons-bar" value="0" aria-label="Lessons finished"></progress><a id="next-lesson" href="learn.html"></a></section>
+        <section><h2>Learning</h2><p id="lessons-done"></p><ul id="lesson-ticks" class="lesson-ticks"></ul><a id="next-lesson" href="learn.html"></a></section>
         <section><h2>Recently viewed</h2><ul id="viewed" class="viewed"></ul><p id="no-viewed" class="hint">Models you look at in the <a href="explore.html">Model Explorer</a> are listed here.</p></section>
         <section><h2>Reports</h2><ol id="recent-reports"></ol><p id="no-reports" class="hint">A report shows what closing each exit does. <a href="report.html">Make the first one</a></p></section>
         <section><h2>Tools</h2>
@@ -74,6 +77,33 @@
         </section>
       </aside>
     </div>
+
+    <section id="project-view" class="project-view" aria-labelledby="project-name" hidden>
+      <p><a href="workspace.html#" id="all-projects" class="back-link"><svg aria-hidden="true"><use href="#i-back"/></svg>All projects</a></p>
+      <div class="project-top">
+        <div id="project-stage" class="project-stage"></div>
+        <div class="project-about">
+          <h1 id="project-name" tabindex="-1"></h1>
+          <p id="project-facts" class="lead"></p>
+          <p id="project-dates" class="hint"></p>
+          <p class="actions"><a id="project-run" class="button go"><svg aria-hidden="true"><use href="#i-play"/></svg><span>Run a drill</span></a><a id="project-look" class="button"><svg aria-hidden="true"><use href="#i-cube"/></svg><span>Look around</span></a><a id="project-edit" class="button"><svg aria-hidden="true"><use href="#i-pencil"/></svg><span>Edit the map</span></a></p>
+          <p class="project-more"><button type="button" id="project-favorite" class="favorite" aria-pressed="false"><svg aria-hidden="true"><use href="#i-star"/></svg><span>Favorite</span></button><button type="button" id="project-rename" class="text-button">Rename</button><button type="button" id="project-duplicate" class="text-button">Duplicate</button><button type="button" id="project-history" class="text-button">Earlier versions</button><button type="button" id="project-download" class="text-button">Download</button><button type="button" id="project-delete" class="text-button">Delete</button></p>
+        </div>
+      </div>
+      <section id="story-section" aria-labelledby="story-title"><h2 id="story-title">From drawing to drill</h2><ol id="story" class="story"></ol></section>
+      <section aria-labelledby="kept-title"><h2 id="kept-title" tabindex="-1">Views you kept</h2>
+        <p id="no-kept" class="hint">None yet. Look around this model, then press “Keep view”.</p>
+        <ul id="kept" class="kept"></ul></section>
+      <div class="project-pair">
+        <section aria-labelledby="notes-title"><h2 id="notes-title">Design notes</h2>
+          <p class="hint" id="notes-hint">Ideas, questions, what to change next. Please leave out people’s names and real buildings.</p>
+          <textarea id="project-notes" rows="7" aria-labelledby="notes-title" aria-describedby="notes-hint"></textarea>
+          <p id="notes-saved" class="hint" role="status"></p></section>
+        <section aria-labelledby="reports-title"><h2 id="reports-title">Drill reports</h2>
+          <p id="no-project-reports" class="hint">None yet. A report shows what closing each exit does.</p>
+          <ol id="project-reports" class="project-reports"></ol><p><a id="make-report" href="report.html">Open reports</a></p></section>
+      </div>
+    </section>
   </main>
 
   <dialog id="history" aria-labelledby="history-title">
