@@ -5,7 +5,8 @@ import './fixtures/browser.js';
 import { ACTIVITIES } from '../src/activities.js';
 import { findAnswer } from '../src/ask.js';
 import { buildSchool } from '../src/blueprint.js';
-import { DEMO_STEPS, addressOf } from '../src/demo-steps.js';
+import { leastCovered, spotsFor } from '../src/demo-place.js';
+import { TOURS, addressOf } from '../src/demo-steps.js';
 import { readDemo } from '../src/demo.js';
 import { recordDrill } from '../src/drill.js';
 import { readingQuestions } from '../src/handouts.js';
@@ -20,18 +21,31 @@ function memory(start = {}) {
   return { getItem: (key) => data.get(key) ?? null, setItem: (key, value) => data.set(key, String(value)), removeItem: (key) => data.delete(key) };
 }
 
-test('every demo step opens a page that exists', async () => {
-  assert.equal(DEMO_STEPS.length, 10);
-  for (const step of DEMO_STEPS) {
+test('every tour step opens a page that exists', async () => {
+  assert.deepEqual([TOURS.short.length, TOURS.full.length], [5, 10]);
+  for (const step of [...TOURS.short, ...TOURS.full]) {
     const html = await read(step.page);
     // In the explorer the hash names a model instead of a part of the page.
     if (step.hash && step.page !== 'explore.html') assert.match(html, new RegExp(`id="${step.hash}"`), `${addressOf(step)} has no #${step.hash}`);
-    assert.ok(step.title && step.text);
+    assert.ok(step.title && step.text && step.target && step.read > 0);
   }
 });
 
-test('a damaged demo bookmark is ignored', () => {
-  for (const bad of ['{', '"hello"', '{"step":99}', '{"step":-1}']) {
+test('the tour card moves off whatever it points at', () => {
+  const page = { width: 1280, height: 800 };
+  const card = { width: 390, height: 220 };
+  const at = (left, top) => ({ left, top, right: left + 300, bottom: top + 100 });
+  const place = (target, side) => { const { side: s, edge } = leastCovered(spotsFor(card, page, side), target); return `${edge} ${s}`; };
+  assert.equal(place(at(20, 100)), 'bottom right');
+  assert.equal(place(at(900, 650)), 'bottom left');
+  assert.equal(place(at(20, 650), 'left'), 'bottom right');
+  assert.equal(place({ left: 0, right: 1280, top: 600, bottom: 800 }), 'top right');
+  assert.equal(leastCovered(spotsFor({ width: 366, height: 200 }, { width: 390, height: 844 }), at(20, 700)).edge, 'top');
+});
+
+test('a damaged tour bookmark is ignored', () => {
+  assert.equal(readDemo(memory({ 'clearpath-demo': '{"tour":"short","step":4}' })).tour, 'short');
+  for (const bad of ['{', '"hello"', '{"step":99}', '{"step":-1}', '{"tour":"short","step":7}']) {
     assert.equal(readDemo(memory({ 'clearpath-demo': bad })), null, bad);
   }
 });

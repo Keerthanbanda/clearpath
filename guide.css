@@ -1,7 +1,10 @@
 /* The guided tour */
-.demo-card { position: fixed; z-index: 30; bottom: 24px; width: min(390px, calc(100vw - 24px)); padding: 16px 20px 18px; border: 1px solid #ffffff2b; border-radius: 20px; background: var(--forest); color: #e3e8da; box-shadow: 0 26px 60px -22px #0b1c14d9; overflow: hidden; }
-.demo-card[data-side=right] { right: 22px; }
-.demo-card[data-side=left] { left: 22px; }
+.demo-card { position: fixed; z-index: 30; bottom: 12px; width: min(390px, calc(100vw - 24px)); padding: 16px 20px 18px; border: 1px solid #ffffff2b; border-radius: 20px; background: var(--forest); color: #e3e8da; box-shadow: 0 26px 60px -22px #0b1c14d9; overflow: hidden; }
+.demo-card[data-side=right] { right: 12px; }
+.demo-card[data-side=left] { left: 12px; }
+.demo-card[data-edge=top] { top: 80px; bottom: auto; }
+.demo-card [hidden] { display: none; }
+.demo-card a { color: var(--porcelain); }
 .demo-card::before { content: ""; position: absolute; inset: 0 0 auto; height: 3px; background: var(--gold); transform: scaleX(var(--done, 0)); transform-origin: left; transition: transform .6s var(--out); }
 .demo-top { display: flex; align-items: center; justify-content: space-between; }
 .demo-card .label { color: var(--mint); }
@@ -15,7 +18,7 @@
 .demo-card .primary, .demo-card .primary:hover:not(:disabled) { width: auto; min-height: 44px; margin-left: auto; padding: 0 20px; border-color: var(--porcelain); background: var(--porcelain); color: var(--forest); }
 .demo-card :focus-visible { outline-color: var(--gold); }
 .demo-buttons { display: flex; gap: 8px; margin-top: 12px; }
-.demo-target { outline: 3px solid var(--gold) !important; outline-offset: 5px; border-radius: 10px; }
+.demo-target { outline: 3px solid var(--gold) !important; outline-offset: 5px; border-radius: 10px; scroll-margin: 84px 0 20px; }
 @media (max-width: 860px) {
   .demo-card { left: 12px !important; right: 12px; bottom: 12px; width: auto; padding: 10px 14px 12px; }
   .demo-card h2.demo-title { font-size: 21px; }

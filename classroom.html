@@ -18,19 +18,21 @@
 <body>
   <site-header page="classroom"></site-header>
   <main id="content" class="wrap classroom">
-    <div class="page-top no-print with-picker"><div><h1 data-words>Classroom Hub</h1><p class="lead" id="hub-lead"></p></div>
+    <div class="page-top no-print with-picker"><div><h1 data-words>Classroom Hub</h1><p class="lead" id="hub-lead">Lessons, activities and pages to print, each with a goal and a length.</p></div>
       <fieldset class="switch" id="role"><legend class="visually-hidden">Who are you?</legend><label><input type="radio" name="role" value="teacher" checked><span>Teacher</span></label><label><input type="radio" name="role" value="student"><span>Student</span></label></fieldset></div>
-    <div class="class-layout">
+    <div class="class-layout" data-filling>
       <aside class="no-print">
-        <h2>Pages</h2>
+        <h2>Teacher toolkit</h2>
         <fieldset id="pages" class="page-picks"><legend class="visually-hidden">Page to show</legend></fieldset>
+        <p class="hint">Times are our own estimates. No class has tried these pages yet.</p>
         <div id="for-guide"><h2>Lessons in the guide</h2><fieldset id="picks"><legend class="visually-hidden">Lessons</legend></fieldset><p id="guide-length" class="hint" role="status"></p></div>
         <label class="toggle-row" id="notes-row"><span><b>Teacher’s notes</b><small>Answers, and why things happen.</small></span><input type="checkbox" class="toggle" role="switch" id="notes" checked></label>
         <button class="button go" id="print" type="button"><span>Print this page</span><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+        <button class="button" id="print-all" type="button">Print the whole toolkit</button>
         <h2 id="more-title"></h2>
         <ul class="handouts" id="more"></ul>
       </aside>
-      <article class="sheet" id="guide"><h2 id="sheet-name"></h2><p id="sheet-intro"></p><div id="sheet-body"></div><footer>Made with ClearPath. For learning only. In a real emergency, follow your school’s plan.</footer></article>
+      <article class="sheet" id="guide"><div id="sheets"></div></article>
     </div>
   </main>
 

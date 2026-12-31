@@ -87,7 +87,7 @@ export function startAccess() {
     $('flat-exit').textContent = flat ? `${flat.name}, ${Math.round(distances.get(flat.id))} m` : 'No way out alone';
     const extra = flat ? distances.get(flat.id) - distances.get(near.id) : Infinity;
     $('access-result').textContent = !flat ? 'With steps at every exit, someone who uses a wheelchair can’t leave by themselves in this model.'
-      : extra > SAME ? `From ${room}, avoiding steps means going ${Math.round(extra)} meters farther.` : `From ${room}, everyone can use the same exit.`;
+      : extra > SAME ? `From ${room}, avoiding steps means going ${Math.round(extra)} meters farther.` : `With no steps at the ${near.name.toLowerCase()}, everyone in ${room} can use it.`;
   }
   show();
 }

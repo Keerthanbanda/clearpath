@@ -25,9 +25,9 @@
 .twin .lane-map { position: absolute; inset: 0; height: auto; padding: 0; }
 .twin canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .twin canvas + canvas { cursor: grab; touch-action: pan-y; }
-.divider { grid-row: 1; grid-column: 2; min-height: 0; padding: 0; border: 0; border-radius: 0; background: none; cursor: col-resize; touch-action: none; }
-.divider::before { content: ""; position: absolute; top: 0; bottom: 0; left: 6px; width: 2px; background: var(--sand); }
-.divider::after { content: ""; position: absolute; top: calc(50% - 26px); left: 1px; width: 12px; height: 52px; border-radius: 6px; background: var(--forest); transition: transform .3s var(--out); }
+.divider { z-index: 3; grid-row: 1; grid-column: 2; width: 24px; min-width: 24px; min-height: 0; margin: 0 -5px; padding: 0; border: 0; border-radius: 0; background: none; cursor: col-resize; touch-action: none; }
+.divider::before { content: ""; position: absolute; top: 0; bottom: 0; left: 11px; width: 2px; background: var(--sand); }
+.divider::after { content: ""; position: absolute; top: calc(50% - 26px); left: 6px; width: 12px; height: 52px; border-radius: 6px; background: var(--forest); transition: transform .3s var(--out); }
 .divider:hover::after { transform: scaleY(1.2); background: var(--gold); }
 .divider[hidden] { display: none; }
 .twin-setup { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px; padding: 48px 0 24px; }
@@ -38,6 +38,11 @@
   .twin-top .styles { max-width: 100%; overflow-x: auto; }
   .twin, .twin.only-a, .twin.only-b { flex: none; grid-template-columns: 1fr; }
   .twin .lane { grid-column: 1; grid-row: auto; height: 300px; }
+  /* The time and the count sit in one row above the building, never behind it */
+  .twin figcaption { display: flex; align-items: baseline; gap: 12px; right: 0; padding: 8px 14px; }
+  .twin figcaption b { order: -1; font-size: 32px; }
+  .twin figcaption small { margin-left: auto; }
+  .twin .lane-map { top: 44px; }
   .only-a .lane-b, .only-b .lane-a, .divider { display: none; }
 }
 @media print { .twin-stage, #sides, .run-row, .twin-setup { display: none !important; } }

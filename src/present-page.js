@@ -1,17 +1,20 @@
-// Presentation mode: 90 seconds that run by themselves, with full control.
+// Presentation mode: 90 seconds that run by themselves, or one part at a time at the
+// presenter's own pace.
 import { element, formatTime } from './format.js';
 import { isStill } from './motion-setting.js';
 import { Scenes } from './present-scenes.js';
-import { LENGTH, PARTS, partAt, startOf, stepFrom } from './present-timeline.js';
+import { LENGTH, PARTS, advance, partAt, startOf, stepFrom } from './present-timeline.js';
 import { startTooltips } from './tooltips.js';
 
 const $ = (id) => document.getElementById(id);
 const sections = [...document.querySelectorAll('.part')];
 const scenes = new Scenes();
 let seconds = 0;
-let playing = !isStill(); // with reduced motion, nothing moves until you ask
+let byHand = isStill() || new URLSearchParams(location.search).has('manual'); // with reduced motion, nothing goes on by itself
+let playing = !isStill();
 let last = performance.now();
 let shown = -1;
+const failed = new Set();
 
 const marks = PARTS.map(({ name, seconds: length }, i) => {
   const item = element('li');
@@ -36,12 +39,25 @@ function showPart(index) {
   $('part-name').textContent = `Part ${index + 1} of ${PARTS.length}: ${PARTS[index].name}`;
 }
 
+// If one scene fails, the words and the clock still go on.
+function showScene(index, into) {
+  try {
+    scenes.show(index, into, playing);
+  } catch (error) {
+    if (failed.has(index)) return;
+    failed.add(index);
+    console.warn(`Part ${index + 1}: ${error.message}`);
+  }
+}
+
 function draw() {
   const { index, into, share } = partAt(seconds);
   showPart(index);
-  scenes.show(index, into, playing);
+  showScene(index, into);
   marks.forEach((mark, i) => mark.style.setProperty('--done', i < index ? 1 : i > index ? 0 : share));
-  $('clock').textContent = `${formatTime(Math.floor(seconds))} of ${formatTime(LENGTH)}`;
+  $('clock').textContent = byHand ? `Part ${index + 1} of ${PARTS.length}` : `${formatTime(Math.floor(seconds))} of ${formatTime(LENGTH)}`;
+  $('back').disabled = index === 0 && into < 2;
+  $('next').disabled = index === PARTS.length - 1;
 }
 
 function showPlaying() {
@@ -59,8 +75,16 @@ function setPlaying(on) {
   if (on) requestAnimationFrame(tick);
 }
 
+function setByHand(on) {
+  byHand = on;
+  document.querySelector('.controls').classList.toggle('by-hand', on);
+  $('pace').setAttribute('aria-pressed', String(on));
+  draw();
+}
+
 function goTo(moment) {
   seconds = moment;
+  if (byHand && !playing) setPlaying(!isStill()); // a new part plays its own short scene
   showPlaying();
   draw();
 }
@@ -68,7 +92,7 @@ function goTo(moment) {
 // The clock follows real time, so a slow computer still finishes in 90 seconds.
 function tick(now) {
   if (!playing) return;
-  seconds = Math.min(seconds + Math.max(now - last, 0) / 1000, LENGTH);
+  seconds = advance(seconds, (now - last) / 1000, byHand);
   last = now;
   if (seconds >= LENGTH) return setPlaying(false);
   draw();
@@ -81,8 +105,8 @@ function toggleFullScreen() {
 }
 
 const KEYS = {
-  ' ': () => setPlaying(!playing), ArrowRight: () => goTo(stepFrom(seconds, 1)), ArrowLeft: () => goTo(stepFrom(seconds, -1)),
-  r: () => { seconds = 0; setPlaying(true); }, f: toggleFullScreen, Escape: () => { location.href = 'index.html'; },
+  ' ': () => (byHand ? goTo(stepFrom(seconds, 1)) : setPlaying(!playing)), p: () => setPlaying(!playing), ArrowRight: () => goTo(stepFrom(seconds, 1)), ArrowLeft: () => goTo(stepFrom(seconds, -1)),
+  r: () => { seconds = 0; setPlaying(true); }, f: toggleFullScreen, m: () => setByHand(!byHand), Escape: () => { location.href = 'index.html'; },
 };
 document.addEventListener('keydown', (event) => {
   if (event.metaKey || event.ctrlKey || event.altKey || event.target.closest('select, input')) return;
@@ -92,7 +116,9 @@ document.addEventListener('keydown', (event) => {
   event.preventDefault();
   act();
 });
-$('show-play').addEventListener('click', KEYS[' ']);
+$('show-play').addEventListener('click', KEYS.p);
+// Focus moves to Next, so the space bar goes on to the next part straight away.
+$('pace').addEventListener('click', () => { KEYS.m(); if (byHand) $('next').focus(); });
 $('next').addEventListener('click', KEYS.ArrowRight);
 $('back').addEventListener('click', KEYS.ArrowLeft);
 $('restart').addEventListener('click', KEYS.r);
@@ -100,6 +126,7 @@ $('full').addEventListener('click', toggleFullScreen);
 $('full').hidden = !document.fullscreenEnabled;
 document.addEventListener('visibilitychange', () => { last = performance.now(); if (document.hidden && playing) setPlaying(false); });
 
+setByHand(byHand);
 setPlaying(playing);
 scenes.load().then(draw);
 startTooltips();

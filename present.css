@@ -1,38 +1,41 @@
 /* Presentation mode: one screen, seven parts */
 .present { height: 100dvh; overflow: hidden; background: var(--ivory); --bar: 72px; }
-#show { position: fixed; inset: 0 0 var(--bar); overflow: hidden; transition: background .8s; }
+#show { position: fixed; inset: 0 0 var(--bar); overflow: hidden; }
 #show[data-part="1"], #show[data-part="4"] { background: var(--forest); }
 #show[data-part="3"] { background: var(--sand); }
 #show[data-part="7"] { background: radial-gradient(circle at 68% 60%, #4a4624, var(--forest) 62%); }
 .model, .part, .drill { position: absolute; inset: 0; }
-.model { opacity: 0; transition: opacity .7s; }
-#show:is([data-part="2"], [data-part="6"], [data-part="7"]) .model { opacity: 1; }
+/* A part leaves at once and the next one is there at once, so two parts never mix and
+   words never wait on a background. Only the new words move, for a moment. */
+.model { visibility: hidden; }
+#show:is([data-part="2"], [data-part="6"], [data-part="7"]) .model { visibility: visible; }
 .model > * { position: absolute; inset: 0; width: 100%; height: 100%; }
 .model .poster { object-fit: cover; }
-.model canvas { opacity: 0; transition: opacity .5s; }
+.model canvas { opacity: 0; }
 .has-model .model canvas { opacity: 1; }
+.has-model .poster { visibility: hidden; }
 #show .view-status { position: absolute; right: 20px; bottom: 18px; visibility: hidden; }
 #show:is([data-part="2"], [data-part="6"], [data-part="7"]) .view-status { visibility: visible; }
-.part { z-index: 2; visibility: hidden; opacity: 0; transition: opacity .5s, visibility .5s; pointer-events: none; }
-.part.on { visibility: visible; opacity: 1; }
+.part { z-index: 2; visibility: hidden; pointer-events: none; }
+.part.on { visibility: visible; }
 .part.on :is(a, select, input, label, .room) { pointer-events: auto; }
 .says { position: absolute; left: clamp(28px, 5vw, 96px); top: 50%; width: min(34vw, 620px); transform: translateY(-50%); }
-.part .says > * { transform: translateY(26px); opacity: 0; transition: transform .8s var(--out), opacity .6s; }
-.part.on .says > * { transform: none; opacity: 1; }
-.part.on .says > :nth-child(2) { transition-delay: .18s; }
-.part.on .says > :nth-child(n+3) { transition-delay: .3s; }
+.part.on .says > * { animation: says .45s var(--out) both; }
+.part.on .says > :nth-child(2) { animation-delay: .05s; }
+.part.on .says > :nth-child(n+3) { animation-delay: .1s; }
+@keyframes says { from { transform: translateY(16px); opacity: 0; } 35% { opacity: 1; } }
 .says :is(h1, h2) { font: 400 clamp(38px, min(4.5vw, 8.4vh), 92px)/1.04 var(--serif); letter-spacing: -.015em; color: var(--forest); text-wrap: balance; }
 .says p { margin-top: 20px; font-size: clamp(18px, 1.5vw, 26px); line-height: 1.45; }
 :is(.with-drill, .evening) :is(h1, h2, p) { color: var(--porcelain); }
-.drill { z-index: 1; left: 42vw; visibility: hidden; opacity: 0; background: var(--ivory); transition: opacity .6s, visibility .6s; }
-.drill.on { visibility: visible; opacity: 1; }
+.drill { z-index: 1; left: 42vw; visibility: hidden; background: var(--ivory); }
+.drill.on { visibility: visible; }
 #show[data-part="4"] .drill { left: 0; top: 27vh; }
 #show[data-part="4"] .says { top: 13.5vh; right: clamp(28px, 5vw, 96px); display: grid; grid-template-columns: 1.3fr 1fr; align-items: end; gap: 20px 5vw; width: auto; }
 #show[data-part="4"] .says h2 { font-size: clamp(32px, min(3.8vw, 7vh), 76px); }
 /* A picture of the first moment, until the drill itself is ready to draw */
-.first-frame { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.first-frame { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: center / contain no-repeat; }
 .drill .twin { opacity: 0; transition: none; }
-.drill .twin.has-drawn { opacity: 1; transition: grid-template-columns .6s var(--out); }
+.drill .twin.has-drawn { opacity: 1; }
 .first-frame:has(+ .twin.has-drawn) { display: none; }
 .drill .twin { position: absolute; inset: 0; display: grid; height: 100%; }
 .reading img, .sheet-plan { display: block; }
@@ -42,6 +45,7 @@
 #built { position: absolute; right: 2vw; top: 50%; width: min(56vw, 112vh); height: auto; opacity: 0; transform: translateY(-38%); transition: transform 1.2s var(--out), opacity .9s; }
 .is-built #built { opacity: 1; transform: translateY(-50%); }
 .is-built .sheet-plan { opacity: 0; transform: translateY(-62%) scale(.94); }
+.cut :is(.sheet-plan, #built) { transition: none; }
 #access-plan { position: absolute; right: 2vw; top: 50%; width: 54vw; max-height: 86%; transform: translateY(-50%); }
 .routes-part .routes { margin-top: 24px; }
 .routes-part .routes :is(dt, dd) { font-size: clamp(16px, 1.3vw, 22px); }
@@ -50,6 +54,9 @@
 .made { margin-top: 26px; }
 .made div { display: grid; grid-template-columns: 9.5em 1fr; gap: 12px; padding: 13px 0; border-top: 1px solid var(--rule); font-size: clamp(16px, 1.25vw, 21px); }
 .made dt { font-weight: 700; color: var(--forest); }
+.evening .made { margin-top: 22px; color: var(--porcelain); }
+.evening .made div { border-color: #ffffff3d; }
+.evening .made dt { color: #f0c987; }
 .evening .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
 .evening .button { background: none; border-color: #ffffff80; color: var(--porcelain); }
 .evening .button.go { background: var(--porcelain); border-color: var(--porcelain); color: var(--forest); }
@@ -60,6 +67,16 @@
 .controls svg { width: 21px; height: 21px; }
 .controls #show-play { display: flex; justify-content: center; gap: 9px; min-width: 138px; border-radius: 8px; background: var(--forest); color: var(--porcelain); }
 .controls [hidden] { display: none; }
+.controls #pace { display: flex; gap: 9px; padding: 0 14px; border: 1px solid var(--rule); border-radius: 22px; font-size: 15px; font-weight: 600; white-space: nowrap; }
+.controls #pace::before { content: ""; width: 10px; height: 10px; border: 2px solid var(--second); border-radius: 50%; }
+.controls #pace[aria-pressed=true]::before { background: var(--second); }
+.controls #next { display: flex; justify-content: center; gap: 9px; }
+.controls button:disabled { opacity: .4; }
+/* At your own pace, Next is the button that matters. */
+.by-hand #next { min-width: 138px; border-radius: 8px; background: var(--forest); color: var(--porcelain); }
+.by-hand #show-play { min-width: 44px; background: none; color: var(--forest); }
+.by-hand #show-play span, .controls:not(.by-hand) #next span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.by-hand #clock { min-width: 84px; }
 #parts { display: flex; flex: 1; gap: 5px; min-width: 0; }
 #parts li { flex: 1 1 0; min-width: 0; }
 #parts button { display: block; width: 100%; min-width: 0; padding: 0 4px; text-align: left; border-radius: 4px; }
@@ -69,7 +86,7 @@
 #parts [aria-current=step] span { color: var(--forest); font-weight: 700; }
 #clock { flex: none; min-width: 104px; padding-left: 8px; font-size: 15px; font-variant-numeric: tabular-nums; }
 /* Too narrow for seven names: keep the current one, and leave the rest to screen readers. */
-@media (max-width: 1380px) { #parts button:not([aria-current=step]) span { clip-path: inset(50%); } #parts [aria-current=step] span { overflow: visible; } }
+@media (max-width: 1560px) { #parts button:not([aria-current=step]) span { clip-path: inset(50%); } #parts [aria-current=step] span { overflow: visible; } }
 @media (max-width: 1100px) { #parts span { display: none; } #parts i { margin: 0; } }
 @media (max-width: 860px) {
   .says, #show[data-part="4"] .says { left: 20px; right: 20px; top: auto; bottom: 20px; display: block; width: auto; transform: none; }
@@ -78,16 +95,38 @@
   .drill, #show[data-part="4"] .drill { left: 0; top: 0; bottom: 42%; }
   .drill .twin { grid-template-columns: 1fr !important; grid-auto-rows: 1fr; }
   .drill .twin .lane { height: auto; }
-  .drill .twin figcaption b { font-size: 32px; }
   .sheet-plan, #built, #access-plan { left: 4vw; right: 4vw; top: 26%; width: 92vw; }
   #access-plan { top: 24%; }
   .routes-part #access-exits { display: none; }
   .routes-part .routes { margin-top: 12px; }
   .made { margin-top: 10px; }
   .made div { grid-template-columns: 7.5em 1fr; padding: 7px 0; font-size: 15px; }
-  .controls { gap: 0; }
+  /* Two rows: the seven parts, each wide enough to press, then the buttons */
+  .present { --bar: 104px; }
+  .controls { flex-wrap: wrap; justify-content: space-between; gap: 0; padding-block: 6px; }
+  #parts { order: -1; flex: 0 0 100%; }
+  #parts button { min-height: 32px; }
   .controls #show-play { min-width: 48px; }
-  .controls #show-play span, #clock, #back, #next { display: none; }
+  .by-hand #next { min-width: 96px; }
+  .controls #pace { padding: 0 12px; }
+  .controls #show-play span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  #clock { display: none; }
   .evening .actions { margin-top: 14px; }
+  .evening .actions .button:not(.go) { display: none; } /* the cross goes there too */
+  .evening .made { margin-top: 12px; }
+  .evening .made div { padding: 5px 0; }
+  #show .view-status { bottom: auto; top: 14px; right: 14px; } /* the words are at the bottom here */
+}
+@media (max-width: 460px) { .controls #full { display: none; } .controls { padding-inline: 8px; } .by-hand #restart { display: none; } .made div { grid-template-columns: 6em 1fr; } .evening .made { font-size: 14.5px; } }
+@media (max-width: 360px) {
+  .controls #pace { padding: 0 10px; }
+  .controls #pace::before, .by-hand #next svg { display: none; }
+  .controls #pace[aria-pressed=true] { border-color: var(--forest); }
+  .controls #show-play { min-width: 44px; }
+  .by-hand #next { min-width: 84px; }
+}
+@media (max-height: 700px) and (max-width: 860px) {
+  #show[data-part="7"] { background: var(--forest); }
+  #show:is([data-part="6"], [data-part="7"]) :is(.model, .view-status) { visibility: hidden; } /* no room for both */
 }
 @media (max-height: 700px) and (min-width: 861px) { .routes-part #access-exits .ramp { min-height: 36px; } .made div { padding: 8px 0; } }

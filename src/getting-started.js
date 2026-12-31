@@ -10,7 +10,7 @@ export function showStart(hasProjects) {
 }
 
 export function listenToStart() {
-  $('start-tour').addEventListener('click', async () => (await import('./demo.js')).startDemo());
+  $('start-tour').addEventListener('click', async () => (await import('./demo.js')).startDemo('short'));
   $('start-hide').addEventListener('click', () => {
     wanted = false;
     showStart(true);

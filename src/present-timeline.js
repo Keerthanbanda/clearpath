@@ -18,6 +18,13 @@ export function partAt(seconds) {
   return { index, into: time - startOf(index), share: (time - startOf(index)) / PARTS[index].seconds };
 }
 
+// At the presenter's own pace the clock stops at the end of each part, until they move on.
+const JUST_BEFORE = 0.001;
+export function advance(seconds, elapsed, byHand = false) {
+  const end = byHand ? startOf(partAt(seconds).index + 1) - JUST_BEFORE : LENGTH;
+  return Math.min(seconds + Math.max(elapsed, 0), end);
+}
+
 // Back goes to the start of this part first, like a music player.
 export function stepFrom(seconds, by) {
   const { index, into } = partAt(seconds);

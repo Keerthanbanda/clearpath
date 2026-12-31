@@ -19,7 +19,6 @@ export const DESIGN_QUESTIONS = [
   { ask: 'Walk from this classroom to the nearest exit in your head. Where would steps, a heavy door or a narrow gap stop someone?', notes: 'Keep it to things everyone can see. Don’t write down or share a map of your real school.' },
   { ask: 'An alarm is only a sound. Who might miss it, and what else could tell them?', notes: 'Listen for flashing lights, a buddy, a vibrating pager or a text on a screen.' },
   { ask: 'Someone breaks a leg the week before a drill. What changes for them?', notes: 'Access needs can be temporary. The person should be part of deciding what helps.' },
-  { ask: 'Redraw one of the sample buildings so that everybody can use the same exit. What did you have to change?', notes: 'There’s no single right answer. Ask what each choice costs and who it helps.' },
   { ask: 'Who should be in the room when a school writes its plan?', notes: 'Students with disabilities, families, staff, and the people trained to approve it.' },
 ];
 

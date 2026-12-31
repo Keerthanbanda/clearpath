@@ -2,7 +2,7 @@
 import { ACTIVITIES } from './activities.js';
 import { showActivity } from './activity-view.js';
 import { Duel } from './duel.js';
-import { element, formatTime } from './format.js';
+import { element, formatTime, showFilled } from './format.js';
 import { LESSONS } from './lessons.js';
 import { lineChart } from './line-chart.js';
 import { measure } from './measure.js';
@@ -149,3 +149,4 @@ window.addEventListener('hashchange', () => {
   window.scrollTo(0, 0);
 });
 openFromAddress();
+showFilled();
