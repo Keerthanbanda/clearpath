@@ -34,7 +34,7 @@ export function startCampusViews(card) {
     next.className = '';
     setTimeout(() => old.forEach((image) => image.remove()), FADE);
     shown = view;
-    note.textContent = `${STYLES[view].about}.`;
+    note.textContent = STYLES[view].tells;
     links.forEach((link) => { link.href = linkTo(view); });
   }
 

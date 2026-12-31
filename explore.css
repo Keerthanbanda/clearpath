@@ -2,7 +2,6 @@
 .explorer { position: relative; height: calc(100dvh - 117px); min-height: 640px; overflow: hidden; background-color: #eee2d3; }
 .viewport, .viewport canvas, #school-space { position: absolute; inset: 0; width: 100%; height: 100%; }
 .viewport canvas { cursor: grab; touch-action: pan-y; }
-#miniature-view { view-transition-name: model-stage; }
 .viewport canvas:active { cursor: grabbing; }
 .viewport canvas:focus-visible { outline-offset: -5px; }
 .viewport .loader { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
@@ -36,12 +35,42 @@
 .details h3 { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--sand); }
 /* Two tabs in the details panel: About and Layers */
 .tabs { display: flex; gap: 4px; margin: 14px 0 4px; border-bottom: 1px solid var(--sand); }
-.tabs button { min-height: 44px; padding: 0 14px; border: 0; border-bottom: 3px solid transparent; border-radius: 0; background: none; font-weight: 700; color: var(--muted); }
+.tabs button { min-height: 44px; padding: 0 10px; border: 0; border-bottom: 3px solid transparent; border-radius: 0; background: none; font-weight: 700; color: var(--muted); }
 .tabs button:hover { color: var(--ink); }
 .tabs [aria-selected=true] { border-color: var(--gold); color: var(--ink); }
 .layer-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 58px; padding: 8px 0; border-bottom: 1px solid var(--sand); font-weight: 700; line-height: 1.25; cursor: pointer; }
 .layer-row small { display: block; margin-top: 2px; color: var(--muted); font-size: 14px; font-weight: 400; line-height: 1.35; }
 .layer-row:last-child { border-bottom: 0; }
+/* Material Studio */
+#material-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 10px; margin: 14px 0 0; }
+.material { position: relative; display: grid; justify-items: center; align-content: start; gap: 6px; font-size: 14px; font-weight: 600; line-height: 1.2; text-align: center; cursor: pointer; }
+.material input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.sample { width: 100%; max-width: 60px; aspect-ratio: 1; border-radius: 10px; box-shadow: 0 1px 2px #3b2c1840, 0 5px 12px #3b2c1826; transition: transform .3s var(--out); }
+.material:hover .sample { transform: translateY(-2px); }
+.material input:checked ~ .sample { outline: 3px solid var(--forest); outline-offset: 2px; }
+.material input:focus-visible ~ .sample { outline: 3px solid var(--gold); outline-offset: 3px; }
+#material-about { min-height: 9.5em; margin-bottom: 14px; }
+.material-look { padding-left: 12px; border-left: 3px solid var(--gold); }
+.material-buttons { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 4px; }
+.material-buttons button:first-child { flex: 1; }
+.compare-materials { position: absolute; inset: 0; z-index: 1; }
+.compare-materials canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.compare-materials .before { clip-path: inset(0 calc(100% - var(--at)) 0 0); }
+.compare-materials i { position: absolute; top: 0; bottom: 0; left: var(--at); width: 2px; margin-left: -1px; background: var(--porcelain); box-shadow: 0 0 8px #0005; }
+.compare-materials i::after { content: ""; position: absolute; left: -10px; top: 46%; width: 22px; height: 54px; border: 2px solid var(--porcelain); border-radius: 11px; background: var(--forest); }
+.compare-materials b { position: absolute; bottom: 128px; padding: 5px 14px; border-radius: 8px; background: var(--forest); color: var(--porcelain); font-size: 15px; pointer-events: none; }
+.compare-materials b:first-of-type { right: calc(100% - var(--at) + 22px); }
+.compare-materials b:last-of-type { left: calc(var(--at) + 22px); }
+.compare-materials input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; touch-action: pan-y; }
+.compare-materials:has(input:focus-visible) i::after { outline: 3px solid var(--gold); outline-offset: 2px; }
+/* The exploded view's dashed lines, and what the chosen view is for */
+#levels { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+#levels line { stroke: var(--forest); stroke-width: 1.4; stroke-dasharray: 5 5; opacity: .55; }
+#levels text { fill: var(--forest); font: 700 14px Figtree, sans-serif; text-anchor: end; dominant-baseline: middle; paint-order: stroke; stroke: #f3e9dc; stroke-width: 4px; }
+#style-note { position: absolute; z-index: 1; left: 326px; right: 388px; bottom: 88px; margin: 0; color: var(--ink); font-size: 16px; font-weight: 600; text-align: center; text-shadow: 0 0 6px #f3e9dc, 0 0 12px #f3e9dc; pointer-events: none; }
+.explorer.wide #style-note { right: 20px; }
+#materials-panel [hidden] { display: none; }
+#materials-elsewhere { margin: 14px 0 16px; }
 #layers-panel > button { margin: 12px 0 16px; }
 #layers-panel > button[hidden] { display: none; }
 .tool-rail #layers[aria-expanded=true] { background: var(--hall); }
@@ -51,7 +80,11 @@
 #features b { display: grid; place-items: center; flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--hall); font-size: 13px; }
 #features button:hover { background: #ffffff8c; }
 #features [aria-pressed=true] b { background: var(--gold); }
-.details .button { width: 100%; }
+.details-ways { position: sticky; z-index: 1; bottom: -20px; display: flex; flex-wrap: wrap; gap: 8px; margin: 14px -20px -20px; padding: 12px 20px 20px; border-radius: 0 0 22px 22px; background: var(--porcelain); }
+.details-ways:not(:has(> .button:not([hidden]))) { display: none; }
+.details .button { flex: 1 1 auto; min-height: 48px; padding: 0 8px; font-size: 16px; }
+.details #kept-note { flex: 1 0 100%; margin: 0; }
+.details #kept-note:empty { display: none; }
 .explorer .styles { position: absolute; z-index: 2; left: 326px; right: 20px; bottom: 20px; width: fit-content; margin: 0 auto; }
 .explorer .details { transition: transform .6s var(--out), opacity .3s, visibility 0s .4s; transform-origin: right center; }
 .explorer.wide .details { transform: translateX(40px) scale(.9); opacity: 0; visibility: hidden; }
@@ -68,21 +101,29 @@
 #idea-line { position: absolute; left: 0; top: -1px; width: 1px; height: 2px; background: var(--gold); transform-origin: 0 50%; pointer-events: none; }
 .learning :is(#feature-title, #feature-text) { display: none; }
 .learning #spots [aria-pressed=false] span { display: none; }
-@media (max-width: 1280px) and (min-width: 861px) { .explorer > :is(.gallery-panel, .details) { width: 240px; } .explorer .styles { left: 270px; right: 10px; } .explorer .details { max-height: calc(100% - 96px); } .explorer .styles span { padding: 0 7px; font-size: 14px; } .explorer.learning .details { display: none; } .idea { left: calc(50% + 90px); width: clamp(300px, calc(100% - 400px), 620px); } }
+@media (max-width: 1280px) and (min-width: 861px) { #style-note { left: 270px; right: 334px; } .tabs { gap: 0; } .tabs button { padding: 0 5px; font-size: 15.5px; } .explorer > :is(.gallery-panel, .details) { width: 240px; padding: 16px; } .details-ways { bottom: -16px; margin: 14px -16px -16px; padding: 12px 16px 16px; } #models button { grid-template-columns: 62px minmax(0, 1fr); gap: 9px; padding-inline: 6px; } #models img { width: 62px; height: 46px; } .gallery-panel .switch span { padding-inline: 8px; } .explorer .styles { left: 270px; right: 10px; } .explorer .details { max-height: calc(100% - 96px); } .explorer .styles span { padding: 0 7px; font-size: 14px; } .explorer.learning .details { display: none; } .idea { left: calc(50% + 90px); width: clamp(300px, calc(100% - 400px), 620px); } }
 @media (max-width: 860px) {
   .explorer { height: auto; overflow: visible; }
   .viewport { position: relative; height: 360px; overflow: hidden; }
   .explorer .tool-rail { top: 8px; right: 8px; transform: none; }
   .explorer .tool-rail button { width: 40px; min-height: 40px; }
   /* While layers are open, the model stays in sight above the switches. */
-  .explorer:has(#layers-tab[aria-selected=true]) .viewport { position: sticky; z-index: 3; top: 0; height: 270px; border-bottom: 1px solid var(--rule); background: var(--ivory); }
-  .explorer:has(#layers-tab[aria-selected=true]) .details { scroll-margin-top: 280px; }
+  .explorer:has(:is(#layers-tab, #materials-tab)[aria-selected=true]) .viewport { position: sticky; z-index: 3; top: 0; height: 270px; border-bottom: 1px solid var(--rule); background: var(--ivory); }
+  .explorer:has(:is(#layers-tab, #materials-tab)[aria-selected=true]) .details { scroll-margin-top: 280px; }
   #spots button { width: 26px; min-height: 26px; font-size: 13px; }
-  #spots span { display: none; }
+  #spots span { width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
   .idea { position: static; width: auto; margin: 10px; transform: none; }
   #idea-line { display: none; }
   #inspector-toggle, .explorer #zoom-in, .explorer #zoom-out { display: none; }
+  .explorer:has(:is(#layers-tab, #materials-tab)[aria-selected=true]) .tool-rail, #levels text { display: none; }
+  #style-note { position: static; margin: 12px 16px 0; text-align: left; }
+  .compare-materials b { bottom: 14px; }
   .explorer .styles { position: static; width: auto; flex-wrap: nowrap; overflow-x: auto; margin: 10px; }
   .explorer > :is(.gallery-panel, .details) { position: static; width: auto; max-height: none; margin: 10px; }
+  /* The list becomes a row you can swipe, so the model's controls stay close to it. */
+  #models { display: flex; gap: 8px; margin: 0 -20px -8px; padding: 0 20px 8px; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding: 20px; }
+  #models li { flex: 0 0 148px; scroll-snap-align: start; }
+  #models button { grid-template-columns: 1fr; align-content: start; gap: 6px; height: 100%; padding: 10px; border: 1px solid var(--sand); }
+  #models img { width: 100%; height: 84px; }
 }
 .poster { background: url(models/miniature/poster.webp) 80% / cover; }

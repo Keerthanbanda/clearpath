@@ -43,3 +43,11 @@ export async function savePicture(canvas, name) {
   if (!blob) throw new Error('This browser couldn’t make the picture.');
   downloadBlob(fileNameOf(name), blob);
 }
+
+// A smaller copy, light enough to keep many of in the browser.
+const SMALL = 1200; // pixels wide
+export async function smallCopy(canvas) {
+  const copy = new OffscreenCanvas(SMALL, Math.round((SMALL * canvas.height) / canvas.width));
+  copy.getContext('2d').drawImage(canvas, 0, 0, copy.width, copy.height);
+  return copy.convertToBlob({ type: 'image/webp', quality: 0.86 });
+}

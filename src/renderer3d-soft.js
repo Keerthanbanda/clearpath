@@ -68,6 +68,8 @@ function heatSprite() {
 }
 
 export class SoftRenderer3D extends Renderer3D {
+  leastSharpness = 1; // without a graphics card, speed matters more
+
   openGraphics() {
     this.page = this.canvas.getContext('2d');
     if (!this.page) throw new Error('3D view: this browser has no canvas');
@@ -121,8 +123,10 @@ export class SoftRenderer3D extends Renderer3D {
     if (!this.itemsAreNew && this.read) return this.read;
     this.itemsAreNew = false;
     const boxes = readItems(base);
+    const isUnder = ({ y, tall }) => y < -0.5 || (y < 0 && tall < 0.2);
     this.read = {
-      under: boxes.filter(({ y, tall }) => y < -0.5 || (y < 0 && tall < 0.2)), standing: boxes.filter(({ y, tall }) => y >= -0.5 && !(y < 0 && tall < 0.2)),
+      under: boxes.filter(isUnder).sort((a, b) => a.y - b.y), // the lowest first, so the ground covers the base it stands on
+      standing: boxes.filter((box) => !isUnder(box)),
       walls: readItems(shell), panes: readItems(panes), plants: readItems(plants), roof: readItems(roof),
       skin: readItems(skin).map((box, i) => ({ ...box, side: skinSides[i] })),
     };

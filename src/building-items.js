@@ -1,17 +1,18 @@
 // Turns a school into the list of shapes to draw for one moment: how far it has been
 // built, which layers are showing, and which viewing style is on.
 import { KINDS, PAINT, withKind } from './materials.js';
+import { APART } from './model-layers.js';
 import { SIGN_GREEN, SIGN_RED } from './signs.js';
 
 export const GROUND_MARGIN = 5; // cells
+export const BASE_BOTTOM = -3.6; // the dark green base every ClearPath model stands on
+const PLINTH_LIP = 0.5;
 const CUT_HEIGHT = 0.36; // of a wall, in the cutaway view
 const SILL = 0.38; // how much of a hallway wall is solid. The rest is glass
 const RAIL = 0.05;
 const MULLION_GAP = 5; // cells between the bars that hold the glass
 const PARAPET = 0.8; // cells
 const ROOF_DROP = 9; // cells the roof travels when it's shown or hidden
-// How far each layer moves in the exploded view, in cells.
-export const APART = { ground: -8, walls: 8, facade: 3, outward: 6, roof: 15 };
 const clamp = (value, low = 0, high = 1) => Math.min(Math.max(value, low), high);
 const mix = (a, b, share) => a + (b - a) * share;
 const blend = (from, to, share) => from.map((v, i) => mix(v, to[i], share));
@@ -27,7 +28,8 @@ export function buildingItems(view, closedExits) {
   const groups = { base: [], shell: [], panes: [], plants: [], roof: [], skin: [], skinSides: [] };
   const apart = walker ? 0 : look.explode;
   const flat = walker ? 0 : ease(view.flat);
-  const paint = (name) => withKind(blend(blend(PAINT[name], PAINT.clay, look.clay), PAINT.paper, look.paper), name);
+  const { paint: own, textures } = view.finish;
+  const paint = (name) => withKind(blend(blend(own[name], PAINT.clay, look.clay), PAINT.paper, look.paper), textures[name] ?? name);
   const colors = Object.fromEntries(Object.keys(PAINT).map((name) => [name, paint(name)]));
   const add = (group, { x, y, w, h }, up, tall, color) => {
     if (tall > 0.01) groups[group].push(x + w / 2 - school.width / 2, up, y + h / 2 - school.height / 2, w, tall, h, ...color);
@@ -56,6 +58,7 @@ export function buildingItems(view, closedExits) {
     if (part(build, 0.38, 0.52) < 1) return;
     const m = GROUND_MARGIN;
     add('base', { x: -m, y: -m, w: school.width + m * 2, h: school.height + m * 2 }, -1.6 + apart * APART.ground, 1.55, colors.ground);
+    add('base', { x: -m - PLINTH_LIP, y: -m - PLINTH_LIP, w: school.width + (m + PLINTH_LIP) * 2, h: school.height + (m + PLINTH_LIP) * 2 }, BASE_BOTTOM + apart * APART.ground, -1.6 - BASE_BOTTOM, colors.forest);
     if (apart > 0.01 && layers.floor > 0.5) add('base', { x: 0, y: 0, w: school.width, h: school.height }, -0.9, 0.85, colors.facade);
   }
 

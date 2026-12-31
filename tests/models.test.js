@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import test from 'node:test';
+import './fixtures/browser.js';
 import { buildSchool } from '../src/blueprint.js';
 import { CAMPUS_VIEWS, linkTo, pictureOf } from '../src/campus-views.js';
 import { findFurniture, findLandscape, kindOfRoom } from '../src/furnish.js';
@@ -161,4 +162,14 @@ test('each view of the featured school has a picture and opens the same style in
     assert.ok(STYLES[view], `the Explorer knows ${view}`);
     assert.match(linkTo(view), /#miniature$/);
   }
+});
+
+test('without a graphics card, the ground is painted from the bottom up', async () => {
+  globalThis.Path2D ??= class {}; // only browsers have it, and nothing is drawn here
+  const { SoftRenderer3D } = await import('../src/renderer3d-soft.js');
+  const [ground, plinth, lawn] = [-1.6, -3.6, -0.05].map((up) => [0, up, 0, 10, up === -0.05 ? 0.05 : 1.5, 10, 0.5, 0.5, 0.5]);
+  const drawing = Object.assign(Object.create(SoftRenderer3D.prototype), { itemsAreNew: true });
+  const none = [];
+  const { under } = drawing.readBuilding({ base: [...lawn, ...ground, ...plinth], shell: none, panes: none, plants: none, roof: none, skin: none, skinSides: none });
+  assert.deepEqual(under.map(({ y }) => y), [-3.6, -1.6, -0.05], 'the dark base must not cover the ground above it');
 });

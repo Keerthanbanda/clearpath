@@ -2,7 +2,7 @@
 // `flat` moves the camera from 3D (0) to straight above (1), and `build` runs the
 // assembly: 0 is an empty page, 1 is the finished building.
 import { WALL } from './school.js';
-import { GROUND_MARGIN, APART, buildingItems, ease, part } from './building-items.js';
+import { BASE_BOTTOM, GROUND_MARGIN, buildingItems, ease, part } from './building-items.js';
 import { CrowdView } from './crowd-view.js';
 import {
   createItems, createProgram, createSetter, createShadowMap, createTexture, drawItems, fillItems,
@@ -12,7 +12,8 @@ import { drawBlueprint, drawPaths, drawRoomNames, drawExitSigns } from './labels
 import { findFurniture, findLandscape } from './furnish.js';
 import { COLORS, PAINT } from './materials.js';
 import { findFacade, findPartitions, findRoof, findSolidWalls, findWalls } from './model3d.js';
-import { lookWithLayers, usualLayers } from './model-layers.js';
+import { APART, lookWithLayers, usualLayers } from './model-layers.js';
+import { ORIGINAL, blendFinish, schoolFinish } from './model-materials.js';
 import { getRoutes, walkingPath } from './routes.js';
 import {
   DEPTH_FRAGMENT, DEPTH_VERTEX, FLOOR_FRAGMENT, FLOOR_VERTEX, SCHOOL_LIGHTS, SOLID_FRAGMENT, SOLID_VERTEX,
@@ -38,6 +39,7 @@ const HEAD_TURN = 3.5; // how fast the view turns to follow the route
 const LOWEST_TILT = 0.3;
 const HIGHEST_TILT = 1.5;
 const FURNITURE_SPEED = 2.5;
+const LEAST_SHARPNESS = 1.5; // drawn larger than the screen needs, so edges are smooth on any display
 const LEAST_ZOOM = 0.7;
 const MOST_ZOOM = 3;
 const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
@@ -51,12 +53,15 @@ const { morning } = SCHOOL_LIGHTS;
 const onFloor = ({ sun, sky, from }) => sky.map((v, i) => v * 0.78 + sun[i] * (from[1] / Math.hypot(...from)));
 const CLEAR_PANES = 0.26;
 const LAYER_GLIDE = 5;
+const PLAIN = schoolFinish(ORIGINAL);
 
 export class Renderer3D {
+  leastSharpness = LEAST_SHARPNESS;
+
   // `canvas` shows the building. `labels` sits on top and shows signs and names.
   constructor(canvas, labels, school, { turn = -0.46, tilt = 0.88, zoom = 1, showNames = true, signs = true, frame = [-0.96, 0.96, -0.76, 0.94], flatFrame = frame } = {}) {
     this.startView = { turn, tilt, zoom };
-    Object.assign(this, { canvas, labels, showNames, signs, frame, flatFrame, flat: 0, build: 1, furniture: 1, look: lookOf('studio'), lookGoal: lookOf('studio'), layers: usualLayers(), layerGoal: usualLayers(), light: morning, lightGoal: morning });
+    Object.assign(this, { canvas, labels, showNames, signs, frame, flatFrame, flat: 0, build: 1, furniture: 1, look: lookOf('studio'), lookGoal: lookOf('studio'), layers: usualLayers(), layerGoal: usualLayers(), light: morning, lightGoal: morning, finish: PLAIN, finishGoal: PLAIN });
     this.context = labels.getContext('2d');
     this.openGraphics();
     if (this.gl) recoverGraphics(canvas, () => { this.openGraphics(); this.drawPlanPicture(); });
@@ -143,7 +148,7 @@ export class Renderer3D {
   resize() {
     const space = this.canvas.parentElement?.getBoundingClientRect() ?? { width: 0, height: 0 };
     if (space.width === 0 || space.height === 0) return;
-    this.setSize(space.width, space.height, Math.min(window.devicePixelRatio || 1, 2));
+    this.setSize(space.width, space.height, Math.min(Math.max(window.devicePixelRatio || 1, this.leastSharpness), 2));
   }
 
   setSize(width, height, ratio) {
@@ -210,7 +215,14 @@ export class Renderer3D {
   }
 
   get wantedLook() {
-    return lookWithLayers(this.lookGoal, this.layerGoal);
+    const look = lookWithLayers(this.lookGoal, this.layerGoal);
+    return { ...look, clear: Math.max(look.clear, this.finishGoal.clear) };
+  }
+
+  // Show the building in another material from the Material Studio.
+  setMaterial(material, { now = this.stillPictures } = {}) {
+    this.finishGoal = schoolFinish(material);
+    if (now) Object.assign(this, { finish: this.finishGoal, look: this.wantedLook });
   }
 
   setLight(name) {
@@ -225,7 +237,7 @@ export class Renderer3D {
   // True while anything is still on its way somewhere.
   get moving() {
     const { eye } = this;
-    return this.build < 1 || Boolean(this.walker) || !sameLook(this.look, this.wantedLook) || !sameLook(this.layers, this.layerGoal) || this.furniture % 1 !== 0 || this.light !== this.lightGoal
+    return this.build < 1 || Boolean(this.walker) || !sameLook(this.look, this.wantedLook) || !sameLook(this.layers, this.layerGoal) || this.furniture % 1 !== 0 || this.light !== this.lightGoal || this.finish !== this.finishGoal
       || !eye || Math.abs(eye.turn - this.turn) + Math.abs(eye.tilt - this.tilt) + Math.abs(eye.zoom - this.zoom) > 0.001
       || (!this.stillPictures && this.fire.length + this.paths.length > 0);
   }
@@ -238,6 +250,7 @@ export class Renderer3D {
     this.eye = { turn: mix(eye.turn, turn, share), tilt: mix(eye.tilt, tilt, share), zoom: mix(eye.zoom, zoom, share) };
     this.look = blendLook(this.look, this.wantedLook, share * 0.6);
     this.layers = blendLook(this.layers, this.layerGoal, this.stillPictures ? 1 : 1 - Math.exp(-LAYER_GLIDE * elapsed));
+    this.finish = blendFinish(this.finish, this.finishGoal, share * 0.6);
     if (this.light === this.lightGoal) return;
     const next = Object.fromEntries(Object.entries(this.light).map(([name, value]) => [name, blend(value, this.lightGoal[name], share * 0.6)]));
     this.light = Math.max(...next.from.map((v, i) => Math.abs(v - this.lightGoal.from[i]))) < 0.004 ? this.lightGoal : next;
@@ -256,7 +269,7 @@ export class Renderer3D {
       Math.sin(turn) * Math.cos(tilt), Math.sin(tilt), Math.cos(turn) * Math.cos(tilt),
     ];
     const m = GROUND_MARGIN + look.explode * APART.outward * 0.5;
-    const [bottom, top] = [-1.6 + look.explode * APART.ground, WALL_HEIGHT + look.explode * APART.walls];
+    const [bottom, top] = [BASE_BOTTOM + look.explode * APART.ground, WALL_HEIGHT + look.explode * APART.walls];
     const corners = [[-m, -m], [width + m, -m], [-m, height + m], [width + m, height + m]]
       .flatMap(([x, y]) => [this.toWorld(x, y, bottom), this.toWorld(x, y, top)]);
     const cameraAt = (away) => multiply(
@@ -329,8 +342,8 @@ export class Renderer3D {
   updateItems(closedExits) {
     const { build, flat, furniture, walker, look, layers } = this;
     const key = [build, flat, furniture, Boolean(walker), ...Object.values(look), ...Object.values(layers), ...closedExits].join();
-    if (key === this.itemsKey) return;
-    this.itemsKey = key;
+    if (key === this.itemsKey && this.finish === this.finishDrawn) return;
+    Object.assign(this, { itemsKey: key, finishDrawn: this.finish });
     this.items = buildingItems(this, closedExits);
     this.itemsAreNew = true;
   }

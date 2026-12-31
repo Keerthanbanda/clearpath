@@ -23,6 +23,7 @@
       <canvas id="miniature-view" tabindex="0" role="img" aria-label="The ClearPath campus, a made-up school, in 3D. Drag or use the arrow keys to turn it."></canvas>
       <div id="school-space" hidden><canvas id="map" hidden></canvas><canvas id="map3d" aria-hidden="true"></canvas><canvas id="labels3d" tabindex="0" role="img" aria-label="The building in 3D. Drag or use the arrow keys to turn it."></canvas></div>
       <i id="idea-line" hidden></i>
+      <svg id="levels" aria-hidden="true" hidden></svg>
       <div id="spots"></div>
       <div class="loader" id="loader" role="status"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="guides" pathLength="1" d="M0 22h24M12-1v24M1.6 0v23M22.4 0v23M0 8.6h24"/><path class="solid" d="M12 1.6 1.6 8.6V22h6.2v-8.2a4.2 4.2 0 0 1 8.4 0V22h6.2V8.6z"/><path pathLength="1" d="M12 1.6 1.6 8.6V22h6.2v-8.2a4.2 4.2 0 0 1 8.4 0V22h6.2V8.6z"/></svg><span id="loader-text">Loading the model</span></div>
     </div>
@@ -42,6 +43,7 @@
       <p class="hint" id="no-models" hidden></p>
     </section>
 
+    <p id="style-note" role="status"></p>
     <fieldset class="styles" id="styles"><legend class="visually-hidden">Viewing style</legend></fieldset>
     <div class="tool-rail" role="toolbar" aria-label="View tools" aria-orientation="vertical">
       <button id="labels" type="button" aria-pressed="true"><svg class="icon" aria-hidden="true"><use href="#i-tag"/></svg><span>Labels</span></button>
@@ -59,7 +61,7 @@
 
     <aside class="details" id="inspector" aria-label="About this model" data-liquid>
       <h2 id="name"></h2>
-      <div class="tabs" role="tablist" aria-label="Details"><button type="button" role="tab" id="about-tab" aria-controls="about-panel" aria-selected="true">About</button><button type="button" role="tab" id="layers-tab" aria-controls="layers-panel" aria-selected="false" tabindex="-1">Layers</button></div>
+      <div class="tabs" role="tablist" aria-label="Details"><button type="button" role="tab" id="about-tab" aria-controls="about-panel" aria-selected="true">About</button><button type="button" role="tab" id="layers-tab" aria-controls="layers-panel" aria-selected="false" tabindex="-1">Layers</button><button type="button" role="tab" id="materials-tab" aria-controls="materials-panel" aria-selected="false" tabindex="-1">Materials</button></div>
       <div id="about-panel" role="tabpanel" aria-labelledby="about-tab">
         <div id="view-status"></div>
         <p id="about"></p>
@@ -73,7 +75,20 @@
         <button type="button" id="layers-reset">Put everything back</button>
         <button type="button" id="layers-elsewhere" hidden>Open a model with layers</button>
       </div>
-      <a id="open" class="button go" href="simulator.html"><span>Run a drill here</span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
+      <div id="materials-panel" role="tabpanel" aria-labelledby="materials-tab" hidden>
+        <p id="materials-note"></p>
+        <div id="materials-work">
+          <fieldset id="material-list"><legend class="visually-hidden">Wall material</legend></fieldset>
+          <div class="material-buttons"><button type="button" id="material-compare" aria-pressed="false">Compare</button><button type="button" id="material-reset">Reset</button></div>
+          <div id="material-about" role="status"></div>
+        </div>
+        <button type="button" id="materials-elsewhere" hidden>Open a building that can change</button>
+      </div>
+      <div class="details-ways">
+        <p id="kept-note" role="status"></p>
+        <a id="open" class="button go" href="simulator.html">Run a drill</a>
+        <button type="button" id="keep-view" class="button">Keep view</button>
+      </div>
     </aside>
   </main>
 

@@ -117,15 +117,25 @@ vec3 nearLight(vec3 at, vec3 n) {
 export const SOLID_FRAGMENT = `${HEAD}
 flat in int material; flat in int layer; flat in int part; in vec3 facing; in vec4 light; in vec3 world; in float height;
 uniform vec3 eye; uniform float clay; uniform float paper; uniform float clear; uniform vec3 colors[20]; uniform vec3 paperColor;
+uniform vec3 inside; uniform float tint; uniform float boards; uniform float panels;
 out vec4 result;
 ${HIDE} ${NOISE} ${LIGHT}
+// The rooms of each wing, measured to the middle of their outer walls: left, back, right, front.
+// The numbers match WINGS, HALL and the gym in tools/miniature/campus.mjs.
+const vec4 ROOMS[6] = vec4[](vec4(-11.4,-5.9,-5.5,-2.0), vec4(-4.9,-6.8,4.3,-3.6), vec4(-6.3,-1.3,-3.4,2.0), vec4(4.85,-1.6,10.9,1.7), vec4(-3.4,-2.5,3.3,2.4), vec4(5.0,-6.9,11.3,-2.0));
+bool inRoom(vec2 at) {
+  for (int i = 0; i < 6; i++) if (all(greaterThan(at, ROOMS[i].xy + 0.03)) && all(lessThan(at, ROOMS[i].zw - 0.03))) return true;
+  return false;
+}
 void main() {
   if (missing(material, layer, height, world.x) || hidden(material, layer, part, height, world)) discard;
   vec3 n = normalize(facing);
   vec3 toEye = normalize(eye - world);
   if (dot(n, toEye) < 0.0 && material == 4) n = -n;
   float edge = pow(1.0 - max(dot(n, toEye), 0.0), 4.0);
-  vec3 paint = pow(colors[material], vec3(2.2));
+  // In the Material Studio, walls inside the building can have their own color.
+  bool indoors = (material == 0 || material == 18) && (part == 3 || inRoom(world.xz)) && abs(facing.y) < 0.5;
+  vec3 paint = pow(mix(colors[material], inside, indoors ? tint : 0.0), vec3(2.2));
   float gloss = 0.0;
   bool stone = material == 0 || material == 12 || material == 19;
   if (stone) {
@@ -133,14 +143,29 @@ void main() {
     float cloud = noise(world * 1.3) * 0.6 + noise(world * 4.1) * 0.4;
     float grain = noise(world * 58.0);
     float hole = smoothstep(0.86, 0.93, noise(world * 17.0)) * 0.10;
-    paint *= 0.93 + 0.10 * cloud + 0.045 * (grain - 0.5) - hole;
+    float other = material == 0 ? max(boards, panels) : 0.0; // this wall isn't stone right now
+    paint *= 0.93 + 0.10 * cloud + 0.045 * (grain - 0.5) - hole * (1.0 - other);
     // Joints between the blocks of a wall, and between the paving slabs.
     bool side = abs(n.x) > abs(n.z);
     vec2 on = material == 19 ? world.xz * vec2(1.15, 1.15) : vec2((side ? world.z : world.x) * 1.45, height * 2.9);
     if (material == 0) on.x += mod(floor(on.y), 2.0) * 0.5;
     vec2 gap = abs(fract(on) - 0.5) * 2.0;
     float joint = max(smoothstep(0.955, 0.99, gap.x), smoothstep(0.93, 0.985, gap.y));
-    if (material == 19 || (material == 0 && abs(n.y) < 0.5)) paint *= (1.0 - 0.17 * joint) * (0.96 + 0.08 * hash(vec3(floor(on), 1.0)));
+    if (material == 19 || (material == 0 && abs(n.y) < 0.5)) paint *= mix(1.0, (1.0 - 0.17 * joint) * (0.96 + 0.08 * hash(vec3(floor(on), 1.0))), 1.0 - other);
+    if (other > 0.0 && abs(n.y) < 0.5) {
+      float along = side ? world.z : world.x;
+      // Boards stand on end, and each has its own grain and shade.
+      float board = floor(along * 3.2);
+      float seam = smoothstep(0.90, 0.98, abs(fract(along * 3.2) - 0.5) * 2.0);
+      float streak = noise(vec3(along * 30.0, height * 1.1 + board * 7.0, board));
+      paint *= mix(1.0, (1.0 - 0.5 * seam) * (0.72 + 0.42 * streak) * (0.88 + 0.24 * hash(vec3(board, 3.0, 1.0))), boards);
+      // Big smooth panels, with the round marks left near their corners.
+      vec2 tile = vec2(along * 0.52, height * 0.62);
+      vec2 edges = abs(fract(tile) - 0.5) * 2.0;
+      float cut = max(smoothstep(0.972, 0.992, edges.x), smoothstep(0.968, 0.99, edges.y));
+      float mark = smoothstep(0.075, 0.055, length((edges - vec2(0.72, 0.66)) / vec2(0.52, 0.62) * 0.5));
+      paint *= mix(1.0, (1.0 - 0.26 * cut - 0.22 * mark) * (0.93 + 0.14 * noise(world * 0.9)), panels);
+    }
   } else if (material == 18 || (material == 2 && layer == 3)) {
     float slat = abs(fract((abs(n.x) > 0.7 ? world.z : world.x) * (material == 18 ? 6.0 : 3.6)) - 0.5) * 2.0;
     paint *= mix(0.5, 1.08, smoothstep(0.04, 0.16, slat)) * (0.86 + 0.28 * noise(vec3(world.x * 9.0, world.y * 9.0, world.z * 1.4)));

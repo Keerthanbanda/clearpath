@@ -16,7 +16,7 @@ const PAGES = [
   ['Classroom Hub', 'classroom.html', 'book', 'teacher discussion lesson plan'], ['Technology Lab', 'how-it-works.html', 'layers', 'how it works math ai'],
   ['Reports', 'report.html', 'report', 'print export results'], ['Class worksheet', 'worksheet.html', 'print', 'print questions'],
   ['Practice posters', 'posters.html', 'print', 'print directions'], ['Accessibility and motion settings', 'settings.html', 'settings', 'reduce contrast text size cursor effects'],
-  ['Help Center', 'help.html', 'help', 'shortcuts problems questions'], ['About and privacy', 'about.html', 'info', 'data upload'], ['Take the guided tour', 'index.html?demo', 'play', 'demo show around'], ['Before and after quiz', 'learn.html#check', 'cap', 'test score'], ['Home', 'index.html', 'grid', 'start landing'],
+  ['Help Center', 'help.html', 'help', 'shortcuts problems questions'], ['About and privacy', 'about.html', 'info', 'data upload'], ['Take the short tour', 'index.html?tour', 'play', 'demo show around intro start'], ['Take the full tour', 'index.html?demo', 'play', 'demo show around guided'], ['Before and after quiz', 'learn.html#check', 'cap', 'test score'], ['Home', 'index.html', 'grid', 'start landing'],
 ].map(([name, href, icon, words]) => ({ group: 'Go to', name, icon, words, run: go(href) }));
 
 let onThisPage = [];

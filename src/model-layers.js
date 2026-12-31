@@ -15,3 +15,6 @@ export const usualLayers = (differences = {}) => ({ ...Object.fromEntries(LAYERS
 
 // A viewing style, plus what the materials and wireframe layers change about it.
 export const lookWithLayers = (look, { materials, wireframe }) => ({ ...look, clay: Math.max(look.clay, 1 - materials), lines: Math.max(look.lines, wireframe) });
+
+// How far each layer moves in the exploded view, in cells.
+export const APART = { ground: -8, walls: 8, facade: 3, outward: 6, roof: 15 };
