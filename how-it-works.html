@@ -32,7 +32,7 @@
         <p class="lead">It follows the long dark lines. Closed-in spaces are rooms, and gaps are doors. This runs right now in your browser, without AI.</p>
         <p class="run-row"><button class="button go" type="button" id="read-plan"><span>Read this plan</span></button></p>
         <p id="read-result" role="status"></p>
-        <p>In Blueprint Studio you can try it on a drawing of your own made-up building. <a href="studio.html">Open the studio</a></p>
+        <p>In Blueprint Studio you can try it on a drawing of your own made-up building. <a href="studio.html?new">Open the studio</a></p>
       </div>
       <figure id="read-figure"><img src="samples/floor-plan.svg" alt="A made-up floor plan with 14 rooms" width="1400" height="1000"><canvas id="read-found" aria-hidden="true"></canvas></figure>
     </section>
@@ -91,14 +91,25 @@
       <table class="checks"><thead><tr><th scope="col">Check</th><th scope="col">What happened</th><th scope="col">Result</th></tr></thead><tbody id="checks"></tbody></table>
     </section>
 
-    <section data-scroll="rise">
-      <h2>How we check it</h2>
-      <ul class="points">
-        <li><b id="test-count">160 automatic tests</b> cover the simulation, the plan reader, saving, the lessons and every page’s links. <a href="https://github.com/Keerthanbanda/clearpath/blob/main/tests">Read the tests</a></li>
-        <li>The plan reader is measured on made-up plans whose right answer is known. The README lists what it missed.</li>
-        <li>Each lesson’s right answer comes from the simulation, and a test makes sure only one choice fits.</li>
-        <li>We haven’t compared it with a real evacuation, and we haven’t tried it in a classroom yet.</li>
-      </ul>
+    <section id="tested">
+      <h2>What the last test run found</h2>
+      <p class="lead" id="tested-summary" role="status">Opening the report…</p>
+      <p id="tested-where"></p>
+      <table class="checks tested"><thead><tr><th scope="col">What was tested</th><th scope="col">Passed</th><th scope="col">The test</th></tr></thead><tbody id="tested-areas"></tbody></table>
+      <h3>Measured in that run</h3>
+      <table class="checks measured"><thead><tr><th scope="col">What</th><th scope="col">Result</th><th scope="col">How</th></tr></thead><tbody id="measured"></tbody></table>
+      <div class="by-hand">
+        <div><h3>Checked by looking, not by a test</h3>
+          <p>Claude Code, the AI assistant that wrote the code, looked at pictures of these.</p>
+          <ul class="points">
+          <li>Every page at computer, tablet and phone sizes.</li>
+          <li>Printed class pages and reports, as PDF files.</li>
+          <li>The 3D views after the graphics card dropped them on purpose.</li></ul></div>
+        <div><h3>Not checked yet</h3><ul class="points">
+          <li>Firefox, the Safari app itself, a real phone, and computers slower than ours.</li>
+          <li>A screen reader. The tests check names and order, but nobody has listened to a whole page.</li>
+          <li>A real evacuation, a real class, or a review by an accessibility expert.</li></ul></div>
+      </div>
     </section>
 
     <section data-scroll="rise">

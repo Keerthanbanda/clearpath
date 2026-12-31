@@ -1,4 +1,5 @@
 // The Technology Lab: the diagram of every part, and the distance map.
+import { showTestReport } from './test-report-view.js';
 import { startEvidence } from './evidence-panel.js';
 import { element } from './format.js';
 import { isStill } from './motion-setting.js';
@@ -93,3 +94,4 @@ if (!isStill()) {
   touring = setInterval(() => { at = (at + 1) % PIPELINE.length; pickStage(at); }, TOUR_SECONDS * 1000);
   ['pointerenter', 'focusin'].forEach((type) => $('pipeline').addEventListener(type, stopTour, { once: true }));
 }
+showTestReport();

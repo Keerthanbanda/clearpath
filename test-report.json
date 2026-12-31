@@ -1,0 +1,1322 @@
+{
+ "date": "2026-12-31T12:44:06.953Z",
+ "node": "v24.21.0",
+ "browser": "Google Chrome for Testing 151.0.7922.34",
+ "computer": "Apple M4, darwin",
+ "files": [
+  {
+   "file": "tests/blueprint.test.js",
+   "tests": [
+    {
+     "name": "a correct reading becomes a school everyone can leave",
+     "result": "passed"
+    },
+    {
+     "name": "positions that are a few pixels off still work",
+     "result": "passed"
+    },
+    {
+     "name": "a missing door is reported",
+     "result": "passed"
+    },
+    {
+     "name": "overlapping rooms and missing exits must be fixed first",
+     "result": "passed"
+    },
+    {
+     "name": "an exit is assumed to have steps when the picture does not say",
+     "result": "passed"
+    },
+    {
+     "name": "nonsense readings do not crash",
+     "result": "passed"
+    },
+    {
+     "name": "two rooms with the same name stay separate",
+     "result": "passed"
+    },
+    {
+     "name": "large pictures are shrunk to a size Claude will not resize",
+     "result": "passed"
+    }
+   ]
+  },
+  {
+   "file": "tests/curve.test.js",
+   "tests": [
+    {
+     "name": "the chart starts at the bottom left and ends at the top right when everyone is safe",
+     "result": "passed"
+    },
+    {
+     "name": "an empty run draws nothing",
+     "result": "passed"
+    }
+   ]
+  },
+  {
+   "file": "tests/design-lab.test.js",
+   "tests": [
+    {
+     "name": "a 1:12 ramp needs a foot of length for every inch of height",
+     "result": "passed"
+    },
+    {
+     "name": "contrast matches the published examples",
+     "result": "passed"
+    },
+    {
+     "name": "sound or light alone misses someone, and both together miss nobody",
+     "result": "passed"
+    },
+    {
+     "name": "a door narrower than the chair has no room to spare",
+     "result": "passed"
+    },
+    {
+     "name": "each design question has one right answer and explains every choice",
+     "result": "passed"
+    },
+    {
+     "name": "the review only lists finished lessons, and every lesson has an idea to keep",
+     "result": "passed"
+    }
+   ]
+  },
+  {
+   "file": "tests/evidence.test.js",
+   "tests": [
+    {
+     "name": "the checks that need no browser pass, with real numbers",
+     "result": "passed"
+    },
+    {
+     "name": "a check that breaks or finds a problem never counts as passed",
+     "result": "passed"
+    },
+    {
+     "name": "the number of tests in the README is the real one",
+     "result": "passed"
+    },
+    {
+     "name": "the test report covers every test file, and its sentences come from its own numbers",
+     "result": "passed"
+    },
+    {
+     "name": "a measurement that wasn’t made gets no row, and nothing is rounded into looking better",
+     "result": "passed"
+    }
+   ]
+  },
+  {
+   "file": "tests/graphics.test.js",
+   "tests": [
+    {
+     "name": "live 3D is only reported when the campus is really being drawn live",
+     "result": "passed"
+    },
+    {
+     "name": "the report tells browser, hardware and ClearPath problems apart",
+     "result": "passed"
+    },
+    {
+     "name": "what wasn’t measured is never given a number, and errors are shown in full",
+     "result": "passed"
+    }
+   ]
+  },
+  {
+   "file": "tests/home-scroll.test.js",
+   "tests": [
+    {
+     "name": "every scroll position gives a complete camera, on a computer and on a phone",
+     "result": "passed"
+    },
+    {
+     "name": "the page opens on the finished school",
+     "result": "passed"
+    },
+    {
+     "name": "the reveal only ever builds forward as you scroll down",
+     "result": "passed"
+    },
+    {
+     "name": "scrolling back shows exactly what was there before",
+     "result": "passed"
+    },
+    {
+     "name": "the camera never jumps between neighboring positions before the drill section",
+     "result": "passed"
+    },
+    {
+     "name": "each step of the reveal is named, in order",
+     "result": "passed"
+    },
+    {
+     "name": "the slider and the scroll position agree",
+     "result": "passed"
+    },
+    {
+     "name": "the model rests while solid sections cover it and returns in evening light",
+     "result": "passed"
+    }
+   ]
+  },
+  {
+   "file": "tests/interface.test.js",
+   "tests": [
+    {
+     "name": "a spring passes its goal, comes back, and stops there",
+     "result": "passed"
+    },
+    {
+     "name": "a spring survives a long pause without flying away",
+     "result": "passed"
+    },
+    {
+     "name": "command search needs every word and puts names before hints",
+     "result": "passed"
+    },
+    {
+     "name": "every viewing style can blend into every other one",
+     "result": "passed"
+    },
+    {
+     "name": "the Model Explorer describes every exit in every sample building",
+     "result": "passed"
+    },
+    {
+     "name": "finished lessons are remembered, and damaged data is ignored",
+     "result": "passed"
+    }
+   ]
+  },
+  {
+   "file": "tests/learning.test.js",
+   "tests": [
+    {
+     "name": "the \"Wider doors\" lesson has exactly one right answer",
+     "result": "passed"
+    },
+    {
+     "name": "the \"Nearest or quickest\" lesson has exactly one right answer",
+     "result": "passed"
+    },
+    {
+     "name": "the \"Getting started\" lesson has exactly one right answer",
+     "result": "passed"
+    },
+    {
+     "name": "the \"Exits without steps\" lesson has exactly one right answer",
+     "result": "passed"
+    },
+    {
+     "name": "the explanation in the step-free lesson matches the model",
+     "result": "passed"
+    },
+    {
+     "name": "a recorded drill ends with everyone out and matches the simulation",
+     "result": "passed"
+    },
+    {
+     "name": "a step-free walk is never shorter than the nearest walk",
+     "result": "passed"
+    },
+    {
+     "name": "with no step-free exit the walk has no end",
+     "result": "passed"
+    },
+    {
+     "name": "every sample building gets a full worksheet with answers",
+     "result": "passed"
+    }
+   ]
+  },
+  {
+   "file": "tests/lessons-and-help.test.js",
+   "tests": [
+    {
+     "name": "every tour step opens a page that exists",
+     "result": "passed"
+    },
+    {
+     "name": "the tour card moves off whatever it points at",
+     "result": "passed"
+    },
+    {
+     "name": "a damaged tour bookmark is ignored",
+     "result": "passed"
+    },
+    {
+     "name": "the quiz keeps the first score and replaces the second",
+     "result": "passed"
+    },
+    {
+     "name": "every quiz question has a right answer and every activity its own name",
+     "result": "passed"
+    },
+    {
+     "name": "help finds the right topic, and says so when there is none",
+     "result": "passed"
+    },
+    {
+     "name": "help never answers a real emergency",
+     "result": "passed"
+    },
+    {
+     "name": "every sample building works without fixing",
+     "result": "passed"
+    },
+    {
+     "name": "the answers on the chart worksheet come from the drill",
+     "result": "passed"
+    },
+    {
+     "name": "the list of files saved for offline use is up to date",
+     "result": "passed"
+    },
+    {
+     "name": "the technology diagram points at files that exist",
+     "result": "passed"
+    }
+   ]
+  },
+  {
+   "file": "tests/materials.test.js",
+   "tests": [
+    {
+     "name": "every material has a name and two short notes that claim nothing about strength, fire or codes",
+     "result": "passed"
+    },
+    {
+     "name": "a material blends in little by little and ends exactly on its own look",
+     "result": "passed"
+    },
+    {
+     "name": "limestone is the building as it was designed, and the others only repaint walls",
+     "result": "passed"
+    },
+    {
+     "name": "the exploded view has a line and a name for each layer, from the top down",
+     "result": "passed"
+    },
+    {
+     "name": "every building in the gallery has a finished picture in both sizes",
+     "result": "passed"
+    }
+   ]
+  },
+  {
+   "file": "tests/models.test.js",
+   "tests": [
+    {
+     "name": "a material travels with its color and comes back unchanged",
+     "result": "passed"
+    },
+    {
+     "name": "furniture stays inside its room in every sample building",
+     "result": "passed"
+    },
+    {
+     "name": "rooms are furnished by what they are called",
+     "result": "passed"
+    },
+    {
+     "name": "no plant stands in front of an exit",
+     "result": "passed"
+    },
+    {
+     "name": "glass and solid walls together are exactly the walls of the plan",
+     "result": "passed"
+    },
+    {
+     "name": "the roof covers every room, with skylights over the hallways only",
+     "result": "passed"
+    },
+    {
+     "name": "every layer explains itself, and only two of them change the look",
+     "result": "passed"
+    },
+    {
+     "name": "the shares of the pictures being mixed always add up to one",
+     "result": "passed"
+    },
+    {
+     "name": "building steps melt into each other, even when some pictures are missing",
+     "result": "passed"
+    },
+    {
+     "name": "the nearest picture is found all the way around",
+     "result": "passed"
+    },
+    {
+     "name": "a crossfade starts at the old picture and ends at the new one",
+     "result": "passed"
+    },
+    {
+     "name": "pictures are never called live 3D",
+     "result": "passed"
+    },
+    {
+     "name": "an exported picture gets a safe file name",
+     "result": "passed"
+    },
+    {
+     "name": "recently viewed models are kept newest first, once each",
+     "result": "passed"
+    },
+    {
+     "name": "dust in the Reveal depends only on how far the school is built, so it plays backwards too",
+     "result": "passed"
+    },
+    {
+     "name": "each view of the featured school has a picture and opens the same style in the Explorer",
+     "result": "passed"
+    },
+    {
+     "name": "without a graphics card, the ground is painted from the bottom up",
+     "result": "passed"
+    }
+   ]
+  },
+  {
+   "file": "tests/pages.test.js",
+   "tests": [
+    {
+     "name": "the plan on the home page beats the nearest exit on new crowds",
+     "result": "passed"
+    },
+    {
+     "name": "a fire blocks the hallway, leaves the original school alone, and people go around it",
+     "result": "passed"
+    },
+    {
+     "name": "an unknown hallway starts no fire",
+     "result": "passed"
+    },
+    {
+     "name": "the report tests every exit and keeps them in building order",
+     "result": "passed"
+    },
+    {
+     "name": "what the report teaches never names or ranks an exit",
+     "result": "passed"
+    },
+    {
+     "name": "the report points out when only one exit is step-free",
+     "result": "passed"
+    },
+    {
+     "name": "posters give every room an exit, a different backup, and a step-free way out",
+     "result": "passed"
+    },
+    {
+     "name": "posters handle a school with one exit that has steps",
+     "result": "passed"
+    },
+    {
+     "name": "the path on a poster starts in the room and ends at the exit",
+     "result": "passed"
+    },
+    {
+     "name": "the 3D camera puts what it looks at in the middle of the picture",
+     "result": "passed"
+    },
+    {
+     "name": "every link and script on every page points to a file that exists",
+     "result": "passed"
+    }
+   ]
+  },
+  {
+   "file": "tests/planner.test.js",
+   "tests": [
+    {
+     "name": "students follow the exit their room was given",
+     "result": "passed"
+    },
+    {
+     "name": "students use another exit when their planned one is blocked",
+     "result": "passed"
+    },
+    {
+     "name": "a plan never sends a wheelchair user to an exit with steps",
+     "result": "passed"
+    },
+    {
+     "name": "groups walking toward each other do not get stuck",
+     "result": "passed"
+    },
+    {
+     "name": "finds a plan at least 10% faster on crowds it never practiced on",
+     "result": "passed"
+    },
+    {
+     "name": "there is no plan when every exit is blocked",
+     "result": "passed"
+    }
+   ]
+  },
+  {
+   "file": "tests/present.test.js",
+   "tests": [
+    {
+     "name": "the presentation has seven parts and lasts 90 seconds",
+     "result": "passed"
+    },
+    {
+     "name": "each part starts where the one before it ends",
+     "result": "passed"
+    },
+    {
+     "name": "times outside the presentation stay on the first or last part",
+     "result": "passed"
+    },
+    {
+     "name": "back returns to the start of a part first, then to the one before",
+     "result": "passed"
+    },
+    {
+     "name": "forward stops at the last part",
+     "result": "passed"
+    },
+    {
+     "name": "at your own pace, the clock waits at the end of each part",
+     "result": "passed"
+    }
+   ]
+  },
+  {
+   "file": "tests/project-file.test.js",
+   "tests": [
+    {
+     "name": "a project comes back from its file with the same name, map and notes",
+     "result": "passed"
+    },
+    {
+     "name": "files that aren’t projects are refused with a reason",
+     "result": "passed"
+    },
+    {
+     "name": "file names only use safe letters",
+     "result": "passed"
+    }
+   ]
+  },
+  {
+   "file": "tests/projects.test.js",
+   "tests": [
+    {
+     "name": "every template builds without problems, and everyone gets out",
+     "result": "passed"
+    },
+    {
+     "name": "the editable school evacuates exactly like the original one",
+     "result": "passed"
+    },
+    {
+     "name": "a new visitor starts with the sample school",
+     "result": "passed"
+    },
+    {
+     "name": "projects can be created, renamed, duplicated and deleted",
+     "result": "passed"
+    },
+    {
+     "name": "opening a template twice reuses the same project",
+     "result": "passed"
+    },
+    {
+     "name": "changing the map clears the old plan",
+     "result": "passed"
+    },
+    {
+     "name": "damaged saved data is ignored",
+     "result": "passed"
+    },
+    {
+     "name": "a full browser storage reports failure instead of crashing",
+     "result": "passed"
+    },
+    {
+     "name": "a saved report can be named, and a blank name goes back to the date",
+     "result": "passed"
+    },
+    {
+     "name": "only the newest reports are kept",
+     "result": "passed"
+    },
+    {
+     "name": "the 3D model has walls and an outside facade",
+     "result": "passed"
+    },
+    {
+     "name": "an earlier map can be brought back, and that can be undone",
+     "result": "passed"
+    },
+    {
+     "name": "the same map is only kept once, and only the newest 8 versions stay",
+     "result": "passed"
+    },
+    {
+     "name": "damaged versions and versions of a missing model are ignored",
+     "result": "passed"
+    },
+    {
+     "name": "a favorite or a note doesn’t count as changing the project",
+     "result": "passed"
+    }
+   ]
+  },
+  {
+   "file": "tests/recording.test.js",
+   "tests": [
+    {
+     "name": "going back to a moment shows exactly what happened then",
+     "result": "passed"
+    },
+    {
+     "name": "an exit that closed during the drill closes again on replay",
+     "result": "passed"
+    },
+    {
+     "name": "the length found by looking ahead matches the real end",
+     "result": "passed"
+    }
+   ]
+  },
+  {
+   "file": "tests/report-list.test.js",
+   "tests": [
+    {
+     "name": "reports from every building can be sorted three ways",
+     "result": "passed"
+    },
+    {
+     "name": "reports can be found by name or building, or limited to one building",
+     "result": "passed"
+    },
+    {
+     "name": "every building has an idea to teach, and never the same one twice",
+     "result": "passed"
+    },
+    {
+     "name": "only the Model Explorer offers the Educational style",
+     "result": "passed"
+    },
+    {
+     "name": "a lost 3D view is rebuilt and the page is told to draw again",
+     "result": "passed"
+    }
+   ]
+  },
+  {
+   "file": "tests/saved-data.test.js",
+   "tests": [
+    {
+     "name": "removing saved work takes every ClearPath entry and nothing else",
+     "result": "passed"
+    },
+    {
+     "name": "removing twice is harmless",
+     "result": "passed"
+    }
+   ]
+  },
+  {
+   "file": "tests/server.test.js",
+   "tests": [
+    {
+     "name": "sends the picture to the AI and returns its reading",
+     "result": "passed"
+    },
+    {
+     "name": "explains problems in plain words",
+     "result": "passed"
+    },
+    {
+     "name": "says so when the AI is not connected",
+     "result": "passed"
+    },
+    {
+     "name": "says so when the AI account has no credits",
+     "result": "passed"
+    },
+    {
+     "name": "bad pictures never reach the AI",
+     "result": "passed"
+    },
+    {
+     "name": "stops at the daily limit",
+     "result": "passed"
+    },
+    {
+     "name": "a malformed address does not stop the server",
+     "result": "passed"
+    },
+    {
+     "name": "only serves the page, never private files",
+     "result": "passed"
+    }
+   ]
+  },
+  {
+   "file": "tests/simulation.test.js",
+   "tests": [
+    {
+     "name": "every room can reach every exit on its own",
+     "result": "passed"
+    },
+    {
+     "name": "everyone gets out when all exits are open",
+     "result": "passed"
+    },
+    {
+     "name": "the same setup always gives the same result",
+     "result": "passed"
+    },
+    {
+     "name": "losing a wide exit makes the evacuation slower",
+     "result": "passed"
+    },
+    {
+     "name": "closing the overloaded west exit makes the evacuation faster",
+     "result": "passed"
+    },
+    {
+     "name": "wheelchair users are stranded when no step-free exit is open",
+     "result": "passed"
+    },
+    {
+     "name": "wheelchair users never leave by an exit with steps",
+     "result": "passed"
+    },
+    {
+     "name": "reopening an exit mid-run rescues stranded students",
+     "result": "passed"
+    },
+    {
+     "name": "students never share a cell or stand in a wall",
+     "result": "passed"
+    }
+   ]
+  },
+  {
+   "file": "tests/studio.test.js",
+   "tests": [
+    {
+     "name": "zooming keeps the point under the pointer still",
+     "result": "passed"
+    },
+    {
+     "name": "the view never leaves the drawing",
+     "result": "passed"
+    },
+    {
+     "name": "the first three studio steps happen in order and the rest are free",
+     "result": "passed"
+    },
+    {
+     "name": "a map drawn by hand skips the guesses step",
+     "result": "passed"
+    },
+    {
+     "name": "only things marked by the reader count as guesses",
+     "result": "passed"
+    },
+    {
+     "name": "undo and redo walk back and forth through the maps",
+     "result": "passed"
+    },
+    {
+     "name": "a comparison never turns a faster closed exit into advice",
+     "result": "passed"
+    },
+    {
+     "name": "a comparison says when the difference is too small",
+     "result": "passed"
+    },
+    {
+     "name": "a comparison reports people with no way out",
+     "result": "passed"
+    },
+    {
+     "name": "the listed start times match the simulation",
+     "result": "passed"
+    }
+   ]
+  },
+  {
+   "file": "tests/templates.test.js",
+   "tests": [
+    {
+     "name": "every sample building has its own name, id and a known type",
+     "result": "passed"
+    },
+    {
+     "name": "everyone gets out of the Modern school",
+     "result": "passed"
+    },
+    {
+     "name": "everyone gets out of the Community library",
+     "result": "passed"
+    },
+    {
+     "name": "everyone gets out of the Creative learning center",
+     "result": "passed"
+    },
+    {
+     "name": "everyone gets out of the University building",
+     "result": "passed"
+    },
+    {
+     "name": "everyone gets out of the Accessible community center",
+     "result": "passed"
+    },
+    {
+     "name": "everyone gets out of the Arts and community center",
+     "result": "passed"
+    },
+    {
+     "name": "everyone gets out of the Small classroom building",
+     "result": "passed"
+    }
+   ]
+  },
+  {
+   "file": "tests/toolkit.test.js",
+   "tests": [
+    {
+     "name": "every toolkit page has a goal, a length and a list of what’s needed",
+     "result": "passed"
+    },
+    {
+     "name": "the steps of the plan lesson add up to its length",
+     "result": "passed"
+    },
+    {
+     "name": "the activities have something to find in the buildings they use",
+     "result": "passed"
+    }
+   ]
+  },
+  {
+   "file": "tests/tooltips.test.js",
+   "tests": [
+    {
+     "name": "a tip sits centered under its button",
+     "result": "passed"
+    },
+    {
+     "name": "a tip moves above a button at the bottom of the window",
+     "result": "passed"
+    },
+    {
+     "name": "a tip never leaves the side of the window",
+     "result": "passed"
+    },
+    {
+     "name": "a tip uses the same name a screen reader hears",
+     "result": "passed"
+    }
+   ]
+  },
+  {
+   "file": "tests/trace.test.js",
+   "tests": [
+    {
+     "name": "finds nearly every room, door and exit in 20 random plans",
+     "result": "passed"
+    },
+    {
+     "name": "words become room names, kinds, scale and step-free exits",
+     "result": "passed"
+    },
+    {
+     "name": "a page frame around the plan is ignored",
+     "result": "passed"
+    },
+    {
+     "name": "a blank picture is not a floor plan",
+     "result": "passed"
+    },
+    {
+     "name": "measures how far a picture is tilted",
+     "result": "passed"
+    },
+    {
+     "name": "a dark shadow does not hide the walls",
+     "result": "passed"
+    },
+    {
+     "name": "keeps a real word beside a door but drops letters misread from its swing",
+     "result": "passed"
+    }
+   ]
+  },
+  {
+   "file": "tests/browser/accessibility.test.js",
+   "tests": [
+    {
+     "name": "every page has names, headings, contrast and room to press, at 320 pixels wide",
+     "result": "passed"
+    },
+    {
+     "name": "every page has names, headings, contrast and room to press, at 390 pixels wide",
+     "result": "passed"
+    },
+    {
+     "name": "every page has names, headings, contrast and room to press, at 1440 pixels wide",
+     "result": "passed"
+    },
+    {
+     "name": "every page has names, headings, contrast and room to press, at 768 pixels wide",
+     "result": "passed"
+    },
+    {
+     "name": "every page has names, headings, contrast and room to press, at 1024 pixels wide",
+     "result": "passed"
+    },
+    {
+     "name": "All tools menu on index.html is named and readable once opened",
+     "result": "passed"
+    },
+    {
+     "name": "search on index.html is named and readable once opened",
+     "result": "passed"
+    },
+    {
+     "name": "more view tools on index.html is named and readable once opened",
+     "result": "passed"
+    },
+    {
+     "name": "a plan being drawn on studio.html is named and readable once opened",
+     "result": "passed"
+    },
+    {
+     "name": "a lesson on learn.html is named and readable once opened",
+     "result": "passed"
+    },
+    {
+     "name": "materials on explore.html is named and readable once opened",
+     "result": "passed"
+    },
+    {
+     "name": "the graphics report on settings.html is named and readable once opened",
+     "result": "passed"
+    },
+    {
+     "name": "the tour card on index.html is named and readable once opened",
+     "result": "passed"
+    },
+    {
+     "name": "a toolkit page on classroom.html is named and readable once opened",
+     "result": "passed"
+    },
+    {
+     "name": "a project on workspace.html is named and readable once opened",
+     "result": "passed"
+    },
+    {
+     "name": "layers on explore.html is named and readable once opened",
+     "result": "passed"
+    },
+    {
+     "name": "Tab goes through a page in reading order, and every stop has a visible outline",
+     "result": "passed"
+    },
+    {
+     "name": "the first Tab stop skips to the page, and Escape closes the menu and gives focus back",
+     "result": "passed"
+    },
+    {
+     "name": "skipping to the page keeps the building or lesson that was open",
+     "result": "passed"
+    },
+    {
+     "name": "text at 200% still fits, with nothing cut off sideways",
+     "result": "passed"
+    }
+   ]
+  },
+  {
+   "file": "tests/browser/tour.test.js",
+   "tests": [
+    {
+     "name": "the short tour on a computer",
+     "result": "passed"
+    },
+    {
+     "name": "the short tour on a phone",
+     "result": "passed"
+    },
+    {
+     "name": "the full tour on a computer",
+     "result": "passed"
+    },
+    {
+     "name": "the full tour on a phone",
+     "result": "passed"
+    },
+    {
+     "name": "pausing holds a step, Back goes back, Start over starts over, and leaving is final",
+     "result": "passed"
+    }
+   ]
+  },
+  {
+   "file": "tests/browser/links.test.js",
+   "tests": [
+    {
+     "name": "every header link opens its page from every page",
+     "result": "passed"
+    },
+    {
+     "name": "every link in the All tools menu opens its page",
+     "result": "passed"
+    },
+    {
+     "name": "the menu on a phone opens pages by touch",
+     "result": "passed"
+    },
+    {
+     "name": "the gold line stays under the current page while the pointer is on another link",
+     "result": "passed"
+    },
+    {
+     "name": "links work when the effects never load and no animation frame is ever drawn",
+     "result": "passed"
+    },
+    {
+     "name": "going back and forward works, and nothing is left saying a page is opening",
+     "result": "passed"
+    }
+   ]
+  },
+  {
+   "file": "tests/browser/models.test.js",
+   "tests": [
+    {
+     "name": "a gallery card is never empty, even when its picture file is missing",
+     "result": "passed"
+    },
+    {
+     "name": "every viewing style looks different, explains itself, and is remembered",
+     "result": "passed"
+    },
+    {
+     "name": "every material changes the model, can be compared, and can be reset",
+     "result": "passed"
+    },
+    {
+     "name": "when the campus is a picture, the Materials tab says so and leads to a model that can change",
+     "result": "passed"
+    },
+    {
+     "name": "building up and background motion follow their own switches in live 3D",
+     "result": "passed"
+    },
+    {
+     "name": "while live 3D gets ready, no stretched test picture is ever on show",
+     "result": "passed"
+    }
+   ]
+  },
+  {
+   "file": "tests/browser/motion.test.js",
+   "tests": [
+    {
+     "name": "cursor: its switch turns it on and off without touching the others",
+     "result": "passed"
+    },
+    {
+     "name": "trail: its switch turns it on and off without touching the others",
+     "result": "passed"
+    },
+    {
+     "name": "particles: its switch turns it on and off without touching the others",
+     "result": "passed"
+    },
+    {
+     "name": "magnetic: its switch turns it on and off without touching the others",
+     "result": "passed"
+    },
+    {
+     "name": "tilt: its switch turns it on and off without touching the others",
+     "result": "passed"
+    },
+    {
+     "name": "ripples: its switch turns it on and off without touching the others",
+     "result": "passed"
+    },
+    {
+     "name": "words: its switch turns it on and off without touching the others",
+     "result": "passed"
+    },
+    {
+     "name": "scroll: its switch turns it on and off without touching the others",
+     "result": "passed"
+    },
+    {
+     "name": "pages: its switch turns it on and off without touching the others",
+     "result": "passed"
+    },
+    {
+     "name": "a touch screen gets no glass cursor, sparks or tilting",
+     "result": "passed"
+    },
+    {
+     "name": "with reduced motion nothing runs, and every heading and paragraph is still there",
+     "result": "passed"
+    },
+    {
+     "name": "buttons and links can be pressed where they are, while they lean",
+     "result": "passed"
+    }
+   ]
+  },
+  {
+   "file": "tests/browser/offline.test.js",
+   "tests": [
+    {
+     "name": "after one visit, every page opens with the server switched off",
+     "result": "passed"
+    }
+   ]
+  },
+  {
+   "file": "tests/browser/portfolio.test.js",
+   "tests": [
+    {
+     "name": "a project keeps its star, notes and pictures, and a file brings it back",
+     "result": "passed"
+    }
+   ]
+  },
+  {
+   "file": "tests/browser/presentation.test.js",
+   "tests": [
+    {
+     "name": "every change shows one part, and its heading can be read almost at once",
+     "result": "passed"
+    },
+    {
+     "name": "pausing stops the clock and the drill, and playing goes on from there",
+     "result": "passed"
+    },
+    {
+     "name": "at your own pace it waits, and Space, the arrows and the buttons move on",
+     "result": "passed"
+    },
+    {
+     "name": "quick jumps end on the part that was asked for last",
+     "result": "passed"
+    }
+   ]
+  },
+  {
+   "file": "tests/browser/privacy.test.js",
+   "tests": [
+    {
+     "name": "drawing, drilling, writing notes and saving send nothing away",
+     "result": "passed"
+    }
+   ]
+  },
+  {
+   "file": "tests/browser/busy-moments.test.js",
+   "tests": [
+    {
+     "name": "Workspace opens from the home page at any moment, with a graphics card",
+     "result": "passed"
+    },
+    {
+     "name": "Workspace opens from the home page at any moment, without live 3D",
+     "result": "passed"
+    },
+    {
+     "name": "Workspace opens from the home page at any moment, on a slow connection",
+     "result": "passed"
+    },
+    {
+     "name": "the screen never freezes while live 3D starts",
+     "result": "passed"
+    }
+   ]
+  },
+  {
+   "file": "tests/browser/graphics.test.js",
+   "tests": [
+    {
+     "name": "without live 3D it says pictures, names the cause, and practice buildings still work",
+     "result": "passed"
+    },
+    {
+     "name": "with a graphics card it reports live 3D, and choosing pictures is respected",
+     "result": "passed"
+    }
+   ]
+  },
+  {
+   "file": "tests/browser/loading.test.js",
+   "tests": [
+    {
+     "name": "index.html shows up quickly on a first visit, and holds still",
+     "result": "passed"
+    },
+    {
+     "name": "workspace.html shows up quickly on a first visit, and holds still",
+     "result": "passed"
+    },
+    {
+     "name": "gallery.html shows up quickly on a first visit, and holds still",
+     "result": "passed"
+    },
+    {
+     "name": "explore.html shows up quickly on a first visit, and holds still",
+     "result": "passed"
+    },
+    {
+     "name": "learn.html shows up quickly on a first visit, and holds still",
+     "result": "passed"
+    },
+    {
+     "name": "classroom.html shows up quickly on a first visit, and holds still",
+     "result": "passed"
+    },
+    {
+     "name": "nothing jumps on a phone either",
+     "result": "passed"
+    }
+   ]
+  },
+  {
+   "file": "tests/browser/webkit.test.js",
+   "tests": [
+    {
+     "name": "every page opens in WebKit, at a computer and a phone size",
+     "result": "passed"
+    }
+   ]
+  }
+ ],
+ "measured": [
+  {
+   "what": "offline",
+   "pages": 18,
+   "files": 233
+  },
+  {
+   "what": "privacy",
+   "requests": 1675,
+   "outside": [
+    "fonts.googleapis.com"
+   ]
+  },
+  {
+   "what": "click",
+   "where": "with a graphics card",
+   "times": [
+    44,
+    94,
+    115,
+    128,
+    130,
+    102,
+    128
+   ]
+  },
+  {
+   "what": "click",
+   "where": "without live 3D",
+   "times": [
+    153,
+    172,
+    214,
+    230,
+    132,
+    133,
+    132
+   ]
+  },
+  {
+   "what": "click",
+   "where": "on a slow connection",
+   "times": [
+    602,
+    451,
+    451,
+    451,
+    438,
+    449,
+    453
+   ]
+  },
+  {
+   "what": "freeze",
+   "times": [
+    85,
+    50,
+    433
+   ]
+  },
+  {
+   "what": "graphics",
+   "campus": "32 ms",
+   "practice": "41 ms"
+  },
+  {
+   "what": "load",
+   "file": "index.html",
+   "words": 228,
+   "biggest": 276,
+   "moved": 0,
+   "kilobytes": 9517
+  },
+  {
+   "what": "load",
+   "file": "workspace.html",
+   "words": 196,
+   "biggest": 832,
+   "moved": 0,
+   "kilobytes": 1168
+  },
+  {
+   "what": "load",
+   "file": "gallery.html",
+   "words": 184,
+   "biggest": 780,
+   "moved": 0,
+   "kilobytes": 1088
+  },
+  {
+   "what": "load",
+   "file": "explore.html",
+   "words": 216,
+   "biggest": 1304,
+   "moved": 0.039,
+   "kilobytes": 9425
+  },
+  {
+   "what": "load",
+   "file": "learn.html",
+   "words": 188,
+   "biggest": 836,
+   "moved": 0,
+   "kilobytes": 335
+  },
+  {
+   "what": "load",
+   "file": "classroom.html",
+   "words": 204,
+   "biggest": 204,
+   "moved": 0,
+   "kilobytes": 223
+  },
+  {
+   "what": "webkit",
+   "pages": 18,
+   "sizes": 2
+  }
+ ]
+}
